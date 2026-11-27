@@ -6,13 +6,17 @@ import { env } from 'cloudflare:workers';
 export const prerender = false;
 
 const podcasts = await getSpotifyPodcasts(env);
-const isShowingRecentEpisodes = podcasts.episodeSource === 'recently-played';
 
 function duration(minutes: number): string {
   const totalMinutes = Math.round(minutes / 60_000);
   const hours = Math.floor(totalMinutes / 60);
   const remainder = totalMinutes % 60;
   return hours > 0 ? `${hours} hr ${remainder} min` : `${remainder} min`;
+}
+
+function playedAt(episode: { playedAt: string | null; releaseDate: string }): string {
+  if (!episode.playedAt) return `Released ${episode.releaseDate}`;
+  return `Played ${new Date(episode.playedAt).toLocaleString('en-US')}`;
 }
 ---
 
@@ -73,10 +77,8 @@ function duration(minutes: number): string {
           <section class="podcast-section" aria-labelledby="recent-title">
             <div class="section-row">
               <div>
-                <p class="eyebrow">{isShowingRecentEpisodes ? 'Recently played' : 'From saved shows'}</p>
-                <h2 id="recent-title">
-                  {isShowingRecentEpisodes ? 'Recently Played Episodes' : 'Latest from My Shows'}
-                </h2>
+                <p class="eyebrow">Listening history</p>
+                <h2 id="recent-title">Recently Played Episodes</h2>
               </div>
               {
                 podcasts.cachedAt && (
@@ -97,13 +99,15 @@ function duration(minutes: number): string {
                       <div>
                         <p class="show-name">{episode.showName}</p>
                         <h3><a href={episode.externalUrl}>{episode.name}</a></h3>
-                        <p class="episode-meta">{duration(episode.durationMs)} · {episode.releaseDate}</p>
+                        <p class="episode-meta">{duration(episode.durationMs)} · {playedAt(episode)}</p>
                       </div>
                     </article>
                   ))}
                 </div>
               ) : (
-                <p class="empty-state">No podcast episodes are available right now. Browse the subscription shelf below.</p>
+                <p class="empty-state">
+                  Spotify has not returned any podcast episodes in listening history yet.
+                </p>
               )
             }
           </section>

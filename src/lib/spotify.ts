@@ -36,7 +36,6 @@ export interface SpotifyPodcasts {
   configured: boolean;
   currentlyPlaying: SpotifyEpisode | null;
   recentlyPlayed: SpotifyEpisode[];
-  episodeSource: 'recently-played' | 'saved-shows';
   shows: SpotifyShow[];
   cachedAt: string | null;
   error: string | null;
@@ -87,21 +86,16 @@ interface ShowsResponse {
   }>;
 }
 
-interface ShowEpisodesResponse {
-  items: SpotifyEpisodeResponse[];
-}
-
-const CACHE_URL = 'https://carterhughes.dev/api/spotify-cache-v2';
-const CURRENT_CACHE_URL = 'https://carterhughes.dev/api/spotify-current-v1';
+const CACHE_URL = 'https://carterhughes.dev/api/spotify-cache-v3';
+const HISTORY_CACHE_URL = 'https://carterhughes.dev/api/spotify-history-v1';
 const CACHE_SECONDS = 600;
-const CURRENT_CACHE_SECONDS = 60;
+const HISTORY_CACHE_SECONDS = 7 * 24 * 60 * 60;
 
 function unavailable(message: string): SpotifyPodcasts {
   return {
     configured: false,
     currentlyPlaying: null,
     recentlyPlayed: [],
-    episodeSource: 'recently-played',
     shows: [],
     cachedAt: null,
     error: message,
@@ -209,77 +203,41 @@ export async function getSpotifyPodcasts(env: SpotifyEnvironment): Promise<Spoti
 
   const cache = cloudflareCache();
   const cacheRequest = new Request(CACHE_URL);
-  const currentCacheRequest = new Request(CURRENT_CACHE_URL);
+  const historyCacheRequest = new Request(HISTORY_CACHE_URL);
   const cachedResult = cache ? await cache.match(cacheRequest) : undefined;
-  const cachedCurrent = cache ? await cache.match(currentCacheRequest) : undefined;
+  const cachedHistory = cache ? await cache.match(historyCacheRequest) : undefined;
   const cachedCatalog = cachedResult
     ? ((await cachedResult.json()) as SpotifyPodcasts)
     : null;
-  const cachedCurrentEpisode = cachedCurrent
-    ? ((await cachedCurrent.json()) as {
-        currentlyPlaying: SpotifyEpisode | null;
-        cachedAt: string;
-      })
-    : null;
-
-  if (cachedCatalog && cachedCurrentEpisode) {
-    return {
-      ...cachedCatalog,
-      currentlyPlaying: cachedCurrentEpisode.currentlyPlaying,
-    };
-  }
+  const observedHistory = cachedHistory
+    ? ((await cachedHistory.json()) as SpotifyEpisode[])
+    : [];
 
   try {
     const accessToken = await getAccessToken(env as Required<SpotifyEnvironment>);
+    const current = await spotifyGet<CurrentlyPlayingResponse>(
+      '/me/player/currently-playing?additional_types=episode',
+      accessToken,
+    );
+    const currentEpisode =
+      current?.is_playing &&
+      current.currently_playing_type === 'episode' &&
+      isSpotifyEpisodeResponse(current.item) &&
+      current.item.show
+        ? normalizeEpisode(current.item)
+        : null;
+    let recent: RecentlyPlayedResponse | null = null;
+    let savedShows: ShowsResponse | null = null;
 
-    let currentEpisode = cachedCurrentEpisode?.currentlyPlaying ?? null;
-    if (!cachedCurrentEpisode) {
-      const current = await spotifyGet<CurrentlyPlayingResponse>(
-        '/me/player/currently-playing?additional_types=episode',
-        accessToken,
-      );
-
-      currentEpisode =
-        current?.is_playing &&
-        current.currently_playing_type === 'episode' &&
-        isSpotifyEpisodeResponse(current.item) &&
-        current.item.show
-          ? normalizeEpisode(current.item)
-          : null;
-
-      if (cache) {
-        await cache.put(
-          currentCacheRequest,
-          new Response(
-            JSON.stringify({
-              currentlyPlaying: currentEpisode,
-              cachedAt: new Date().toISOString(),
-            }),
-            {
-              headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': `public, max-age=${CURRENT_CACHE_SECONDS}`,
-              },
-            },
-          ),
-        );
-      }
+    if (!cachedCatalog) {
+      [recent, savedShows] = await Promise.all([
+        spotifyGet<RecentlyPlayedResponse>(
+          '/me/player/recently-played?limit=20&additional_types=episode',
+          accessToken,
+        ),
+        spotifyGet<ShowsResponse>('/me/shows?limit=12', accessToken),
+      ]);
     }
-
-    if (cachedCatalog) {
-      return {
-        ...cachedCatalog,
-        currentlyPlaying: currentEpisode,
-      };
-    }
-
-    const [recent, savedShows] = await Promise.all([
-      spotifyGet<RecentlyPlayedResponse>(
-        '/me/player/recently-played?limit=20&additional_types=episode',
-        accessToken,
-      ),
-      spotifyGet<ShowsResponse>('/me/shows?limit=12', accessToken),
-    ]);
 
     const recentEpisodes =
       recent?.items
@@ -298,49 +256,40 @@ export async function getSpotifyPodcasts(env: SpotifyEnvironment): Promise<Spoti
         .sort(
           (a, b) =>
             Date.parse(b.playedAt ?? '') - Date.parse(a.playedAt ?? ''),
-        ) ?? [];
+        ) ?? cachedCatalog?.recentlyPlayed ?? [];
+    const observedCurrent = currentEpisode
+      ? {
+          ...currentEpisode,
+          playedAt: new Date().toISOString(),
+        }
+      : null;
+    const mergedHistory = [...recentEpisodes, ...(observedCurrent ? [observedCurrent] : []), ...observedHistory]
+      .sort(
+        (a, b) =>
+          Date.parse(b.playedAt ?? '') - Date.parse(a.playedAt ?? ''),
+      )
+      .filter(
+        (episode, index, episodes) =>
+          episodes.findIndex((candidate) => candidate.id === episode.id) === index,
+      )
+      .slice(0, 20);
 
-    let fallbackEpisodes: SpotifyEpisode[] = [];
-    if (recentEpisodes.length === 0 && savedShows?.items.length) {
-      const fallbackResults = await Promise.allSettled(
-        savedShows.items.slice(0, 6).map(async ({ show }) => {
-          const episodes = await spotifyGet<ShowEpisodesResponse>(
-            `/shows/${encodeURIComponent(show.id)}/episodes?limit=2`,
-            accessToken,
-          );
-
-          return (episodes?.items ?? [])
-            .filter(isSpotifyEpisodeResponse)
-            .map((episode) => normalizeEpisode(episode, show.name));
+    if (cache && mergedHistory.length > 0) {
+      await cache.put(
+        historyCacheRequest,
+        new Response(JSON.stringify(mergedHistory), {
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': `public, max-age=${HISTORY_CACHE_SECONDS}`,
+          },
         }),
       );
-
-      fallbackResults.forEach((result) => {
-        if (result.status === 'rejected') {
-          console.warn('Unable to load latest Spotify show episodes:', result.reason);
-        }
-      });
-
-      fallbackEpisodes = fallbackResults
-        .filter(
-          (result): result is PromiseFulfilledResult<SpotifyEpisode[]> =>
-            result.status === 'fulfilled',
-        )
-        .flatMap(({ value }) => value)
-        .filter(
-          (episode, index, episodes) =>
-            episodes.findIndex((candidate) => candidate.id === episode.id) === index,
-        )
-        .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
-        .slice(0, 8);
     }
 
     const result: SpotifyPodcasts = {
       configured: true,
       currentlyPlaying: currentEpisode,
-      recentlyPlayed:
-        recentEpisodes.length > 0 ? recentEpisodes.slice(0, 8) : fallbackEpisodes,
-      episodeSource: recentEpisodes.length > 0 ? 'recently-played' : 'saved-shows',
+      recentlyPlayed: mergedHistory.slice(0, 8),
       shows:
         savedShows?.items.map(({ show }) => ({
           id: show.id,
@@ -350,7 +299,7 @@ export async function getSpotifyPodcasts(env: SpotifyEnvironment): Promise<Spoti
           externalUrl: show.external_urls.spotify,
           image: normalizeImage(show.images),
           totalEpisodes: show.total_episodes,
-        })) ?? [],
+        })) ?? cachedCatalog?.shows ?? [],
       cachedAt: new Date().toISOString(),
       error: null,
     };
