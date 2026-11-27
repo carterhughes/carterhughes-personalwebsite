@@ -1,0 +1,135 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getEntry, render } from 'astro:content';
+import '@/styles/print.css';
+
+export const prerender = true;
+
+const resume = await getEntry('resume', 'resume');
+if (!resume) {
+  throw new Error('Resume content is missing.');
+}
+const { Content } = await render(resume);
+---
+
+<BaseLayout title="Resume — Carter Hughes" description="Resume for Carter Hughes, Principal Data Engineer and Spatial Data Architect.">
+  <section class="section shell resume-page">
+    <div class="resume-actions no-print">
+      <a href="/" class="back-link">← Back home</a>
+      <button class="button" type="button" data-print>Download / Print PDF</button>
+    </div>
+    <article class="resume">
+      <header>
+        <div>
+          <p class="eyebrow">Resume</p>
+          <h1>{resume.data.name}</h1>
+          <p class="role">{resume.data.title}</p>
+        </div>
+        <address>
+          <span>{resume.data.location}</span>
+          <a href={`mailto:${resume.data.email}`}>{resume.data.email}</a>
+          <a href={resume.data.website}>{new URL(resume.data.website).hostname}</a>
+          <a href={resume.data.linkedin}>LinkedIn</a>
+          <a href={resume.data.github}>GitHub</a>
+        </address>
+      </header>
+      <div class="prose"><Content /></div>
+    </article>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .resume-page {
+    max-width: 920px;
+  }
+
+  .resume-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .back-link {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .resume {
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.5rem, 6vw, 4.5rem);
+    background: var(--color-surface);
+    box-shadow: 0 1rem 4rem -3rem var(--color-shadow);
+  }
+
+  .resume > header {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+  }
+
+  .role {
+    margin-top: 0.45rem;
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+  }
+
+  address {
+    display: grid;
+    align-content: end;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+    font-style: normal;
+    text-align: right;
+  }
+
+  .prose {
+    margin-top: 2rem;
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.4rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.45rem;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .prose :global(h3) {
+    margin-bottom: 0.3rem;
+    font-size: 1.25rem;
+  }
+
+  .prose :global(li) {
+    break-inside: avoid;
+  }
+
+  @media (max-width: 620px) {
+    .resume-actions {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .resume > header {
+      flex-direction: column;
+    }
+
+    address {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+import CommunityCard from '@/components/CommunityCard.astro';
+import ContentCard from '@/components/ContentCard.astro';
+import Hero from '@/components/Hero.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export const prerender = true;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const projects = (await getCollection('portfolio')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const talks = (await getCollection('presentations')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout>
+  <Hero />
+  <section class="section highlights">
+    <div class="shell">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Recent work</p>
+          <h2 class="section-heading">Notes from the field and the data pipeline.</h2>
+        </div>
+        <a href="/blog">Browse all writing <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="card-grid">
+        {
+          posts[0] && (
+            <ContentCard
+              href={`/blog/${posts[0].id}`}
+              eyebrow="Latest writing"
+              title={posts[0].data.title}
+              description={posts[0].data.description}
+              tags={posts[0].data.tags}
+            />
+          )
+        }
+        {
+          (projects.find(({ data }) => data.featured) ?? projects[0]) && (
+            <ContentCard
+              href={`/portfolio/${(projects.find(({ data }) => data.featured) ?? projects[0]).id}`}
+              eyebrow="Featured project"
+              title={(projects.find(({ data }) => data.featured) ?? projects[0]).data.title}
+              description={(projects.find(({ data }) => data.featured) ?? projects[0]).data.description}
+              tags={(projects.find(({ data }) => data.featured) ?? projects[0]).data.tags}
+            />
+          )
+        }
+        {
+          talks[0] && (
+            <ContentCard
+              href="/presentations"
+              eyebrow="Most recent talk"
+              title={talks[0].data.title}
+              description={`${talks[0].data.event} · ${talks[0].data.location}`}
+              tags={talks[0].data.tags}
+            />
+          )
+        }
+      </div>
+    </div>
+  </section>
+  <CommunityCard />
+</BaseLayout>
+
+<style>
+  .highlights {
+    border-block: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-surface) 52%, transparent);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .section-header > a {
+    flex: none;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .card-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .card-grid > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .section-header {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .card-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .card-grid > :last-child {
+      grid-column: auto;
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/content';
+import { getCollection, render } from 'astro:content';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const projects = await getCollection('portfolio');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${project.data.title} — Carter Hughes`} description={project.data.description} article>
+  <article class="section shell project">
+    <a class="back-link" href="/portfolio">← All projects</a>
+    <p class="eyebrow">{project.data.role} · {formatDate(project.data.date)}</p>
+    <h1>{project.data.title}</h1>
+    <p class="dek">{project.data.description}</p>
+    <ul class="tag-list" aria-label="Technologies and topics">
+      {project.data.tags.map((tag) => <li class="tag">{tag}</li>)}
+    </ul>
+    {
+      (project.data.liveUrl || project.data.repoUrl) && (
+        <div class="project-links">
+          {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
+          {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
+        </div>
+      )
+    }
+    <div class="prose"><Content /></div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project {
+    max-width: 850px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  h1 {
+    max-width: 15ch;
+    font-size: clamp(2.7rem, 6vw, 5.2rem);
+  }
+
+  .dek {
+    max-width: 43rem;
+    margin-top: 1.2rem;
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+  }
+
+  .tag-list,
+  .project-links {
+    margin-top: 1.5rem;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .prose {
+    margin-top: 3rem;
+  }
+</style>

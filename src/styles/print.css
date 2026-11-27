@@ -1,0 +1,59 @@
+@page {
+  size: letter;
+  margin: 0.5in;
+}
+
+@media print {
+  :root,
+  :root[data-theme='dark'] {
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #111111;
+    --color-text-muted: #3f3f3f;
+    --color-border: #c8c8c8;
+    --color-primary: #1a211d;
+    --color-secondary: #1a211d;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10pt;
+  }
+
+  body::before,
+  header.site-header,
+  footer.site-footer,
+  .no-print,
+  .theme-toggle {
+    display: none !important;
+  }
+
+  main,
+  .resume-page,
+  .resume {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    color: #111111 !important;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+}

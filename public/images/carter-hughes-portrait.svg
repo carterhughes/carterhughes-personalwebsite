@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="880" viewBox="0 0 720 880" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrated portrait placeholder for Carter Hughes</title>
+  <desc id="desc">A stylized portrait above a mountain and river landscape with topographic contours.</desc>
+  <rect width="720" height="880" fill="#dfe8df"/>
+  <g fill="none" stroke="#25639a" stroke-width="3" opacity=".22">
+    <path d="M-80 150c150-100 250 100 400 0s230-30 410 20"/>
+    <path d="M-80 190c150-100 250 100 400 0s230-30 410 20"/>
+    <path d="M-80 230c150-100 250 100 400 0s230-30 410 20"/>
+    <path d="M-80 650c150-100 250 100 400 0s230-30 410 20"/>
+    <path d="M-80 690c150-100 250 100 400 0s230-30 410 20"/>
+    <path d="M-80 730c150-100 250 100 400 0s230-30 410 20"/>
+  </g>
+  <circle cx="360" cy="300" r="158" fill="#efc3a1"/>
+  <path d="M205 275c-10-150 55-230 160-230 125 0 182 87 157 240-55-55-90-120-105-164-52 78-116 130-212 154Z" fill="#263b31"/>
+  <path d="M260 300c35 18 60 20 85 4M390 304c28 18 52 20 78 1" fill="none" stroke="#263b31" stroke-width="10" stroke-linecap="round"/>
+  <path d="M320 382c30 25 61 25 91 0" fill="none" stroke="#8d5b48" stroke-width="9" stroke-linecap="round"/>
+  <path d="M190 695c15-170 78-245 170-245s160 75 175 245Z" fill="#2b593f"/>
+  <path d="m110 780 150-178 78 100 102-145 190 223Z" fill="#486d58"/>
+  <path d="M-20 790c115-65 210 70 335-15s230-30 430 55v50H-20Z" fill="#63b3ed"/>
+</svg>

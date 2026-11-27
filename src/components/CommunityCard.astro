@@ -1,0 +1,127 @@
+<section class="shell community-section">
+  <div class="community-card">
+    <div class="community-copy">
+      <p class="eyebrow">Off the trail</p>
+      <h2>Community is part of the system.</h2>
+      <p>
+        I chair the Trail &amp; Town Alliance of Harpers Ferry &amp; Bolivar, helping connect the
+        people, trails, and places that make this corner of West Virginia special.
+      </p>
+      <p>
+        Away from a keyboard, you’ll usually find me walking the trails with Atlas and Esri—two
+        black-and-white tuxedo dogs.
+      </p>
+    </div>
+    <div class="trail-map" aria-label="Abstract trail map around Harpers Ferry">
+      <svg viewBox="0 0 520 360" role="img" aria-labelledby="trail-map-title">
+        <title id="trail-map-title">Abstract map showing two winding trails, trees, and river lines</title>
+        <path class="water" d="M-10 280C80 180 150 355 250 240S420 120 540 210"></path>
+        <path class="trail" d="M40 80C130 20 190 140 265 75S410 25 490 95"></path>
+        <path class="trail trail-dash" d="M80 330C120 240 220 315 285 210S410 160 490 270"></path>
+        <circle cx="150" cy="115" r="6"></circle>
+        <circle cx="360" cy="185" r="6"></circle>
+        <g class="trees">
+          <path d="m85 205 22-40 22 40h-13l18 30H80l18-30Z"></path>
+          <path d="m390 70 18-34 18 34h-10l15 25h-46l15-25Z"></path>
+          <path d="m420 290 18-34 18 34h-10l15 25h-46l15-25Z"></path>
+        </g>
+        <g class="map-label">
+          <text x="175" y="105">Atlas</text>
+          <text x="380" y="175">Esri</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .community-section {
+    padding-block: 1rem clamp(4rem, 8vw, 7rem);
+  }
+
+  .community-card {
+    display: grid;
+    overflow: hidden;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--color-border);
+    border-radius: 1.4rem;
+    background: var(--color-surface);
+  }
+
+  .community-copy {
+    align-self: center;
+    padding: clamp(2rem, 5vw, 4rem);
+  }
+
+  h2 {
+    max-width: 12ch;
+    font-size: clamp(2rem, 4vw, 3.6rem);
+  }
+
+  .community-copy > p:not(.eyebrow) {
+    max-width: 38rem;
+    margin-top: 1.2rem;
+    color: var(--color-text-muted);
+  }
+
+  .trail-map {
+    display: grid;
+    min-height: 22rem;
+    place-items: center;
+    padding: 1.5rem;
+    background:
+      linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 16%, var(--color-surface))),
+      var(--color-surface-raised);
+  }
+
+  svg {
+    width: 100%;
+  }
+
+  .water,
+  .trail {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .water {
+    stroke: var(--color-secondary);
+    stroke-width: 18;
+    opacity: 0.45;
+  }
+
+  .trail {
+    stroke: var(--color-primary);
+    stroke-width: 4;
+  }
+
+  .trail-dash {
+    stroke-dasharray: 9 10;
+  }
+
+  circle {
+    fill: var(--color-primary);
+    stroke: var(--color-surface);
+    stroke-width: 4;
+  }
+
+  .trees {
+    fill: color-mix(in srgb, var(--color-primary) 65%, var(--color-surface));
+  }
+
+  .map-label {
+    fill: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    .community-card {
+      grid-template-columns: 1fr;
+    }
+
+    .trail-map {
+      min-height: 18rem;
+    }
+  }
+</style>

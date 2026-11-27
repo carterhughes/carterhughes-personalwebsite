@@ -1,0 +1,70 @@
+---
+interface Props {
+  href: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  tags?: string[];
+}
+
+const { href, eyebrow, title, description, tags = [] } = Astro.props;
+---
+
+<article class="card">
+  <p class="eyebrow">{eyebrow}</p>
+  <h3><a href={href}>{title}</a></h3>
+  <p class="description">{description}</p>
+  {
+    tags.length > 0 && (
+      <ul class="tag-list" aria-label="Tags">
+        {tags.slice(0, 3).map((tag) => <li class="tag">{tag}</li>)}
+      </ul>
+    )
+  }
+  <a class="card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    min-height: 19rem;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: 1.1rem;
+    padding: clamp(1.4rem, 3vw, 2rem);
+    background: var(--color-surface);
+    box-shadow: 0 1rem 3rem -2rem var(--color-shadow);
+  }
+
+  h3 {
+    font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  }
+
+  h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--color-secondary);
+  }
+
+  .description {
+    margin-block: 1rem auto;
+    color: var(--color-text-muted);
+  }
+
+  .tag-list {
+    margin-block: 1.5rem 0;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 0.4rem;
+    margin-top: 1.4rem;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

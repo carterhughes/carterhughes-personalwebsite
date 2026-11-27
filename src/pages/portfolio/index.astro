@@ -1,0 +1,48 @@
+---
+import ContentCard from '@/components/ContentCard.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/content';
+import { getCollection } from 'astro:content';
+
+export const prerender = true;
+
+const projects = (await getCollection('portfolio')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout title="Projects — Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
+  <section class="section shell">
+    <p class="eyebrow">Portfolio</p>
+    <h1 class="section-heading">Projects built to make spatial data useful.</h1>
+    <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
+    <div class="project-grid">
+      {
+        projects.map((project) => (
+          <ContentCard
+            href={`/portfolio/${project.id}`}
+            eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
+            title={project.data.title}
+            description={project.data.description}
+            tags={project.data.tags}
+          />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 700px) {
+    .project-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

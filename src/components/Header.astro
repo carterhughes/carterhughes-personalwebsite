@@ -1,0 +1,179 @@
+---
+const links = [
+  { href: '/blog', label: 'Writing' },
+  { href: '/portfolio', label: 'Projects' },
+  { href: '/presentations', label: 'Talks' },
+  { href: '/listens', label: 'Listens' },
+  { href: '/resume', label: 'Resume' },
+];
+---
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="Carter Hughes, home">
+      <span class="brand-mark" aria-hidden="true">CH</span>
+      <span>Carter Hughes</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.3 15.4A8.8 8.8 0 0 1 8.6 3.7 9 9 0 1 0 20.3 15.4Z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const updateThemeButton = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    button?.setAttribute('aria-pressed', String(isDark));
+    button?.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
+  };
+
+  updateThemeButton();
+  button?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    updateThemeButton();
+  });
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+    background: color-mix(in srgb, var(--color-background) 90%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .header-inner {
+    display: grid;
+    min-height: 4.75rem;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    place-items: center;
+    border-radius: 50% 50% 46% 54% / 55% 50% 50% 45%;
+    background: var(--color-primary);
+    color: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: -0.04em;
+  }
+
+  nav {
+    justify-self: end;
+  }
+
+  nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2.2vw, 1.7rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--color-primary);
+  }
+
+  .theme-toggle {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  .moon,
+  :global(:root[data-theme='dark']) .sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .moon {
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    .header-inner {
+      min-height: auto;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      padding-block: 0.85rem;
+    }
+
+    nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+      overflow-x: auto;
+      justify-self: start;
+    }
+
+    nav ul {
+      min-width: max-content;
+      gap: 1.3rem;
+    }
+
+    .theme-toggle {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+</style>

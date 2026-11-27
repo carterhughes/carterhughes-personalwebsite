@@ -1,0 +1,104 @@
+---
+import { site } from '@/config/site';
+
+const socialLinks = [
+  { label: 'LinkedIn', href: site.social.linkedin, icon: 'in' },
+  { label: 'Facebook', href: site.social.facebook, icon: 'f' },
+  { label: 'Instagram', href: site.social.instagram, icon: 'ig' },
+  { label: 'YouTube', href: site.social.youtube, icon: 'yt' },
+  { label: 'GitHub', href: site.social.github, icon: 'gh' },
+];
+---
+
+<footer class="site-footer">
+  <div class="shell footer-grid">
+    <div>
+      <a class="footer-name" href="/">Carter Hughes</a>
+      <p>Spatial data, sustainable architecture, public lands.</p>
+    </div>
+    <nav aria-label="Social links">
+      <ul>
+        {
+          socialLinks.map((link) => (
+            <li>
+              <a href={link.href} rel="me" aria-label={link.label}>
+                <span aria-hidden="true">{link.icon}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/rss.xml" aria-label="RSS feed">
+            <span aria-hidden="true">rss</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <p class="place-note">Rooted in Harpers Ferry, West Virginia <span aria-hidden="true">↗</span></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    padding-block: 2.5rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1.25rem 2rem;
+  }
+
+  .footer-name {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .footer-grid p {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: grid;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  nav a:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .place-note {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 600px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
