@@ -6,6 +6,7 @@ import { env } from 'cloudflare:workers';
 export const prerender = false;
 
 const podcasts = await getSpotifyPodcasts(env);
+const isShowingRecentEpisodes = podcasts.episodeSource === 'recently-played';
 
 function duration(minutes: number): string {
   const totalMinutes = Math.round(minutes / 60_000);
@@ -33,7 +34,10 @@ function duration(minutes: number): string {
     {
       podcasts.configured && !podcasts.error && (
         <>
-          <section class="now-playing" aria-labelledby="now-playing-title">
+          <section
+            class:list={['now-playing', { 'is-idle': !podcasts.currentlyPlaying }]}
+            aria-labelledby="now-playing-title"
+          >
             <div>
               <p class="eyebrow">Now playing</p>
               <h2 id="now-playing-title">
@@ -47,7 +51,10 @@ function duration(minutes: number): string {
                     <a class="button" href={podcasts.currentlyPlaying.externalUrl}>Listen on Spotify</a>
                   </>
                 ) : (
-                  <p class="description">The current player is quiet. Recent episodes are still listed below.</p>
+                  <>
+                    <p class="idle-status">Taking a listening break</p>
+                    <p class="description">Nothing playing right now — check out my recent episodes or podcast rotation below.</p>
+                  </>
                 )
               }
             </div>
@@ -66,8 +73,10 @@ function duration(minutes: number): string {
           <section class="podcast-section" aria-labelledby="recent-title">
             <div class="section-row">
               <div>
-                <p class="eyebrow">Recently played</p>
-                <h2 id="recent-title">Latest episodes</h2>
+                <p class="eyebrow">{isShowingRecentEpisodes ? 'Recently played' : 'From saved shows'}</p>
+                <h2 id="recent-title">
+                  {isShowingRecentEpisodes ? 'Recently Played Episodes' : 'Latest from My Shows'}
+                </h2>
               </div>
               {
                 podcasts.cachedAt && (
@@ -94,7 +103,7 @@ function duration(minutes: number): string {
                   ))}
                 </div>
               ) : (
-                <p class="empty-state">No recent podcast episodes were found.</p>
+                <p class="empty-state">No podcast episodes are available right now. Browse the subscription shelf below.</p>
               )
             }
           </section>
@@ -152,6 +161,16 @@ function duration(minutes: number): string {
     background: var(--color-surface);
   }
 
+  .now-playing.is-idle {
+    grid-template-columns: 1fr;
+    border-left: 4px solid var(--color-secondary);
+    background: var(--color-surface-raised);
+  }
+
+  .now-playing.is-idle h2 {
+    max-width: none;
+  }
+
   .now-playing h2 {
     max-width: 18ch;
     font-size: clamp(2rem, 5vw, 4rem);
@@ -181,6 +200,23 @@ function duration(minutes: number): string {
     color: var(--color-text-muted);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
+  }
+
+  .idle-status {
+    display: inline-block;
+    margin-top: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    background: var(--color-surface);
+    color: var(--color-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .now-playing.is-idle .description {
+    max-width: 42rem;
+    margin-bottom: 0;
   }
 
   .podcast-section {

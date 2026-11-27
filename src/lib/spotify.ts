@@ -35,6 +35,7 @@ export interface SpotifyPodcasts {
   configured: boolean;
   currentlyPlaying: SpotifyEpisode | null;
   recentlyPlayed: SpotifyEpisode[];
+  episodeSource: 'recently-played' | 'saved-shows';
   shows: SpotifyShow[];
   cachedAt: string | null;
   error: string | null;
@@ -52,7 +53,8 @@ interface SpotifyEpisodeResponse {
   external_urls: { spotify: string };
   images: SpotifyImage[];
   release_date: string;
-  show: {
+  type?: string;
+  show?: {
     name: string;
   };
 }
@@ -60,13 +62,12 @@ interface SpotifyEpisodeResponse {
 interface CurrentlyPlayingResponse {
   is_playing: boolean;
   currently_playing_type: string;
-  item: SpotifyEpisodeResponse | null;
+  item: unknown;
 }
 
 interface RecentlyPlayedResponse {
   items: Array<{
-    type: string;
-    track: SpotifyEpisodeResponse & { type?: string };
+    track: unknown;
   }>;
 }
 
@@ -84,7 +85,11 @@ interface ShowsResponse {
   }>;
 }
 
-const CACHE_URL = 'https://carterhughes.dev/api/spotify-cache';
+interface ShowEpisodesResponse {
+  items: SpotifyEpisodeResponse[];
+}
+
+const CACHE_URL = 'https://carterhughes.dev/api/spotify-cache-v2';
 const CACHE_SECONDS = 600;
 
 function unavailable(message: string): SpotifyPodcasts {
@@ -92,6 +97,7 @@ function unavailable(message: string): SpotifyPodcasts {
     configured: false,
     currentlyPlaying: null,
     recentlyPlayed: [],
+    episodeSource: 'recently-played',
     shows: [],
     cachedAt: null,
     error: message,
@@ -105,7 +111,30 @@ function normalizeImage(images: SpotifyImage[]): SpotifyImage | null {
   }, null);
 }
 
-function normalizeEpisode(episode: SpotifyEpisodeResponse): SpotifyEpisode {
+function isSpotifyEpisodeResponse(value: unknown): value is SpotifyEpisodeResponse {
+  if (!value || typeof value !== 'object') return false;
+
+  const episode = value as Partial<SpotifyEpisodeResponse>;
+  return (
+    typeof episode.id === 'string' &&
+    typeof episode.name === 'string' &&
+    typeof episode.description === 'string' &&
+    typeof episode.duration_ms === 'number' &&
+    typeof episode.release_date === 'string' &&
+    typeof episode.external_urls?.spotify === 'string' &&
+    Array.isArray(episode.images)
+  );
+}
+
+function normalizeEpisode(
+  episode: SpotifyEpisodeResponse,
+  savedShowName?: string,
+): SpotifyEpisode {
+  const showName = savedShowName ?? episode.show?.name;
+  if (!showName) {
+    throw new Error(`Spotify episode "${episode.id}" did not include a show name.`);
+  }
+
   return {
     id: episode.id,
     name: episode.name,
@@ -114,7 +143,7 @@ function normalizeEpisode(episode: SpotifyEpisodeResponse): SpotifyEpisode {
     externalUrl: episode.external_urls.spotify,
     image: normalizeImage(episode.images),
     releaseDate: episode.release_date,
-    showName: episode.show.name,
+    showName,
   };
 }
 
@@ -196,18 +225,64 @@ export async function getSpotifyPodcasts(env: SpotifyEnvironment): Promise<Spoti
     ]);
 
     const currentEpisode =
-      current?.currently_playing_type === 'episode' && current.item
+      current?.currently_playing_type === 'episode' &&
+      isSpotifyEpisodeResponse(current.item) &&
+      current.item.show
         ? normalizeEpisode(current.item)
         : null;
+
+    const recentEpisodes =
+      recent?.items
+        .map(({ track }) => track)
+        .filter(
+          (track): track is SpotifyEpisodeResponse =>
+            isSpotifyEpisodeResponse(track) &&
+            track.type === 'episode' &&
+            Boolean(track.show),
+        )
+        .map((episode) => normalizeEpisode(episode)) ?? [];
+
+    let fallbackEpisodes: SpotifyEpisode[] = [];
+    if (recentEpisodes.length === 0 && savedShows?.items.length) {
+      const fallbackResults = await Promise.allSettled(
+        savedShows.items.slice(0, 6).map(async ({ show }) => {
+          const episodes = await spotifyGet<ShowEpisodesResponse>(
+            `/shows/${encodeURIComponent(show.id)}/episodes?limit=2`,
+            accessToken,
+          );
+
+          return (episodes?.items ?? [])
+            .filter(isSpotifyEpisodeResponse)
+            .map((episode) => normalizeEpisode(episode, show.name));
+        }),
+      );
+
+      fallbackResults.forEach((result) => {
+        if (result.status === 'rejected') {
+          console.warn('Unable to load latest Spotify show episodes:', result.reason);
+        }
+      });
+
+      fallbackEpisodes = fallbackResults
+        .filter(
+          (result): result is PromiseFulfilledResult<SpotifyEpisode[]> =>
+            result.status === 'fulfilled',
+        )
+        .flatMap(({ value }) => value)
+        .filter(
+          (episode, index, episodes) =>
+            episodes.findIndex((candidate) => candidate.id === episode.id) === index,
+        )
+        .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
+        .slice(0, 8);
+    }
 
     const result: SpotifyPodcasts = {
       configured: true,
       currentlyPlaying: current?.is_playing ? currentEpisode : null,
       recentlyPlayed:
-        recent?.items
-          .filter(({ track }) => track.type === 'episode')
-          .map(({ track }) => normalizeEpisode(track))
-          .slice(0, 10) ?? [],
+        recentEpisodes.length > 0 ? recentEpisodes.slice(0, 8) : fallbackEpisodes,
+      episodeSource: recentEpisodes.length > 0 ? 'recently-played' : 'saved-shows',
       shows:
         savedShows?.items.map(({ show }) => ({
           id: show.id,
