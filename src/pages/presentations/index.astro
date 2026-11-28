@@ -30,45 +30,50 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
           <input type="checkbox" name="featured" checked />
           <span>Featured presentations only</span>
         </label>
-        <label class="search-control">
-          <span>Search by title</span>
-          <input type="search" name="search" placeholder="Search presentation titles" autocomplete="off" />
-        </label>
-        <label>
-          <span>Event</span>
-          <select name="event">
-            <option value="">All events</option>
-            {events.map((event) => <option value={event}>{event}</option>)}
-          </select>
-        </label>
-        <label>
-          <span>Year</span>
-          <select name="year">
-            <option value="">All years</option>
-            {years.map((year) => <option value={year}>{year}</option>)}
-          </select>
-        </label>
-        <label>
-          <span>Location</span>
-          <select name="location">
-            <option value="">All locations</option>
-            {locations.map((location) => <option value={location}>{location}</option>)}
-          </select>
-        </label>
-        <fieldset class="tag-filters">
-          <legend>Tags</legend>
-          <div class="tag-options">
-            {
-              tags.map((tag) => (
-                <label>
-                  <input type="checkbox" name="tag" value={tag} />
-                  <span>{tag}</span>
-                </label>
-              ))
-            }
+        <details class="additional-filters" open data-additional-filters>
+          <summary>More filters</summary>
+          <div class="additional-filter-controls">
+            <label class="search-control">
+              <span>Search by title</span>
+              <input type="search" name="search" placeholder="Search presentation titles" autocomplete="off" />
+            </label>
+            <label>
+              <span>Event</span>
+              <select name="event">
+                <option value="">All events</option>
+                {events.map((event) => <option value={event}>{event}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Year</span>
+              <select name="year">
+                <option value="">All years</option>
+                {years.map((year) => <option value={year}>{year}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Location</span>
+              <select name="location">
+                <option value="">All locations</option>
+                {locations.map((location) => <option value={location}>{location}</option>)}
+              </select>
+            </label>
+            <fieldset class="tag-filters">
+              <legend>Tags</legend>
+              <div class="tag-options">
+                {
+                  tags.map((tag) => (
+                    <label>
+                      <input type="checkbox" name="tag" value={tag} />
+                      <span>{tag}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+            <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
           </div>
-        </fieldset>
-        <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
+        </details>
       </form>
 
       <div class="presentation-results">
@@ -131,7 +136,15 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   const pageButtons = document.querySelector<HTMLElement>('[data-page-buttons]');
   const pageSizeSelect = document.querySelector<HTMLSelectElement>('[data-page-size]');
   const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-filters]');
+  const additionalFilters = document.querySelector<HTMLDetailsElement>('[data-additional-filters]');
+  const mobileFilters = window.matchMedia('(max-width: 760px)');
   let currentPage = 1;
+
+  const syncFilterExpansion = () => {
+    if (additionalFilters) additionalFilters.open = !mobileFilters.matches;
+  };
+  syncFilterExpansion();
+  mobileFilters.addEventListener('change', syncFilterExpansion);
 
   const controlValue = (name: string) => {
     const control = filters?.elements.namedItem(name);
@@ -231,11 +244,15 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
 </script>
 
 <style>
+  .presentations-page {
+    padding-block-start: clamp(2rem, 4vw, 3.5rem);
+  }
+
   .presentations-layout {
     display: grid;
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
-    margin-top: 2.5rem;
+    margin-top: 1.75rem;
   }
 
   .presentation-filters {
@@ -284,7 +301,16 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     accent-color: var(--color-primary);
   }
 
-  .presentation-filters > button {
+  .additional-filters summary {
+    display: none;
+  }
+
+  .additional-filter-controls {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .additional-filter-controls > button {
     justify-self: start;
   }
 
@@ -460,6 +486,36 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
 
     .presentation-filters {
       position: static;
+    }
+
+    .additional-filters {
+      border-top: 1px solid var(--color-border);
+      padding-top: 0.8rem;
+    }
+
+    .additional-filters summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--color-text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      list-style: none;
+    }
+
+    .additional-filters summary::after {
+      content: '+';
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+
+    .additional-filters[open] summary::after {
+      content: '-';
+    }
+
+    .additional-filter-controls {
+      margin-top: 1rem;
     }
 
     .tag-options {
