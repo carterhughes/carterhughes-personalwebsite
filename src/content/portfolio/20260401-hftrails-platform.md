@@ -3,8 +3,12 @@ title: "HF Trails Community Mapping Platform"
 description: "A live collection of community mapping applications for Adopt-a-Trail stewardship, local observations, and volunteer coordination in Harpers Ferry and Bolivar."
 date: 2026-04-01
 role: "Data Services Director"
+org: "Trail & Town Alliance"
+links:
+  - label: "View project"
+    url: "https://hftrails.com/"
 featured: true
-liveUrl: "https://hftrails.com/"
+draft: false
 tags: ["gis", "community mapping", "arcgis sdk for javascript", "astro", "supabase", "cloudflare", "volunteer stewardship", "trail management"]
 ---
 

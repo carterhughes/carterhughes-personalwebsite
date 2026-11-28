@@ -80,7 +80,7 @@ src/
 
 ### Content Collection Schemas (`src/content.config.ts`)
 
-- **`blog`:** `title` (string), `description` (string), `pubDate` (date), `updatedDate` (optional date), `tags` (string[]), `draft` (boolean, default `false`).
+- **`blog`:** `title` (string), `description` (string), `date` (date), `updatedDate` (optional date), `tags` (string[]), `draft` (boolean, default `false`).
 - **`portfolio`:** `title` (string), `description` (string), `date` (date), `role` (string), `featured` (boolean, default `false`), `tags` (string[]), `liveUrl` (optional URL), `repoUrl` (optional URL), `coverImage` (optional image).
 - **`presentations`:** `title` (string), `event` (string), `date` (date), `location` (string), `slidesUrl` (optional URL), `videoUrl` (optional URL), `tags` (string[]).
 - **`resume`:** `name` (string), `title` (string), `location` (string), `email` (string), `website` (URL), `linkedin` (URL), `github` (URL).

@@ -3,8 +3,12 @@ title: "Transforming Park Asset Management and Field Operations with GIS"
 description: "How Montgomery Parks used ArcGIS to inventory park bridges and culverts, streamline field inspections, and turn asset data into operational decisions."
 event: "Esri User Conference"
 date: 2023-07-12
+role: "Co-presenter"
+org: "Montgomery Parks"
 location: "San Diego, California"
 tags: ["asset management", "field operations", "arcgis", "gis", "arcgis field maps", "power bi", "inspections", "public sector", "montgomery parks"]
+draft: false
+featured: false
 links:
   - label: "Presentation slides"
     url: "https://docs.google.com/presentation/d/19xGxY2_zKVdFPh2c9p-Z_VwFdCNiiCix/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true"

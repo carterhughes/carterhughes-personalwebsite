@@ -3,8 +3,12 @@ title: "Administrate ArcGIS Online with APIs"
 description: "A lightning talk on using the ArcGIS API for Python and notebooks to improve ArcGIS Online governance, stewardship, and administration."
 event: "Esri User Conference"
 date: 2022-07-10
+role: "Co-presenter"
+org: "Montgomery Parks"
 location: "San Diego, California"
 tags: ["arcgis online", "arcgis api for python", "governance", "gis", "public sector", "montgomery parks"]
+draft: false
+featured: false
 links:
   - label: "Presentation slides"
     url: "https://docs.google.com/presentation/d/1GxRzVBcTZtLhtw31GL6CU3cUu2GEBHA7/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true"

@@ -3,8 +3,12 @@ title: "Workforce Demographics: Striving for Equity, Diversity, and Inclusion"
 description: "How Montgomery Parks combined workforce demographics, GIS, and automated data pipelines to explore equity, representation, and the geography of its workforce."
 event: "Esri User Conference"
 date: 2022-07-13
+role: "Co-presenter"
+org: "Montgomery Parks"
 location: "San Diego, California"
 tags: ["equity", "diversity", "gis", "arcgis online", "arcgis api for python", "python", "pandas", "dashboards", "data engineering", "public sector", "montgomery parks"]
+draft: false
+featured: false
 links:
   - label: "Presentation slides"
     url: "https://docs.google.com/presentation/d/1F5nqpr0ILdlIM0c1ntFcEc0vi5Rxs2am/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true"

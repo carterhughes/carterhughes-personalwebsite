@@ -1,9 +1,15 @@
 ---
 title: "Exploration of GeoPandas vs. SedonaDB vs. DuckDB"
 description: "Comparing GeoPandas, SedonaDB, and DuckDB for validating a real-world geospatial analysis involving spatial joins and nearest-neighbor queries."
-pubDate: 2026-02-08
-tags: ["featured", "spatial", "data engineering", "geopandas", "sedonadb", "duckdb"]
+date: 2026-02-08
+role: "Author"
+org: "Montgomery Parks"
+links:
+  - label: "LinkedIn article"
+    url: "https://www.linkedin.com/pulse/exploration-geopandas-vs-sedonadb-duckdb-carter-hughes-unnee/"
+tags: ["spatial", "data engineering", "geopandas", "sedonadb", "duckdb"]
 draft: false
+featured: true
 ---
 
 I had been itching to try [SedonaDB](https://sedona.apache.org/latest/blog/2025/09/24/introducing-sedonadb-a-single-node-analytical-database-engine-with-geospatial-as-a-first-class-citizen/) from [Apache Sedona](https://sedona.apache.org/) since its release last year. SedonaDB is a single-node analytical database engine. In other words, it is a database you can spin up on an individual computer, such as a laptop, for data analysis and much more.

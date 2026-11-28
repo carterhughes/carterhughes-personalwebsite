@@ -1,9 +1,17 @@
 ---
 title: "Montgomery Parks Featured in an Esri Case Study"
 description: "How Montgomery Parks uses ArcGIS Data Pipelines and an Azure data lakehouse to automate GIS data integration and keep authoritative park data current."
-pubDate: 2026-01-27
-tags: ["featured", "gis", "arcgis", "data engineering", "azure", "public sector"]
+date: 2026-01-27
+role: "Author"
+org: "Montgomery Parks"
+links:
+  - label: "Esri case study"
+    url: "https://www.esri.com/en-us/lg/product/stories/montgomery-county-parks-department-case-study"
+  - label: "LinkedIn recap"
+    url: "https://www.linkedin.com/feed/update/urn:li:activity:7421923611550208000/"
+tags: ["gis", "arcgis", "data engineering", "azure", "public sector"]
 draft: false
+featured: true
 ---
 
 My work at [Montgomery Parks](https://montgomeryparks.org/) was featured in an [Esri case study](https://www.esri.com/en-us/lg/product/stories/montgomery-county-parks-department-case-study) and shared in the January 2026 issue of ArcWatch.
