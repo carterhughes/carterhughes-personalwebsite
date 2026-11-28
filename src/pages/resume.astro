@@ -40,6 +40,25 @@ const { Content } = await render(resume);
 
 <script>
   document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => window.print());
+
+  const earlierExperience = document.querySelector<HTMLElement>('#senior-data-analyst');
+  if (earlierExperience) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const content: Element[] = [earlierExperience];
+
+    details.className = 'resume-history';
+    summary.textContent = 'Show 3 earlier positions';
+
+    let next = earlierExperience.nextElementSibling;
+    while (next && next.tagName !== 'H2') {
+      content.push(next);
+      next = next.nextElementSibling;
+    }
+
+    earlierExperience.before(details);
+    details.append(summary, ...content);
+  }
 </script>
 
 <style>
@@ -116,6 +135,27 @@ const { Content } = await render(resume);
 
   .prose :global(li) {
     break-inside: avoid;
+  }
+
+  .prose :global(.resume-history) {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+  }
+
+  .prose :global(.resume-history summary) {
+    width: fit-content;
+    color: var(--color-secondary);
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .prose :global(.resume-history summary:hover) {
+    color: var(--color-primary);
+  }
+
+  .prose :global(.resume-history[open] summary) {
+    margin-bottom: 1rem;
   }
 
   @media (max-width: 620px) {

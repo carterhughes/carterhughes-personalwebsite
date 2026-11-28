@@ -52,6 +52,14 @@
     break-inside: avoid;
   }
 
+  .resume-history > * {
+    display: block !important;
+  }
+
+  .resume-history > summary {
+    display: none !important;
+  }
+
   a {
     color: #111111 !important;
     text-decoration: none !important;
