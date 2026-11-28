@@ -23,10 +23,9 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
     <header>
       <a class="back-link" href="/presentations">← All presentations</a>
       <p class="eyebrow">
-        {presentation.data.event} · {formatDate(presentation.data.date)}
+        {formatDate(presentation.data.date)} · {presentation.data.event} · {presentation.data.location}
       </p>
       <h1>{presentation.data.title}</h1>
-      <p class="location">{presentation.data.location}</p>
       {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
       {
         tags.length > 0 && (
