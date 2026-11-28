@@ -111,12 +111,12 @@ Credential ID: 39D7FF2EA4799486
 
 ### Trail & Town Alliance of Harpers Ferry & Bolivar
 
-1. **Chair** · Present
+1. **Chair** · August 2026-Present
 2. **Director of Data Services** · October 2024–Present
 3. **Adopt-a-Trail Coordinator** · February 2026–Present
 4. **Director of Communications** · March 2026–Present
 
-#### Chair · Present
+#### Chair · August 2026-Present
 
 - Supports community stewardship at the intersection of trails, access, recreation, and local life.
 - Helps organize collaborative conversations among residents, visitors, volunteers, and partners.
