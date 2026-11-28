@@ -20,18 +20,38 @@ const { Content } = await render(project);
 <BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
   <article class="section shell project">
     <a class="back-link" href="/portfolio">← All projects</a>
-    <p class="eyebrow">{project.data.role} · {formatDate(project.data.date)}</p>
+    <p class="eyebrow">
+      <a href={`/portfolio/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
+      <span aria-hidden="true"> · </span>
+      <a href={`/portfolio/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
+    </p>
     <h1>{project.data.title}</h1>
     <p class="dek">{project.data.description}</p>
-    <ul class="tag-list" aria-label="Technologies and topics">
-      {project.data.tags.map((tag) => <li class="tag">{tag}</li>)}
-    </ul>
+    {
+      project.data.tags.length > 0 && (
+        <section class="project-meta" aria-labelledby="project-tags-heading">
+          <h2 id="project-tags-heading" class="meta-heading">Tags</h2>
+          <ul class="tag-list">
+            {
+              project.data.tags.map((tag) => (
+                <li class="tag">
+                  <a href={`/portfolio/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      )
+    }
     {
       (project.data.liveUrl || project.data.repoUrl) && (
-        <div class="project-links">
-          {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
-          {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
-        </div>
+        <section class="project-meta" aria-labelledby="project-links-heading">
+          <h2 id="project-links-heading" class="meta-heading">Important links</h2>
+          <div class="project-links">
+            {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
+            {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
+          </div>
+        </section>
       )
     }
     <div class="prose"><Content /></div>
@@ -62,9 +82,32 @@ const { Content } = await render(project);
     font-size: 1.2rem;
   }
 
-  .tag-list,
-  .project-links {
+  .project-meta {
     margin-top: 1.5rem;
+  }
+
+  .meta-heading {
+    margin: 0 0 0.65rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .eyebrow a,
+  .tag a {
+    color: inherit;
+  }
+
+  .tag a {
+    text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
   }
 
   .project-links {

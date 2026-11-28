@@ -8,6 +8,10 @@ export const prerender = true;
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+const years = [...new Set(posts.map(({ data }) => data.pubDate.getUTCFullYear()))].sort(
+  (a, b) => b - a,
+);
+const tags = [...new Set(posts.flatMap(({ data }) => data.tags))].sort();
 ---
 
 <BaseLayout title="Writing | Carter Hughes" description="Notes on spatial data engineering, lakehouses, GIS, and systems built for public good.">
@@ -15,10 +19,32 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     <p class="eyebrow">Writing</p>
     <h1 class="section-heading">Field notes for spatial data and sustainable architecture.</h1>
     <p class="section-intro">Practical thinking on data platforms, geospatial work, and the communities those systems serve.</p>
-    <div class="post-list">
+    <form class="post-filters" aria-label="Filter writing" data-post-filters>
+      <label>
+        <span>Year</span>
+        <select name="year">
+          <option value="">All years</option>
+          {years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>Tag</span>
+        <select name="tag">
+          <option value="">All tags</option>
+          {tags.map((tag) => <option value={tag}>{tag}</option>)}
+        </select>
+      </label>
+      <button class="button button--secondary" type="button" data-clear-post-filters>Clear filters</button>
+    </form>
+    <p class="results-summary" role="status" aria-live="polite" data-post-summary></p>
+    <div class="post-list" data-post-list>
       {
         posts.map((post) => (
-          <article>
+          <article
+            data-post
+            data-year={post.data.pubDate.getUTCFullYear()}
+            data-tags={post.data.tags.join('|')}
+          >
             <div class="post-meta">
               <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
               <span>{readingTime(post.body ?? '')} min read</span>
@@ -26,7 +52,13 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
             <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
             <p>{post.data.description}</p>
             <ul class="tag-list" aria-label="Tags">
-              {post.data.tags.map((tag) => <li class="tag">{tag}</li>)}
+              {
+                post.data.tags.map((tag) => (
+                  <li class="tag">
+                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                  </li>
+                ))
+              }
             </ul>
           </article>
         ))
@@ -35,11 +67,82 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   </section>
 </BaseLayout>
 
+<script>
+  const filters = document.querySelector<HTMLFormElement>('[data-post-filters]');
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+  const summary = document.querySelector<HTMLElement>('[data-post-summary]');
+  const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-post-filters]');
+  const params = new URLSearchParams(window.location.search);
+
+  const setInitialFilter = (name: 'year' | 'tag') => {
+    const value = params.get(name);
+    const control = filters?.elements.namedItem(name);
+    if (value && control instanceof HTMLSelectElement) control.value = value;
+  };
+
+  setInitialFilter('year');
+  setInitialFilter('tag');
+
+  const updatePosts = () => {
+    if (!filters || !summary) return;
+    const yearControl = filters.elements.namedItem('year');
+    const tagControl = filters.elements.namedItem('tag');
+    const year =
+      yearControl instanceof HTMLSelectElement ? yearControl.value : '';
+    const tag =
+      tagControl instanceof HTMLSelectElement ? tagControl.value : '';
+    const matches = posts.filter(
+      (post) =>
+        (!year || post.dataset.year === year) &&
+        (!tag || post.dataset.tags?.split('|').includes(tag)),
+    );
+    const visiblePosts = new Set(matches);
+    posts.forEach((post) => {
+      post.hidden = !visiblePosts.has(post);
+    });
+    summary.textContent = `${matches.length} ${matches.length === 1 ? 'post' : 'posts'}`;
+  };
+
+  filters?.addEventListener('change', updatePosts);
+  clearButton?.addEventListener('click', () => {
+    filters?.reset();
+    updatePosts();
+  });
+  updatePosts();
+</script>
+
 <style>
+  .post-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .post-filters label {
+    display: grid;
+    min-width: min(12rem, 100%);
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .post-filters select {
+    min-height: 2.75rem;
+  }
+
+  .results-summary {
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
   .post-list {
     display: grid;
     gap: 1rem;
-    margin-top: 3rem;
+    margin-top: 1rem;
   }
 
   article {
@@ -73,5 +176,14 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 
   .tag-list {
     margin-top: 1rem;
+  }
+
+  .tag a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
   }
 </style>

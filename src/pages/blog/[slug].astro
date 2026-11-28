@@ -22,14 +22,29 @@ const { Content } = await render(post);
     <header>
       <a class="back-link" href="/blog">← All writing</a>
       <p class="eyebrow">
-        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <time datetime={post.data.pubDate.toISOString()}>
+          <a href={`/blog/?year=${post.data.pubDate.getUTCFullYear()}`}>{formatDate(post.data.pubDate)}</a>
+        </time>
         <span aria-hidden="true"> · </span>{readingTime(post.body ?? '')} min read
       </p>
       <h1>{post.data.title}</h1>
       <p class="dek">{post.data.description}</p>
-      <ul class="tag-list" aria-label="Tags">
-        {post.data.tags.map((tag) => <li class="tag">{tag}</li>)}
-      </ul>
+      {
+        post.data.tags.length > 0 && (
+          <section class="post-meta" aria-labelledby="post-tags-heading">
+            <h2 id="post-tags-heading" class="meta-heading">Tags</h2>
+            <ul class="tag-list">
+              {
+                post.data.tags.map((tag) => (
+                  <li class="tag">
+                    <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        )
+      }
     </header>
     <div class="prose">
       <Content />
@@ -61,8 +76,32 @@ const { Content } = await render(post);
     font-size: 1.2rem;
   }
 
-  .tag-list {
+  .post-meta {
     margin-top: 1.5rem;
+  }
+
+  .meta-heading {
+    margin: 0 0 0.65rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .eyebrow a,
+  .tag a {
+    color: inherit;
+  }
+
+  .tag a {
+    text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
   }
 
   .prose {

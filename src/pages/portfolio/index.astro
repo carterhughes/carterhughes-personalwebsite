@@ -9,6 +9,11 @@ export const prerender = true;
 const projects = (await getCollection('portfolio')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const roles = [...new Set(projects.map(({ data }) => data.role))].sort();
+const years = [...new Set(projects.map(({ data }) => data.date.getUTCFullYear()))].sort(
+  (a, b) => b - a,
+);
+const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 ---
 
 <BaseLayout title="Projects | Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
@@ -16,28 +21,140 @@ const projects = (await getCollection('portfolio')).sort(
     <p class="eyebrow">Portfolio</p>
     <h1 class="section-heading">Projects built to make spatial data useful.</h1>
     <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
-    <div class="project-grid">
+    <form class="project-filters" aria-label="Filter projects" data-project-filters>
+      <label>
+        <span>Role</span>
+        <select name="role">
+          <option value="">All roles</option>
+          {roles.map((role) => <option value={role}>{role}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>Year</span>
+        <select name="year">
+          <option value="">All years</option>
+          {years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>Tag</span>
+        <select name="tag">
+          <option value="">All tags</option>
+          {tags.map((tag) => <option value={tag}>{tag}</option>)}
+        </select>
+      </label>
+      <button class="button button--secondary" type="button" data-clear-project-filters>Clear filters</button>
+    </form>
+    <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
+    <div class="project-grid" data-project-list>
       {
         projects.map((project) => (
-          <ContentCard
-            href={`/portfolio/${project.id}`}
-            eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
-            title={project.data.title}
-            description={project.data.description}
-            tags={project.data.tags}
-          />
+          <div
+            class="project-item"
+            data-project
+            data-role={project.data.role}
+            data-year={project.data.date.getUTCFullYear()}
+            data-tags={project.data.tags.join('|')}
+          >
+            <ContentCard
+              href={`/portfolio/${project.id}`}
+              eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
+              title={project.data.title}
+              description={project.data.description}
+              tags={project.data.tags}
+              tagHrefBase="/portfolio"
+            />
+          </div>
         ))
       }
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  const filters = document.querySelector<HTMLFormElement>('[data-project-filters]');
+  const projects = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+  const summary = document.querySelector<HTMLElement>('[data-project-summary]');
+  const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-project-filters]');
+  const params = new URLSearchParams(window.location.search);
+
+  (['role', 'year', 'tag'] as const).forEach((name) => {
+    const value = params.get(name);
+    const control = filters?.elements.namedItem(name);
+    if (value && control instanceof HTMLSelectElement) control.value = value;
+  });
+
+  const updateProjects = () => {
+    if (!filters || !summary) return;
+    const controlValue = (name: string) => {
+      const control = filters.elements.namedItem(name);
+      return control instanceof HTMLSelectElement ? control.value : '';
+    };
+    const role = controlValue('role');
+    const year = controlValue('year');
+    const tag = controlValue('tag');
+    const matches = projects.filter(
+      (project) =>
+        (!role || project.dataset.role === role) &&
+        (!year || project.dataset.year === year) &&
+        (!tag || project.dataset.tags?.split('|').includes(tag)),
+    );
+    const visibleProjects = new Set(matches);
+    projects.forEach((project) => {
+      project.hidden = !visibleProjects.has(project);
+    });
+    summary.textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
+  };
+
+  filters?.addEventListener('change', updateProjects);
+  clearButton?.addEventListener('click', () => {
+    filters?.reset();
+    updateProjects();
+  });
+  updateProjects();
+</script>
+
 <style>
+  .project-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .project-filters label {
+    display: grid;
+    min-width: min(12rem, 100%);
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .project-filters select {
+    min-height: 2.75rem;
+  }
+
+  .results-summary {
+    margin-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
   .project-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    margin-top: 3rem;
+    margin-top: 1rem;
+  }
+
+  .project-item {
+    height: 100%;
+  }
+
+  .project-item :global(.card) {
+    height: 100%;
   }
 
   @media (max-width: 700px) {
