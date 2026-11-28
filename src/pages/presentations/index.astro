@@ -60,10 +60,14 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
             </label>
             <fieldset class="tag-filters">
               <legend>Tags</legend>
+              <label class="tag-search-control">
+                <span class="sr-only">Search tags</span>
+                <input type="search" placeholder="Search tags" autocomplete="off" data-tag-search />
+              </label>
               <div class="tag-options">
                 {
                   tags.map((tag) => (
-                    <label>
+                    <label data-tag-option data-tag-name={tag}>
                       <input type="checkbox" name="tag" value={tag} />
                       <span>{tag}</span>
                     </label>
@@ -137,6 +141,8 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   const pageSizeSelect = document.querySelector<HTMLSelectElement>('[data-page-size]');
   const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-filters]');
   const additionalFilters = document.querySelector<HTMLDetailsElement>('[data-additional-filters]');
+  const tagSearch = document.querySelector<HTMLInputElement>('[data-tag-search]');
+  const tagOptions = [...document.querySelectorAll<HTMLElement>('[data-tag-option]')];
   const mobileFilters = window.matchMedia('(max-width: 760px)');
   let currentPage = 1;
 
@@ -149,6 +155,13 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   const controlValue = (name: string) => {
     const control = filters?.elements.namedItem(name);
     return control instanceof HTMLInputElement || control instanceof HTMLSelectElement ? control.value.trim() : '';
+  };
+
+  const updateTagOptions = () => {
+    const query = tagSearch?.value.trim().toLocaleLowerCase() ?? '';
+    tagOptions.forEach((option) => {
+      option.hidden = !option.dataset.tagName?.toLocaleLowerCase().includes(query);
+    });
   };
 
   const pageButton = (label: string, page: number, disabled = false, current = false) => {
@@ -220,6 +233,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     currentPage = 1;
     updatePresentations();
   });
+  tagSearch?.addEventListener('input', updateTagOptions);
   pageSizeSelect?.addEventListener('change', () => {
     currentPage = 1;
     updatePresentations();
@@ -237,9 +251,11 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     const featuredControl = filters?.elements.namedItem('featured');
     if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
     currentPage = 1;
+    updateTagOptions();
     updatePresentations();
   });
 
+  updateTagOptions();
   updatePresentations();
 </script>
 
@@ -328,6 +344,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     font-weight: 700;
   }
 
+  .tag-search-control {
+    margin-bottom: 0.65rem;
+  }
+
   .tag-options {
     display: grid;
     max-height: 15rem;
@@ -341,6 +361,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     align-items: center;
     gap: 0.55rem;
     font-weight: 500;
+  }
+
+  .tag-options label[hidden] {
+    display: none;
   }
 
   .tag-options input {
