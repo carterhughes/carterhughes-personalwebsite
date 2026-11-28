@@ -31,7 +31,7 @@ const {
 const visibleTags = tags.filter((tag) => tag !== 'featured');
 ---
 
-<article class="collection-summary-card">
+<article class="collection-summary-card" data-summary-card>
   <div class="summary-header">
     <div class="summary-meta" aria-label="Details">
       {
@@ -52,23 +52,64 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
   </div>
   <h2><a href={href}>{title}</a></h2>
   <p class="summary-description">{description}</p>
-  {
-    visibleTags.length > 0 && (
-      <ul class="tag-list" aria-label="Tags">
-        {
-          visibleTags.map((tag) => (
-            <li class="tag">
-              <a href={`${tagHrefBase}/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-            </li>
-          ))
-        }
-      </ul>
-    )
-  }
-  <a class="button button--secondary summary-link" href={href}>
-    {actionLabel} <span aria-hidden="true">→</span>
-  </a>
+  <div class="summary-footer">
+    {
+      visibleTags.length > 0 && (
+        <div class="summary-tags" data-summary-tags-region>
+          <ul class="tag-list" aria-label="Tags" data-summary-tags>
+            {
+              visibleTags.map((tag) => (
+                <li class="tag">
+                  <a href={`${tagHrefBase}/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                </li>
+              ))
+            }
+          </ul>
+          <button
+            class="tag-expansion"
+            type="button"
+            aria-expanded="false"
+            data-expand-tags
+            hidden
+          >
+            View more
+          </button>
+        </div>
+      )
+    }
+    <a class="button button--secondary summary-link" href={href}>
+      {actionLabel} <span aria-hidden="true">→</span>
+    </a>
+  </div>
 </article>
+
+<script>
+  const cards = document.querySelectorAll<HTMLElement>('[data-summary-card]');
+
+  cards.forEach((card) => {
+    const region = card.querySelector<HTMLElement>('[data-summary-tags-region]');
+    const tags = card.querySelector<HTMLElement>('[data-summary-tags]');
+    const button = card.querySelector<HTMLButtonElement>('[data-expand-tags]');
+    if (!region || !tags || !button) return;
+
+    const updateExpansionButton = () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.hidden = !expanded && tags.scrollWidth <= tags.clientWidth;
+    };
+
+    button.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      region.classList.toggle('is-expanded', !expanded);
+      button.setAttribute('aria-expanded', String(!expanded));
+      button.textContent = expanded ? 'View more' : 'View less';
+      requestAnimationFrame(updateExpansionButton);
+    });
+
+    const resizeObserver = new ResizeObserver(updateExpansionButton);
+    resizeObserver.observe(tags);
+    requestAnimationFrame(updateExpansionButton);
+  });
+</script>
 
 <style>
   .collection-summary-card {
@@ -126,8 +167,45 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
     color: var(--color-text-muted);
   }
 
-  .tag-list {
+  .summary-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     margin-top: 1rem;
+  }
+
+  .summary-tags {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .tag-list {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .tag-list .tag {
+    flex: 0 0 auto;
+  }
+
+  .summary-tags.is-expanded {
+    align-items: flex-start;
+  }
+
+  .summary-tags.is-expanded .tag-list {
+    flex-wrap: wrap;
+    overflow: visible;
+    white-space: normal;
   }
 
   .tag a {
@@ -140,8 +218,24 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
   }
 
   .summary-link {
-    align-self: flex-end;
-    margin-top: 1.25rem;
+    flex: 0 0 auto;
+  }
+
+  .tag-expansion {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--color-secondary);
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .tag-expansion[hidden] {
+    display: none;
   }
 
   @media (max-width: 620px) {
@@ -170,8 +264,5 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
       right: 0;
     }
 
-    .summary-link {
-      align-self: flex-start;
-    }
   }
 </style>
