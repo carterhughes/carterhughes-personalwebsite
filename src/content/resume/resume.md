@@ -145,4 +145,4 @@ Credential ID: 39D7FF2EA4799486
 
 ## Technical Toolkit
 
-SQL, Python, Microsoft Azure, ArcGIS, ArcGIS Data Pipelines, Power BI, Databricks, DuckDB, Apache Iceberg, GeoParquet, geospatial analysis, cloud data platforms, analytics engineering, and data product design.
+SQL, Python, Microsoft Azure, Azure Synapse, Azure Function Apps, ArcGIS, Power BI, DuckDB, geospatial analysis, cloud data platforms, analytics engineering, and data product design.
