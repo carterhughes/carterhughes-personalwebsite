@@ -1,10 +1,17 @@
 ---
 title: "Montgomery Parks Automates Data Integration with ArcGIS Data Pipelines"
 description: "How a small public-sector data analytics team automated park-layer enrichment with Azure and ArcGIS Data Pipelines."
-event: "2026 Esri User Conference"
+event: "Esri User Conference"
 date: 2026-07-14
 location: "San Diego, California"
 tags: ["azure", "gis", "arcgis", "arcgis data pipelines", "data engineering", "public sector", "montgomery parks"]
+links:
+  - label: "Park Units layer"
+    url: "https://mcplanning.maps.arcgis.com/home/item.html?id=2c3ae81e2c494d1f8c40f8e7a57c553f"
+  - label: "Esri case study"
+    url: "https://www.esri.com/en-us/lg/product/stories/montgomery-county-parks-department-case-study"
+  - label: "LinkedIn recap"
+    url: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7483145482710618112/"
 ---
 
 At the 2026 Esri User Conference, I shared how Montgomery Parks automated the integration and enrichment of its Park Units layer with Microsoft Azure and ArcGIS Data Pipelines, turning repeated manual analysis into reliable, scheduled updates for ArcGIS Online.

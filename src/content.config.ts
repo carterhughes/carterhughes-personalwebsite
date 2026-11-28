@@ -34,11 +34,20 @@ const presentations = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/presentations' }),
   schema: z.object({
     title: z.string(),
+    description: z.string().optional(),
     event: z.string(),
     date: z.coerce.date(),
     location: z.string(),
     slidesUrl: z.url().optional(),
     videoUrl: z.url().optional(),
+    links: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.url(),
+        }),
+      )
+      .default([]),
     tags: z.array(z.string()).default([]),
   }),
 });
