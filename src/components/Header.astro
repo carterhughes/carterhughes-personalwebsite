@@ -14,7 +14,7 @@ const links = [
       <span class="brand-mark" aria-hidden="true">CH</span>
       <span>Carter Hughes</span>
     </a>
-    <nav aria-label="Primary navigation">
+    <nav class="primary-nav" aria-label="Primary navigation">
       <ul>
         {
           links.map((link) => (
@@ -27,15 +27,39 @@ const links = [
         }
       </ul>
     </nav>
-    <button class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20.3 15.4A8.8 8.8 0 0 1 8.6 3.7 9 9 0 1 0 20.3 15.4Z"></path>
-      </svg>
-    </button>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.3 15.4A8.8 8.8 0 0 1 8.6 3.7 9 9 0 1 0 20.3 15.4Z"></path>
+        </svg>
+      </button>
+      <details class="mobile-navigation">
+        <summary aria-label="More navigation options">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.5"></circle>
+            <circle cx="12" cy="12" r="1.5"></circle>
+            <circle cx="19" cy="12" r="1.5"></circle>
+          </svg>
+        </summary>
+        <nav aria-label="Mobile navigation">
+          <ul>
+            {
+              links.map((link) => (
+                <li>
+                  <a href={link.href} aria-current={Astro.url.pathname.startsWith(link.href) ? 'page' : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 
@@ -53,6 +77,28 @@ const links = [
     document.documentElement.dataset.theme = next;
     localStorage.setItem('theme', next);
     updateThemeButton();
+  });
+
+  const mobileNavigation = document.querySelector<HTMLDetailsElement>('.mobile-navigation');
+  mobileNavigation?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileNavigation.open = false;
+    });
+  });
+  document.addEventListener('click', (event) => {
+    if (
+      mobileNavigation?.open &&
+      event.target instanceof Node &&
+      !mobileNavigation.contains(event.target)
+    ) {
+      mobileNavigation.open = false;
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileNavigation?.open) {
+      mobileNavigation.open = false;
+      mobileNavigation.querySelector('summary')?.focus();
+    }
   });
 </script>
 
@@ -94,11 +140,11 @@ const links = [
     letter-spacing: -0.04em;
   }
 
-  nav {
+  .primary-nav {
     justify-self: end;
   }
 
-  nav ul {
+  .primary-nav ul {
     display: flex;
     align-items: center;
     gap: clamp(0.8rem, 2.2vw, 1.7rem);
@@ -107,16 +153,22 @@ const links = [
     list-style: none;
   }
 
-  nav a {
+  .primary-nav a {
     color: var(--color-text-muted);
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
   }
 
-  nav a:hover,
-  nav a[aria-current='page'] {
+  .primary-nav a:hover,
+  .primary-nav a[aria-current='page'] {
     color: var(--color-primary);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .theme-toggle {
@@ -141,6 +193,11 @@ const links = [
     stroke-width: 1.75;
   }
 
+  .mobile-navigation {
+    display: none;
+    position: relative;
+  }
+
   .moon,
   :global(:root[data-theme='dark']) .sun {
     display: none;
@@ -158,22 +215,82 @@ const links = [
       padding-block: 0.85rem;
     }
 
-    nav {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      width: 100%;
-      overflow-x: auto;
-      justify-self: start;
+    .primary-nav {
+      display: none;
     }
 
-    nav ul {
-      min-width: max-content;
-      gap: 1.3rem;
-    }
-
-    .theme-toggle {
+    .header-actions {
       grid-column: 2;
       grid-row: 1;
+      justify-self: end;
+    }
+
+    .mobile-navigation {
+      display: block;
+    }
+
+    .mobile-navigation summary {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      background: var(--color-surface);
+      color: var(--color-text);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .mobile-navigation summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-navigation summary svg {
+      width: 1.25rem;
+      fill: currentColor;
+    }
+
+    .mobile-navigation nav {
+      position: absolute;
+      top: calc(100% + 0.65rem);
+      right: 0;
+      z-index: 20;
+      width: min(13rem, calc(100vw - 2rem));
+      border: 1px solid var(--color-border);
+      border-radius: 0.85rem;
+      padding: 0.5rem;
+      background: var(--color-surface);
+      box-shadow: 0 1rem 3rem -1.5rem var(--color-shadow);
+    }
+
+    .mobile-navigation ul {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mobile-navigation a {
+      display: block;
+      border-radius: 0.55rem;
+      padding: 0.7rem 0.8rem;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .mobile-navigation a:hover,
+    .mobile-navigation a[aria-current='page'] {
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      color: var(--color-primary);
+    }
+  }
+
+  @media (max-width: 380px) {
+    .brand > span:last-child {
+      display: none;
     }
   }
 </style>
