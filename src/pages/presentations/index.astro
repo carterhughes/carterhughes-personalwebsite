@@ -146,6 +146,17 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   const mobileFilters = window.matchMedia('(max-width: 760px)');
   let currentPage = 1;
 
+  const initialTag = new URLSearchParams(window.location.search).get('tag');
+  if (initialTag && filters) {
+    const tagControl = [
+      ...filters.querySelectorAll<HTMLInputElement>('input[name="tag"]'),
+    ].find(({ value }) => value === initialTag);
+    const featuredControl = filters.elements.namedItem('featured');
+
+    if (tagControl) tagControl.checked = true;
+    if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
+  }
+
   const syncFilterExpansion = () => {
     if (additionalFilters) additionalFilters.open = !mobileFilters.matches;
   };
