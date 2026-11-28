@@ -15,6 +15,7 @@ export async function getStaticPaths() {
 
 const { presentation } = Astro.props;
 const { Content } = await render(presentation);
+const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
 ---
 
 <BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
@@ -27,20 +28,30 @@ const { Content } = await render(presentation);
       <h1>{presentation.data.title}</h1>
       <p class="location">{presentation.data.location}</p>
       {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
-      <ul class="tag-list" aria-label="Topics">
-        {presentation.data.tags.filter((tag) => tag !== 'featured').map((tag) => <li class="tag">{tag}</li>)}
-      </ul>
+      {
+        tags.length > 0 && (
+          <section class="presentation-meta" aria-labelledby="presentation-tags-heading">
+            <h2 id="presentation-tags-heading" class="meta-heading">Tags</h2>
+            <ul class="tag-list">
+              {tags.map((tag) => <li class="tag">{tag}</li>)}
+            </ul>
+          </section>
+        )
+      }
       {
         (presentation.data.slidesUrl || presentation.data.videoUrl || presentation.data.links.length > 0) && (
-          <div class="presentation-links" aria-label="Presentation resources">
-            {presentation.data.slidesUrl && <a class="button" href={presentation.data.slidesUrl}>View slides</a>}
-            {presentation.data.videoUrl && <a class="button" href={presentation.data.videoUrl}>Watch recording</a>}
-            {
-              presentation.data.links.map((link) => (
-                <a class="button button--secondary" href={link.url}>{link.label}</a>
-              ))
-            }
-          </div>
+          <section class="presentation-meta" aria-labelledby="presentation-links-heading">
+            <h2 id="presentation-links-heading" class="meta-heading">Important links</h2>
+            <div class="presentation-links">
+              {presentation.data.slidesUrl && <a class="button" href={presentation.data.slidesUrl}>View slides</a>}
+              {presentation.data.videoUrl && <a class="button" href={presentation.data.videoUrl}>Watch recording</a>}
+              {
+                presentation.data.links.map((link) => (
+                  <a class="button button--secondary" href={link.url}>{link.label}</a>
+                ))
+              }
+            </div>
+          </section>
         )
       }
     </header>
@@ -79,9 +90,19 @@ const { Content } = await render(presentation);
     font-size: 1.2rem;
   }
 
-  .tag-list,
-  .presentation-links {
+  .presentation-meta {
     margin-top: 1.5rem;
+  }
+
+  .meta-heading {
+    margin: 0 0 0.65rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
   }
 
   .presentation-links {
