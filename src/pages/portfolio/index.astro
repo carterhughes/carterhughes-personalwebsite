@@ -1,7 +1,7 @@
 ---
-import ContentCard from '@/components/ContentCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -55,11 +55,21 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                 data-tags={project.data.tags.join('|')}
                 data-featured={project.data.featured ? 'true' : 'false'}
               >
-                <ContentCard
+                <CollectionSummaryCard
                   href={`/portfolio/${project.id}`}
-                  eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
                   title={project.data.title}
                   description={project.data.description}
+                  meta={[
+                    {
+                      label: project.data.role,
+                      href: `/portfolio/?role=${encodeURIComponent(project.data.role)}`,
+                    },
+                    {
+                      label: formatDate(project.data.date),
+                      dateTime: project.data.date.toISOString(),
+                      href: `/portfolio/?year=${project.data.date.getUTCFullYear()}`,
+                    },
+                  ]}
                   tags={project.data.tags}
                   tagHrefBase="/portfolio"
                   featured={project.data.featured}
@@ -121,17 +131,11 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 
   .project-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
     margin-top: 0.5rem;
   }
 
-  .project-item {
-    height: 100%;
-  }
-
-  .project-item :global(.card) {
-    height: 100%;
+  .project-item[hidden] {
+    display: none;
   }
 
   @media (max-width: 760px) {
@@ -141,9 +145,4 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     }
   }
 
-  @media (max-width: 700px) {
-    .project-grid {
-      grid-template-columns: 1fr;
-    }
-  }
 </style>

@@ -1,0 +1,141 @@
+---
+import FeaturedBadge from '@/components/FeaturedBadge.astro';
+
+interface MetaItem {
+  label: string;
+  href?: string;
+  dateTime?: string;
+}
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  meta: MetaItem[];
+  tags?: string[];
+  tagHrefBase: string;
+  featured?: boolean;
+}
+
+const {
+  href,
+  title,
+  description,
+  meta,
+  tags = [],
+  tagHrefBase,
+  featured = false,
+} = Astro.props;
+const visibleTags = tags.filter((tag) => tag !== 'featured');
+---
+
+<article class="collection-summary-card">
+  <div class="summary-header">
+    <div class="summary-meta" aria-label="Details">
+      {
+        meta.map((item) =>
+          item.dateTime ? (
+            <time datetime={item.dateTime}>
+              {item.href ? <a href={item.href}>{item.label}</a> : item.label}
+            </time>
+          ) : item.href ? (
+            <a href={item.href}>{item.label}</a>
+          ) : (
+            <span>{item.label}</span>
+          ),
+        )
+      }
+    </div>
+    {featured && <FeaturedBadge />}
+  </div>
+  <h2><a href={href}>{title}</a></h2>
+  <p class="summary-description">{description}</p>
+  {
+    visibleTags.length > 0 && (
+      <ul class="tag-list" aria-label="Tags">
+        {
+          visibleTags.map((tag) => (
+            <li class="tag">
+              <a href={`${tagHrefBase}/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+            </li>
+          ))
+        }
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .collection-summary-card {
+    border-top: 1px solid var(--color-border);
+    padding-block: 2rem;
+  }
+
+  .summary-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+
+  .summary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .summary-meta > * + * {
+    border-left: 1px solid var(--color-border);
+    padding-left: 1rem;
+  }
+
+  .summary-meta a {
+    color: inherit;
+  }
+
+  h2 {
+    margin-top: 0.65rem;
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+  }
+
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--color-secondary);
+    text-decoration: underline;
+  }
+
+  .summary-description {
+    max-width: 45rem;
+    margin-top: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .tag-list {
+    margin-top: 1rem;
+  }
+
+  .tag a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 620px) {
+    .summary-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

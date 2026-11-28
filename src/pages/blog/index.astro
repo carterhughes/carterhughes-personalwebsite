@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
-import FeaturedBadge from '@/components/FeaturedBadge.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import { formatDate, readingTime } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -42,31 +42,30 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
         <div class="post-list" data-post-list>
           {
             posts.map((post) => (
-              <article
+              <div
+                class="post-item"
                 data-post
                 data-year={post.data.pubDate.getUTCFullYear()}
                 data-tags={post.data.tags.join('|')}
                 data-featured={post.data.tags.includes('featured') ? 'true' : 'false'}
               >
-                <div class="post-meta">
-                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-                  <span>{readingTime(post.body ?? '')} min read</span>
-                  {post.data.tags.includes('featured') && <FeaturedBadge />}
-                </div>
-                <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
-                <p>{post.data.description}</p>
-                <ul class="tag-list" aria-label="Tags">
-                  {
-                    post.data.tags
-                      .filter((tag) => tag !== 'featured')
-                      .map((tag) => (
-                        <li class="tag">
-                          <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-                        </li>
-                      ))
-                  }
-                </ul>
-              </article>
+                <CollectionSummaryCard
+                  href={`/blog/${post.id}`}
+                  title={post.data.title}
+                  description={post.data.description}
+                  meta={[
+                    {
+                      label: formatDate(post.data.pubDate),
+                      dateTime: post.data.pubDate.toISOString(),
+                      href: `/blog/?year=${post.data.pubDate.getUTCFullYear()}`,
+                    },
+                    { label: `${readingTime(post.body ?? '')} min read` },
+                  ]}
+                  tags={post.data.tags}
+                  tagHrefBase="/blog"
+                  featured={post.data.tags.includes('featured')}
+                />
+              </div>
             ))
           }
         </div>
@@ -121,54 +120,11 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
 
   .post-list {
     display: grid;
-    gap: 1rem;
     margin-top: 0.5rem;
   }
 
-  article {
-    border-top: 1px solid var(--color-border);
-    padding-block: 2rem;
-  }
-
-  article[hidden] {
+  .post-item[hidden] {
     display: none;
-  }
-
-  h2 {
-    margin-top: 0.6rem;
-    font-size: clamp(1.5rem, 3vw, 2.15rem);
-  }
-
-  h2 a {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  article > p {
-    max-width: 45rem;
-    margin-top: 0.8rem;
-    color: var(--color-text-muted);
-  }
-
-  .post-meta {
-    display: flex;
-    gap: 1rem;
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-  }
-
-  .tag-list {
-    margin-top: 1rem;
-  }
-
-  .tag a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .tag a:hover {
-    text-decoration: underline;
   }
 
   @media (max-width: 760px) {

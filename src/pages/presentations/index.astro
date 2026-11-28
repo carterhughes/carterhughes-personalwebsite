@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
-import FeaturedBadge from '@/components/FeaturedBadge.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -60,7 +60,8 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
         <div class="presentation-list" data-presentation-list>
           {
             presentations.map((presentation) => (
-              <article
+              <div
+                class="presentation-item"
                 data-presentation
                 data-title={presentation.data.title.toLocaleLowerCase()}
                 data-event={presentation.data.event}
@@ -69,26 +70,26 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
                 data-tags={presentation.data.tags.join('|')}
                 data-featured={presentation.data.tags.includes('featured') ? 'true' : 'false'}
               >
-                <div class="date-block">
-                  <time datetime={presentation.data.date.toISOString()}>{formatDate(presentation.data.date)}</time>
-                  <span>{presentation.data.location}</span>
-                  {
-                    presentation.data.tags.includes('featured') && (
-                      <FeaturedBadge />
-                    )
-                  }
-                </div>
-                <div>
-                  <p class="event">{presentation.data.event}</p>
-                  <h2>
-                    <a href={`/presentations/${presentation.id}/`}>{presentation.data.title}</a>
-                  </h2>
-                  <p>{presentation.data.description ?? presentation.body?.split('\n\n')[0]}</p>
-                  <ul class="tag-list" aria-label="Topics">
-                    {presentation.data.tags.filter((tag) => tag !== 'featured').map((tag) => <li class="tag">{tag}</li>)}
-                  </ul>
-                </div>
-              </article>
+                <CollectionSummaryCard
+                  href={`/presentations/${presentation.id}/`}
+                  title={presentation.data.title}
+                  description={presentation.data.description ?? presentation.body?.split('\n\n')[0] ?? ''}
+                  meta={[
+                    {
+                      label: formatDate(presentation.data.date),
+                      dateTime: presentation.data.date.toISOString(),
+                      href: `/presentations/?year=${presentation.data.date.getUTCFullYear()}`,
+                    },
+                    {
+                      label: presentation.data.event,
+                      href: `/presentations/?event=${encodeURIComponent(presentation.data.event)}`,
+                    },
+                  ]}
+                  tags={presentation.data.tags}
+                  tagHrefBase="/presentations"
+                  featured={presentation.data.tags.includes('featured')}
+                />
+              </div>
             ))
           }
         </div>
@@ -221,58 +222,8 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     margin-top: 0.5rem;
   }
 
-  article {
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.3fr) 1fr;
-    gap: 2rem;
-    border-top: 1px solid var(--color-border);
-    padding-block: 2rem;
-  }
-
-  article[hidden] {
+  .presentation-item[hidden] {
     display: none;
-  }
-
-  .date-block {
-    display: grid;
-    align-content: start;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-
-  .event {
-    color: var(--color-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  h2 {
-    margin-top: 0.45rem;
-    font-size: clamp(1.5rem, 3vw, 2.3rem);
-  }
-
-  h2 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  h2 a:hover {
-    color: var(--color-secondary);
-    text-decoration: underline;
-  }
-
-  article div > p:not(.event) {
-    max-width: 43rem;
-    margin-top: 0.8rem;
-    color: var(--color-text-muted);
-  }
-
-  .tag-list {
-    margin-top: 1rem;
   }
 
   .empty-state {
@@ -346,11 +297,6 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   }
 
   @media (max-width: 620px) {
-    article {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
     .pagination {
       align-items: flex-start;
       flex-direction: column;
