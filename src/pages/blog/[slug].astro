@@ -17,7 +17,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BaseLayout title={`${post.data.title} — Carter Hughes`} description={post.data.description} article>
+<BaseLayout title={`${post.data.title} | Carter Hughes`} description={post.data.description} article>
   <article class="section shell article">
     <header>
       <a class="back-link" href="/blog">← All writing</a>

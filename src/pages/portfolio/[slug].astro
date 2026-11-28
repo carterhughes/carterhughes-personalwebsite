@@ -17,7 +17,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 ---
 
-<BaseLayout title={`${project.data.title} — Carter Hughes`} description={project.data.description} article>
+<BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
   <article class="section shell project">
     <a class="back-link" href="/portfolio">← All projects</a>
     <p class="eyebrow">{project.data.role} · {formatDate(project.data.date)}</p>
