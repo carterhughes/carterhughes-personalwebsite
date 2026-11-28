@@ -62,6 +62,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                   description={project.data.description}
                   tags={project.data.tags}
                   tagHrefBase="/portfolio"
+                  featured={project.data.featured}
                 />
               </div>
             ))

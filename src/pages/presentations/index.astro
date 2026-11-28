@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
+import FeaturedBadge from '@/components/FeaturedBadge.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -71,6 +72,11 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
                 <div class="date-block">
                   <time datetime={presentation.data.date.toISOString()}>{formatDate(presentation.data.date)}</time>
                   <span>{presentation.data.location}</span>
+                  {
+                    presentation.data.tags.includes('featured') && (
+                      <FeaturedBadge />
+                    )
+                  }
                 </div>
                 <div>
                   <p class="event">{presentation.data.event}</p>

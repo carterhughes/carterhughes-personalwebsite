@@ -1,4 +1,6 @@
 ---
+import FeaturedBadge from '@/components/FeaturedBadge.astro';
+
 interface Props {
   href: string;
   eyebrow: string;
@@ -6,20 +8,33 @@ interface Props {
   description: string;
   tags?: string[];
   tagHrefBase?: string;
+  featured?: boolean;
 }
 
-const { href, eyebrow, title, description, tags = [], tagHrefBase } = Astro.props;
+const {
+  href,
+  eyebrow,
+  title,
+  description,
+  tags = [],
+  tagHrefBase,
+  featured = false,
+} = Astro.props;
+const visibleTags = tags.filter((tag) => tag !== 'featured');
 ---
 
 <article class="card">
-  <p class="eyebrow">{eyebrow}</p>
+  <div class="card-meta">
+    <p class="eyebrow">{eyebrow}</p>
+    {featured && <FeaturedBadge />}
+  </div>
   <h3><a href={href}>{title}</a></h3>
   <p class="description">{description}</p>
   {
-    tags.length > 0 && (
+    visibleTags.length > 0 && (
       <ul class="tag-list" aria-label="Tags">
         {
-          tags.slice(0, 3).map((tag) => (
+          visibleTags.slice(0, 3).map((tag) => (
             <li class="tag">
               {
                 tagHrefBase ? (
@@ -47,6 +62,14 @@ const { href, eyebrow, title, description, tags = [], tagHrefBase } = Astro.prop
     padding: clamp(1.4rem, 3vw, 2rem);
     background: var(--color-surface);
     box-shadow: 0 1rem 3rem -2rem var(--color-shadow);
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
   }
 
   h3 {

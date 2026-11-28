@@ -38,6 +38,7 @@ const talks = (await getCollection('presentations')).sort(
               title={posts[0].data.title}
               description={posts[0].data.description}
               tags={posts[0].data.tags}
+              featured={posts[0].data.tags.includes('featured')}
             />
           )
         }
@@ -49,6 +50,7 @@ const talks = (await getCollection('presentations')).sort(
               title={(projects.find(({ data }) => data.featured) ?? projects[0]).data.title}
               description={(projects.find(({ data }) => data.featured) ?? projects[0]).data.description}
               tags={(projects.find(({ data }) => data.featured) ?? projects[0]).data.tags}
+              featured={(projects.find(({ data }) => data.featured) ?? projects[0]).data.featured}
             />
           )
         }
@@ -60,6 +62,7 @@ const talks = (await getCollection('presentations')).sort(
               title={talks[0].data.title}
               description={`${talks[0].data.event} · ${talks[0].data.location}`}
               tags={talks[0].data.tags}
+              featured={talks[0].data.tags.includes('featured')}
             />
           )
         }
