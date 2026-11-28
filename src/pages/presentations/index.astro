@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CollectionFilters from '@/components/CollectionFilters.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -25,60 +26,32 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     <p class="section-intro">Conference presentations, workshops, and technical talks about making spatial data work better.</p>
 
     <div class="presentations-layout">
-      <form class="presentation-filters" aria-label="Filter presentations" data-filters>
-        <label class="featured-control">
-          <input type="checkbox" name="featured" checked />
-          <span>Featured presentations only</span>
-        </label>
-        <details class="additional-filters" open data-additional-filters>
-          <summary>More filters</summary>
-          <div class="additional-filter-controls">
-            <label class="search-control">
-              <span>Search by title</span>
-              <input type="search" name="search" placeholder="Search presentation titles" autocomplete="off" />
-            </label>
-            <label>
-              <span>Event</span>
-              <select name="event">
-                <option value="">All events</option>
-                {events.map((event) => <option value={event}>{event}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Year</span>
-              <select name="year">
-                <option value="">All years</option>
-                {years.map((year) => <option value={year}>{year}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Location</span>
-              <select name="location">
-                <option value="">All locations</option>
-                {locations.map((location) => <option value={location}>{location}</option>)}
-              </select>
-            </label>
-            <fieldset class="tag-filters">
-              <legend>Tags</legend>
-              <label class="tag-search-control">
-                <span class="sr-only">Search tags</span>
-                <input type="search" placeholder="Search tags" autocomplete="off" data-tag-search />
-              </label>
-              <div class="tag-options">
-                {
-                  tags.map((tag) => (
-                    <label data-tag-option data-tag-name={tag}>
-                      <input type="checkbox" name="tag" value={tag} />
-                      <span>{tag}</span>
-                    </label>
-                  ))
-                }
-              </div>
-            </fieldset>
-            <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
-          </div>
-        </details>
-      </form>
+      <CollectionFilters
+        label="Filter presentations"
+        featuredLabel="Featured presentations only"
+        searchLabel="Search by title"
+        fields={[
+          {
+            name: 'event',
+            label: 'Event',
+            allLabel: 'All events',
+            options: events.map((event) => ({ label: event, value: event })),
+          },
+          {
+            name: 'year',
+            label: 'Year',
+            allLabel: 'All years',
+            options: years.map((year) => ({ label: String(year), value: year })),
+          },
+          {
+            name: 'location',
+            label: 'Location',
+            allLabel: 'All locations',
+            options: locations.map((location) => ({ label: location, value: location })),
+          },
+        ]}
+        tags={tags}
+      />
 
       <div class="presentation-results">
         <p class="results-summary" role="status" aria-live="polite" data-results-summary></p>
@@ -132,67 +105,16 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
 </BaseLayout>
 
 <script>
-  const filters = document.querySelector<HTMLFormElement>('[data-filters]');
+  import { getCollectionFilterState } from '@/lib/collectionFilters';
+
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
   const cards = [...document.querySelectorAll<HTMLElement>('[data-presentation]')];
   const summary = document.querySelector<HTMLElement>('[data-results-summary]');
   const emptyState = document.querySelector<HTMLElement>('[data-empty-state]');
   const pagination = document.querySelector<HTMLElement>('[data-pagination]');
   const pageButtons = document.querySelector<HTMLElement>('[data-page-buttons]');
   const pageSizeSelect = document.querySelector<HTMLSelectElement>('[data-page-size]');
-  const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-filters]');
-  const additionalFilters = document.querySelector<HTMLDetailsElement>('[data-additional-filters]');
-  const tagSearch = document.querySelector<HTMLInputElement>('[data-tag-search]');
-  const tagOptions = [...document.querySelectorAll<HTMLElement>('[data-tag-option]')];
-  const mobileFilters = window.matchMedia('(max-width: 760px)');
   let currentPage = 1;
-
-  const initialParams = new URLSearchParams(window.location.search);
-  const initialEvent = initialParams.get('event');
-  const initialLocation = initialParams.get('location');
-  const initialTag = initialParams.get('tag');
-  if ((initialEvent || initialLocation || initialTag) && filters) {
-    const eventControl = filters.elements.namedItem('event');
-    const locationControl = filters.elements.namedItem('location');
-    const tagControl = initialTag
-      ? [...filters.querySelectorAll<HTMLInputElement>('input[name="tag"]')].find(
-          ({ value }) => value === initialTag,
-        )
-      : undefined;
-    const featuredControl = filters.elements.namedItem('featured');
-
-    if (
-      initialEvent &&
-      (eventControl instanceof HTMLInputElement || eventControl instanceof HTMLSelectElement)
-    ) {
-      eventControl.value = initialEvent;
-    }
-    if (
-      initialLocation &&
-      (locationControl instanceof HTMLInputElement || locationControl instanceof HTMLSelectElement)
-    ) {
-      locationControl.value = initialLocation;
-    }
-    if (tagControl) tagControl.checked = true;
-    if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
-  }
-
-  const syncFilterExpansion = () => {
-    if (additionalFilters) additionalFilters.open = !mobileFilters.matches;
-  };
-  syncFilterExpansion();
-  mobileFilters.addEventListener('change', syncFilterExpansion);
-
-  const controlValue = (name: string) => {
-    const control = filters?.elements.namedItem(name);
-    return control instanceof HTMLInputElement || control instanceof HTMLSelectElement ? control.value.trim() : '';
-  };
-
-  const updateTagOptions = () => {
-    const query = tagSearch?.value.trim().toLocaleLowerCase() ?? '';
-    tagOptions.forEach((option) => {
-      option.hidden = !option.dataset.tagName?.toLocaleLowerCase().includes(query);
-    });
-  };
 
   const pageButton = (label: string, page: number, disabled = false, current = false) => {
     const button = document.createElement('button');
@@ -209,25 +131,20 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   const updatePresentations = () => {
     if (!filters || !summary || !pagination || !pageButtons || !pageSizeSelect || !emptyState) return;
 
-    const featuredControl = filters.elements.namedItem('featured');
-    const featuredOnly = featuredControl instanceof HTMLInputElement && featuredControl.checked;
-    const search = controlValue('search').toLocaleLowerCase();
-    const event = controlValue('event');
-    const year = controlValue('year');
-    const location = controlValue('location');
-    const selectedTags = [
-      ...filters.querySelectorAll<HTMLInputElement>('input[name="tag"]:checked'),
-    ].map(({ value }) => value);
+    const state = getCollectionFilterState(filters);
+    const event = state.values.event ?? '';
+    const year = state.values.year ?? '';
+    const location = state.values.location ?? '';
 
     const matches = cards.filter((card) => {
       const cardTags = card.dataset.tags?.split('|') ?? [];
       return (
-        (!search || card.dataset.title?.includes(search)) &&
+        (!state.search || card.dataset.title?.includes(state.search)) &&
         (!event || card.dataset.event === event) &&
         (!year || card.dataset.year === year) &&
         (!location || card.dataset.location === location) &&
-        (selectedTags.length === 0 || selectedTags.some((tag) => cardTags.includes(tag))) &&
-        (!featuredOnly || card.dataset.featured === 'true')
+        (state.tags.length === 0 || state.tags.some((tag) => cardTags.includes(tag))) &&
+        (!state.featured || card.dataset.featured === 'true')
       );
     });
 
@@ -255,15 +172,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     );
   };
 
-  filters?.addEventListener('input', () => {
+  filters?.addEventListener('collectionfilterchange', () => {
     currentPage = 1;
     updatePresentations();
   });
-  filters?.addEventListener('change', () => {
-    currentPage = 1;
-    updatePresentations();
-  });
-  tagSearch?.addEventListener('input', updateTagOptions);
   pageSizeSelect?.addEventListener('change', () => {
     currentPage = 1;
     updatePresentations();
@@ -276,16 +188,6 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     updatePresentations();
     document.querySelector('[data-presentation-list]')?.scrollIntoView({ block: 'start' });
   });
-  clearButton?.addEventListener('click', () => {
-    filters?.reset();
-    const featuredControl = filters?.elements.namedItem('featured');
-    if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
-    currentPage = 1;
-    updateTagOptions();
-    updatePresentations();
-  });
-
-  updateTagOptions();
   updatePresentations();
 </script>
 
@@ -299,109 +201,6 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     margin-top: 1.75rem;
-  }
-
-  .presentation-filters {
-    display: grid;
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    gap: 1.1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 1rem;
-    padding: 1rem;
-    background: var(--color-surface);
-  }
-
-  .presentation-filters label {
-    display: grid;
-    align-content: start;
-    gap: 0.4rem;
-    color: var(--color-text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  input[type='search'],
-  select {
-    width: 100%;
-    min-height: 2.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    padding: 0.55rem 0.7rem;
-    background: var(--color-background);
-    color: var(--color-text);
-  }
-
-  .presentation-filters .featured-control {
-    display: flex;
-    align-items: center;
-    align-self: end;
-    gap: 0.6rem;
-    min-height: 2.65rem;
-  }
-
-  .featured-control input {
-    width: 1.1rem;
-    height: 1.1rem;
-    accent-color: var(--color-primary);
-  }
-
-  .additional-filters summary {
-    display: none;
-  }
-
-  .additional-filter-controls {
-    display: grid;
-    gap: 1.1rem;
-  }
-
-  .additional-filter-controls > button {
-    justify-self: start;
-  }
-
-  .tag-filters {
-    min-width: 0;
-    margin: 0;
-    border: 0;
-    padding: 0;
-  }
-
-  .tag-filters legend {
-    margin-bottom: 0.55rem;
-    color: var(--color-text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .tag-search-control {
-    margin-bottom: 0.65rem;
-  }
-
-  .tag-options {
-    display: grid;
-    max-height: 15rem;
-    gap: 0.45rem;
-    overflow-y: auto;
-    padding-right: 0.25rem;
-  }
-
-  .tag-options label {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-weight: 500;
-  }
-
-  .tag-options label[hidden] {
-    display: none;
-  }
-
-  .tag-options input {
-    width: 1rem;
-    height: 1rem;
-    flex: 0 0 auto;
-    accent-color: var(--color-primary);
   }
 
   .results-summary {
@@ -538,51 +337,9 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
       gap: 2rem;
     }
 
-    .presentation-filters {
-      position: static;
-    }
-
-    .additional-filters {
-      border-top: 1px solid var(--color-border);
-      padding-top: 0.8rem;
-    }
-
-    .additional-filters summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--color-text);
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 700;
-      list-style: none;
-    }
-
-    .additional-filters summary::after {
-      content: '+';
-      font-family: var(--font-mono);
-      font-size: 1rem;
-    }
-
-    .additional-filters[open] summary::after {
-      content: '-';
-    }
-
-    .additional-filter-controls {
-      margin-top: 1rem;
-    }
-
-    .tag-options {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-height: none;
-    }
   }
 
   @media (max-width: 620px) {
-    .tag-options {
-      grid-template-columns: 1fr;
-    }
-
     article {
       grid-template-columns: 1fr;
       gap: 1rem;

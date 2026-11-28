@@ -2,7 +2,7 @@
 title: "Exploration of GeoPandas vs. SedonaDB vs. DuckDB"
 description: "Comparing GeoPandas, SedonaDB, and DuckDB for validating a real-world geospatial analysis involving spatial joins and nearest-neighbor queries."
 pubDate: 2026-02-08
-tags: ["spatial", "data engineering", "geopandas", "sedonadb", "duckdb"]
+tags: ["featured", "spatial", "data engineering", "geopandas", "sedonadb", "duckdb"]
 draft: false
 ---
 

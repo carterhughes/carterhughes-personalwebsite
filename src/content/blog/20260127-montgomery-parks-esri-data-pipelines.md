@@ -2,7 +2,7 @@
 title: "Montgomery Parks Featured in an Esri Case Study"
 description: "How Montgomery Parks uses ArcGIS Data Pipelines and an Azure data lakehouse to automate GIS data integration and keep authoritative park data current."
 pubDate: 2026-01-27
-tags: ["gis", "arcgis", "data engineering", "azure", "public sector"]
+tags: ["featured", "gis", "arcgis", "data engineering", "azure", "public sector"]
 draft: false
 ---
 

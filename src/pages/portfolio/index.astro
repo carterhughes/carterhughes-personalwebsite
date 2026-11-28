@@ -1,6 +1,7 @@
 ---
 import ContentCard from '@/components/ContentCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CollectionFilters from '@/components/CollectionFilters.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -21,83 +22,75 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     <p class="eyebrow">Portfolio</p>
     <h1 class="section-heading">Projects built to make spatial data useful.</h1>
     <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
-    <form class="project-filters" aria-label="Filter projects" data-project-filters>
-      <label>
-        <span>Role</span>
-        <select name="role">
-          <option value="">All roles</option>
-          {roles.map((role) => <option value={role}>{role}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>Year</span>
-        <select name="year">
-          <option value="">All years</option>
-          {years.map((year) => <option value={year}>{year}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>Tag</span>
-        <select name="tag">
-          <option value="">All tags</option>
-          {tags.map((tag) => <option value={tag}>{tag}</option>)}
-        </select>
-      </label>
-      <button class="button button--secondary" type="button" data-clear-project-filters>Clear filters</button>
-    </form>
-    <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
-    <div class="project-grid" data-project-list>
-      {
-        projects.map((project) => (
-          <div
-            class="project-item"
-            data-project
-            data-role={project.data.role}
-            data-year={project.data.date.getUTCFullYear()}
-            data-tags={project.data.tags.join('|')}
-          >
-            <ContentCard
-              href={`/portfolio/${project.id}`}
-              eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
-              title={project.data.title}
-              description={project.data.description}
-              tags={project.data.tags}
-              tagHrefBase="/portfolio"
-            />
-          </div>
-        ))
-      }
+    <div class="portfolio-layout">
+      <CollectionFilters
+        label="Filter projects"
+        featuredLabel="Featured projects only"
+        fields={[
+          {
+            name: 'role',
+            label: 'Role',
+            allLabel: 'All roles',
+            options: roles.map((role) => ({ label: role, value: role })),
+          },
+          {
+            name: 'year',
+            label: 'Year',
+            allLabel: 'All years',
+            options: years.map((year) => ({ label: String(year), value: year })),
+          },
+        ]}
+        tags={tags}
+      />
+      <div class="portfolio-results">
+        <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
+        <div class="project-grid" data-project-list>
+          {
+            projects.map((project) => (
+              <div
+                class="project-item"
+                data-project
+                data-role={project.data.role}
+                data-year={project.data.date.getUTCFullYear()}
+                data-tags={project.data.tags.join('|')}
+                data-featured={project.data.featured ? 'true' : 'false'}
+              >
+                <ContentCard
+                  href={`/portfolio/${project.id}`}
+                  eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
+                  title={project.data.title}
+                  description={project.data.description}
+                  tags={project.data.tags}
+                  tagHrefBase="/portfolio"
+                />
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  const filters = document.querySelector<HTMLFormElement>('[data-project-filters]');
+  import { getCollectionFilterState } from '@/lib/collectionFilters';
+
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
   const projects = [...document.querySelectorAll<HTMLElement>('[data-project]')];
   const summary = document.querySelector<HTMLElement>('[data-project-summary]');
-  const clearButton = document.querySelector<HTMLButtonElement>('[data-clear-project-filters]');
-  const params = new URLSearchParams(window.location.search);
-
-  (['role', 'year', 'tag'] as const).forEach((name) => {
-    const value = params.get(name);
-    const control = filters?.elements.namedItem(name);
-    if (value && control instanceof HTMLSelectElement) control.value = value;
-  });
 
   const updateProjects = () => {
     if (!filters || !summary) return;
-    const controlValue = (name: string) => {
-      const control = filters.elements.namedItem(name);
-      return control instanceof HTMLSelectElement ? control.value : '';
-    };
-    const role = controlValue('role');
-    const year = controlValue('year');
-    const tag = controlValue('tag');
+    const state = getCollectionFilterState(filters);
+    const role = state.values.role ?? '';
+    const year = state.values.year ?? '';
     const matches = projects.filter(
       (project) =>
         (!role || project.dataset.role === role) &&
         (!year || project.dataset.year === year) &&
-        (!tag || project.dataset.tags?.split('|').includes(tag)),
+        (state.tags.length === 0 ||
+          state.tags.some((tag) => project.dataset.tags?.split('|').includes(tag))) &&
+        (!state.featured || project.dataset.featured === 'true'),
     );
     const visibleProjects = new Set(matches);
     projects.forEach((project) => {
@@ -106,37 +99,20 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     summary.textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
   };
 
-  filters?.addEventListener('change', updateProjects);
-  clearButton?.addEventListener('click', () => {
-    filters?.reset();
-    updateProjects();
-  });
+  filters?.addEventListener('collectionfilterchange', updateProjects);
   updateProjects();
 </script>
 
 <style>
-  .project-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-
-  .project-filters label {
+  .portfolio-layout {
     display: grid;
-    min-width: min(12rem, 100%);
-    gap: 0.4rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .project-filters select {
-    min-height: 2.75rem;
+    grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 1.75rem;
   }
 
   .results-summary {
-    margin-top: 1.25rem;
+    margin-top: 0;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -146,7 +122,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
   }
 
   .project-item {
@@ -155,6 +131,13 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 
   .project-item :global(.card) {
     height: 100%;
+  }
+
+  @media (max-width: 760px) {
+    .portfolio-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
   }
 
   @media (max-width: 700px) {
