@@ -23,7 +23,15 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
     <header>
       <a class="back-link" href="/presentations">← All presentations</a>
       <p class="eyebrow">
-        {formatDate(presentation.data.date)} · {presentation.data.event} · {presentation.data.location}
+        {formatDate(presentation.data.date)}
+        <span aria-hidden="true"> · </span>
+        <a href={`/presentations/?event=${encodeURIComponent(presentation.data.event)}`}>
+          {presentation.data.event}
+        </a>
+        <span aria-hidden="true"> · </span>
+        <a href={`/presentations/?location=${encodeURIComponent(presentation.data.location)}`}>
+          {presentation.data.location}
+        </a>
       </p>
       <h1>{presentation.data.title}</h1>
       {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
@@ -81,11 +89,8 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
     font-size: clamp(2.6rem, 6vw, 5rem);
   }
 
-  .location {
-    margin-top: 0.9rem;
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+  .eyebrow a {
+    color: inherit;
   }
 
   .dek {
