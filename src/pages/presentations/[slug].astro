@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
+import '@/styles/content-detail.css';
 
 export const prerender = true;
 
@@ -19,7 +20,7 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
 ---
 
 <BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
-  <article class="section shell presentation">
+  <article class="section shell presentation content-detail">
     <header>
       <a class="back-link" href="/presentations">← All presentations</a>
       <p class="eyebrow">
@@ -73,10 +74,6 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
 </BaseLayout>
 
 <style>
-  .presentation {
-    max-width: 850px;
-  }
-
   .back-link {
     display: inline-block;
     margin-bottom: 2rem;
@@ -84,20 +81,13 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
     text-decoration: none;
   }
 
-  h1 {
-    max-width: 18ch;
-    font-size: clamp(2.6rem, 6vw, 5rem);
-  }
-
   .eyebrow a {
     color: inherit;
   }
 
   .dek {
-    max-width: 43rem;
     margin-top: 1.2rem;
     color: var(--color-text-muted);
-    font-size: 1.2rem;
   }
 
   .presentation-meta {
@@ -130,7 +120,4 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
     gap: 0.75rem;
   }
 
-  .prose {
-    margin-top: 3rem;
-  }
 </style>

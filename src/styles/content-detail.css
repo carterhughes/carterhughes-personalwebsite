@@ -1,0 +1,61 @@
+.content-detail {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.content-detail .back-link {
+  margin-bottom: 1.5rem;
+}
+
+.content-detail h1 {
+  max-width: 28ch;
+  font-size: clamp(2.15rem, 4.2vw, 3.75rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.content-detail .dek {
+  max-width: 62rem;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+}
+
+.content-detail .eyebrow {
+  line-height: 1.5;
+}
+
+.content-detail .prose {
+  max-width: 78ch;
+  margin-top: 2.25rem;
+}
+
+@media (max-width: 620px) {
+  .content-detail {
+    padding-block-start: 1.75rem;
+  }
+
+  .content-detail .back-link {
+    margin-bottom: 1rem;
+  }
+
+  .content-detail h1 {
+    max-width: 100%;
+    font-size: clamp(1.75rem, 8vw, 2.15rem);
+    line-height: 1.1;
+  }
+
+  .content-detail .dek {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .content-detail .presentation-meta,
+  .content-detail .post-meta,
+  .content-detail .project-meta {
+    margin-top: 1rem;
+  }
+
+  .content-detail .prose {
+    margin-top: 1.75rem;
+  }
+}

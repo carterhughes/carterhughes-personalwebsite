@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatDate, readingTime } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
+import '@/styles/content-detail.css';
 
 export const prerender = true;
 
@@ -18,7 +19,7 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout title={`${post.data.title} | Carter Hughes`} description={post.data.description} article>
-  <article class="section shell article">
+  <article class="section shell article content-detail">
     <header>
       <a class="back-link" href="/blog">← All writing</a>
       <p class="eyebrow">
@@ -55,10 +56,6 @@ const { Content } = await render(post);
 </BaseLayout>
 
 <style>
-  .article {
-    max-width: 820px;
-  }
-
   .back-link {
     display: inline-block;
     margin-bottom: 2rem;
@@ -66,16 +63,9 @@ const { Content } = await render(post);
     text-decoration: none;
   }
 
-  h1 {
-    max-width: 18ch;
-    font-size: clamp(2.6rem, 6vw, 5rem);
-  }
-
   .dek {
-    max-width: 43rem;
     margin-top: 1.3rem;
     color: var(--color-text-muted);
-    font-size: 1.2rem;
   }
 
   .post-meta {
@@ -106,7 +96,4 @@ const { Content } = await render(post);
     text-decoration: underline;
   }
 
-  .prose {
-    margin-top: 3.5rem;
-  }
 </style>
