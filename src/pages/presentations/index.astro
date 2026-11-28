@@ -24,90 +24,100 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     <h1 class="section-heading">Sharing practical lessons across GIS and data engineering.</h1>
     <p class="section-intro">Conference presentations, workshops, and technical talks about making spatial data work better.</p>
 
-    <form class="presentation-filters" aria-label="Filter presentations" data-filters>
-      <label class="search-control">
-        <span>Search by title</span>
-        <input type="search" name="search" placeholder="Search presentation titles" autocomplete="off" />
-      </label>
-      <label>
-        <span>Event</span>
-        <select name="event">
-          <option value="">All events</option>
-          {events.map((event) => <option value={event}>{event}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>Year</span>
-        <select name="year">
-          <option value="">All years</option>
-          {years.map((year) => <option value={year}>{year}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>Location</span>
-        <select name="location">
-          <option value="">All locations</option>
-          {locations.map((location) => <option value={location}>{location}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>Tag</span>
-        <select name="tag">
-          <option value="">All tags</option>
-          {tags.map((tag) => <option value={tag}>{tag}</option>)}
-        </select>
-      </label>
-      <label class="featured-control">
-        <input type="checkbox" name="featured" checked />
-        <span>Featured presentations only</span>
-      </label>
-      <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
-    </form>
+    <div class="presentations-layout">
+      <form class="presentation-filters" aria-label="Filter presentations" data-filters>
+        <label class="featured-control">
+          <input type="checkbox" name="featured" checked />
+          <span>Featured presentations only</span>
+        </label>
+        <label class="search-control">
+          <span>Search by title</span>
+          <input type="search" name="search" placeholder="Search presentation titles" autocomplete="off" />
+        </label>
+        <label>
+          <span>Event</span>
+          <select name="event">
+            <option value="">All events</option>
+            {events.map((event) => <option value={event}>{event}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Year</span>
+          <select name="year">
+            <option value="">All years</option>
+            {years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Location</span>
+          <select name="location">
+            <option value="">All locations</option>
+            {locations.map((location) => <option value={location}>{location}</option>)}
+          </select>
+        </label>
+        <fieldset class="tag-filters">
+          <legend>Tags</legend>
+          <div class="tag-options">
+            {
+              tags.map((tag) => (
+                <label>
+                  <input type="checkbox" name="tag" value={tag} />
+                  <span>{tag}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
+      </form>
 
-    <p class="results-summary" role="status" aria-live="polite" data-results-summary></p>
+      <div class="presentation-results">
+        <p class="results-summary" role="status" aria-live="polite" data-results-summary></p>
 
-    <div class="presentation-list" data-presentation-list>
-      {
-        presentations.map((presentation) => (
-          <article
-            data-presentation
-            data-title={presentation.data.title.toLocaleLowerCase()}
-            data-event={presentation.data.event}
-            data-year={presentation.data.date.getUTCFullYear()}
-            data-location={presentation.data.location}
-            data-tags={presentation.data.tags.join('|')}
-            data-featured={presentation.data.tags.includes('featured') ? 'true' : 'false'}
-          >
-            <div class="date-block">
-              <time datetime={presentation.data.date.toISOString()}>{formatDate(presentation.data.date)}</time>
-              <span>{presentation.data.location}</span>
-            </div>
-            <div>
-              <p class="event">{presentation.data.event}</p>
-              <h2>
-                <a href={`/presentations/${presentation.id}/`}>{presentation.data.title}</a>
-              </h2>
-              <p>{presentation.data.description ?? presentation.body?.split('\n\n')[0]}</p>
-              <ul class="tag-list" aria-label="Topics">
-                {presentation.data.tags.filter((tag) => tag !== 'featured').map((tag) => <li class="tag">{tag}</li>)}
-              </ul>
-            </div>
-          </article>
-        ))
-      }
-    </div>
+        <div class="presentation-list" data-presentation-list>
+          {
+            presentations.map((presentation) => (
+              <article
+                data-presentation
+                data-title={presentation.data.title.toLocaleLowerCase()}
+                data-event={presentation.data.event}
+                data-year={presentation.data.date.getUTCFullYear()}
+                data-location={presentation.data.location}
+                data-tags={presentation.data.tags.join('|')}
+                data-featured={presentation.data.tags.includes('featured') ? 'true' : 'false'}
+              >
+                <div class="date-block">
+                  <time datetime={presentation.data.date.toISOString()}>{formatDate(presentation.data.date)}</time>
+                  <span>{presentation.data.location}</span>
+                </div>
+                <div>
+                  <p class="event">{presentation.data.event}</p>
+                  <h2>
+                    <a href={`/presentations/${presentation.id}/`}>{presentation.data.title}</a>
+                  </h2>
+                  <p>{presentation.data.description ?? presentation.body?.split('\n\n')[0]}</p>
+                  <ul class="tag-list" aria-label="Topics">
+                    {presentation.data.tags.filter((tag) => tag !== 'featured').map((tag) => <li class="tag">{tag}</li>)}
+                  </ul>
+                </div>
+              </article>
+            ))
+          }
+        </div>
 
-    <p class="empty-state" data-empty-state hidden>No presentations match these filters.</p>
+        <p class="empty-state" data-empty-state hidden>No presentations match these filters.</p>
 
-    <div class="pagination" data-pagination hidden>
-      <label class="page-size-control">
-        <span>Per page</span>
-        <select name="page-size" data-page-size>
-          <option value="5">5</option>
-          <option value="10">10</option>
-        </select>
-      </label>
-      <nav class="page-buttons" aria-label="Presentation pages" data-page-buttons></nav>
+        <div class="pagination" data-pagination hidden>
+          <label class="page-size-control">
+            <span>Per page</span>
+            <select name="page-size" data-page-size>
+              <option value="5">5</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+          <nav class="page-buttons" aria-label="Presentation pages" data-page-buttons></nav>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -149,7 +159,9 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     const event = controlValue('event');
     const year = controlValue('year');
     const location = controlValue('location');
-    const tag = controlValue('tag');
+    const selectedTags = [
+      ...filters.querySelectorAll<HTMLInputElement>('input[name="tag"]:checked'),
+    ].map(({ value }) => value);
 
     const matches = cards.filter((card) => {
       const cardTags = card.dataset.tags?.split('|') ?? [];
@@ -158,7 +170,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
         (!event || card.dataset.event === event) &&
         (!year || card.dataset.year === year) &&
         (!location || card.dataset.location === location) &&
-        (!tag || cardTags.includes(tag)) &&
+        (selectedTags.length === 0 || selectedTags.some((tag) => cardTags.includes(tag))) &&
         (!featuredOnly || card.dataset.featured === 'true')
       );
     });
@@ -219,11 +231,19 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
 </script>
 
 <style>
+  .presentations-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 2.5rem;
+  }
+
   .presentation-filters {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 2.5rem;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    gap: 1.1rem;
     border: 1px solid var(--color-border);
     border-radius: 1rem;
     padding: 1rem;
@@ -237,10 +257,6 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     color: var(--color-text-muted);
     font-size: 0.78rem;
     font-weight: 700;
-  }
-
-  .search-control {
-    grid-column: span 2;
   }
 
   input[type='search'],
@@ -269,12 +285,47 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   }
 
   .presentation-filters > button {
-    align-self: end;
     justify-self: start;
   }
 
+  .tag-filters {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .tag-filters legend {
+    margin-bottom: 0.55rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .tag-options {
+    display: grid;
+    max-height: 15rem;
+    gap: 0.45rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .tag-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 500;
+  }
+
+  .tag-options input {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    accent-color: var(--color-primary);
+  }
+
   .results-summary {
-    margin-top: 1.5rem;
+    margin-top: 0;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -402,18 +453,24 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   }
 
   @media (max-width: 760px) {
+    .presentations-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
     .presentation-filters {
-      grid-template-columns: 1fr 1fr;
+      position: static;
+    }
+
+    .tag-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: none;
     }
   }
 
   @media (max-width: 620px) {
-    .presentation-filters {
+    .tag-options {
       grid-template-columns: 1fr;
-    }
-
-    .search-control {
-      grid-column: auto;
     }
 
     article {
