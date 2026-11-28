@@ -114,6 +114,8 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
 <style>
   .collection-summary-card {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
     flex-direction: column;
     border-top: 1px solid var(--color-border);
     padding-block: 2rem;
@@ -168,17 +170,20 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
   }
 
   .summary-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: 1rem;
     margin-top: 1rem;
   }
 
   .summary-tags {
-    display: flex;
+    display: grid;
+    width: 100%;
     min-width: 0;
-    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.75rem;
   }
@@ -218,20 +223,27 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
   }
 
   .summary-link {
-    flex: 0 0 auto;
+    grid-column: 2;
+    justify-self: end;
   }
 
   .tag-expansion {
-    flex: 0 0 auto;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    color: var(--color-secondary);
+    width: 5.1rem;
+    min-height: 1.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.22rem 0.58rem;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
     cursor: pointer;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .tag-expansion:hover,
+  .tag-expansion[aria-expanded='true'] {
+    border-color: var(--color-secondary);
+    color: var(--color-secondary);
   }
 
   .tag-expansion[hidden] {

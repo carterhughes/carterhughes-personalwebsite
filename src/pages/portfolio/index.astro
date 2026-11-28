@@ -129,6 +129,11 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     font-size: 0.75rem;
   }
 
+  .portfolio-results,
+  .project-item {
+    min-width: 0;
+  }
+
   .project-grid {
     display: grid;
     margin-top: 0.5rem;
@@ -140,7 +145,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 
   @media (max-width: 760px) {
     .portfolio-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
   }

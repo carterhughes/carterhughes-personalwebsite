@@ -118,6 +118,11 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
     font-size: 0.75rem;
   }
 
+  .writing-results,
+  .post-item {
+    min-width: 0;
+  }
+
   .post-list {
     display: grid;
     margin-top: 0.5rem;
@@ -129,7 +134,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
 
   @media (max-width: 760px) {
     .writing-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
   }
