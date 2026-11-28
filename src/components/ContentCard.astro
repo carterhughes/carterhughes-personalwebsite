@@ -26,7 +26,7 @@ const visibleTags = tags
 ---
 
 <article class="card">
-  <div class="card-meta">
+  <div class:list={['card-meta', { 'card-meta--featured': featured }]}>
     <p class="eyebrow">{eyebrow}</p>
     {featured && <FeaturedBadge />}
   </div>
@@ -67,11 +67,29 @@ const visibleTags = tags
   }
 
   .card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem 1rem;
+    min-height: 1.9rem;
+    position: relative;
+  }
+
+  .card-meta--featured {
+    padding-right: 5.5rem;
+  }
+
+  .card-meta .eyebrow {
+    font-size: clamp(0.58rem, 1vw, 0.68rem);
+    line-height: 1.4;
+  }
+
+  .card-meta :global(.featured-badge) {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  @media (max-width: 620px) {
+    .card-meta--featured {
+      padding-right: 2.75rem;
+    }
   }
 
   h3 {

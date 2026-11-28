@@ -12,22 +12,25 @@
         black-and-white tuxedo dogs, Atlas and Esri.
       </p>
     </div>
-    <div class="trail-map" aria-label="Abstract trail map around Harpers Ferry">
+    <div class="trail-map" aria-label="Illustrated map of the rivers and trails meeting at Harpers Ferry">
       <svg viewBox="0 0 520 360" role="img" aria-labelledby="trail-map-title">
-        <title id="trail-map-title">Abstract map showing two winding trails, trees, and river lines</title>
-        <path class="water" d="M-10 280C80 180 150 355 250 240S420 120 540 210"></path>
-        <path class="trail" d="M40 80C130 20 190 140 265 75S410 25 490 95"></path>
-        <path class="trail trail-dash" d="M80 330C120 240 220 315 285 210S410 160 490 270"></path>
-        <circle cx="150" cy="115" r="6"></circle>
-        <circle cx="360" cy="185" r="6"></circle>
+        <title id="trail-map-title">The Potomac and Shenandoah rivers meeting at Harpers Ferry, with the Appalachian Trail and C&amp;O Canal Trail following their corridors</title>
+        <path class="water water-potomac" d="M-20 122C70 88 136 104 202 124S284 170 344 154S430 112 540 92"></path>
+        <path class="water water-shenandoah" d="M208 380C190 314 225 278 237 244S260 184 279 158"></path>
+        <path class="trail trail-canal" d="M-15 88C76 58 145 73 206 96S287 133 342 123S433 88 535 63"></path>
+        <path class="trail trail-appalachian" d="M236 372C242 312 251 269 259 229S271 186 294 151S337 97 363 -12"></path>
+        <circle class="confluence" cx="279" cy="158" r="7"></circle>
         <g class="trees">
           <path d="m85 205 22-40 22 40h-13l18 30H80l18-30Z"></path>
           <path d="m390 70 18-34 18 34h-10l15 25h-46l15-25Z"></path>
           <path d="m420 290 18-34 18 34h-10l15 25h-46l15-25Z"></path>
         </g>
         <g class="map-label">
-          <text x="175" y="105">Atlas</text>
-          <text x="380" y="175">Esri</text>
+          <text x="354" y="145">Potomac</text>
+          <text x="188" y="284">Shenandoah</text>
+          <text x="327" y="68">Appalachian Trail</text>
+          <text x="58" y="49">C&amp;O Canal Trail</text>
+          <text class="confluence-label" x="292" y="184">Harpers Ferry</text>
         </g>
       </svg>
     </div>
@@ -86,8 +89,15 @@
 
   .water {
     stroke: var(--color-secondary);
-    stroke-width: 18;
-    opacity: 0.45;
+    opacity: 0.42;
+  }
+
+  .water-potomac {
+    stroke-width: 17;
+  }
+
+  .water-shenandoah {
+    stroke-width: 12;
   }
 
   .trail {
@@ -95,7 +105,7 @@
     stroke-width: 4;
   }
 
-  .trail-dash {
+  .trail-canal {
     stroke-dasharray: 9 10;
   }
 
@@ -103,6 +113,11 @@
     fill: var(--color-primary);
     stroke: var(--color-surface);
     stroke-width: 4;
+  }
+
+  .confluence {
+    fill: var(--color-surface);
+    stroke: var(--color-secondary);
   }
 
   .trees {
@@ -113,6 +128,10 @@
     fill: var(--color-text);
     font-family: var(--font-mono);
     font-size: 13px;
+  }
+
+  .confluence-label {
+    font-weight: 700;
   }
 
   @media (max-width: 760px) {

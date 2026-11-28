@@ -16,54 +16,63 @@ const projects = (await getCollection('portfolio', ({ data }) => !data.draft)).s
 const presentations = (await getCollection('presentations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0];
 ---
 
 <BaseLayout>
   <Hero />
-  <section class="section highlights">
+  <section class="section highlights" id="recent-work">
     <div class="shell">
       <div class="section-header">
         <div>
           <p class="eyebrow">Latest work</p>
           <h2 class="section-heading">Notes from the field and the keyboard.</h2>
         </div>
-        <a href="/blog">Browse all writing <span aria-hidden="true">→</span></a>
       </div>
       <div class="card-grid">
         {
           posts[0] && (
-            <ContentCard
-              href={`/blog/${posts[0].id}`}
-              eyebrow="Latest featured writing"
-              title={posts[0].data.title}
-              description={posts[0].data.description}
-              tags={posts[0].data.tags}
-              featured={posts[0].data.featured}
-            />
+            <div class="preview">
+              <ContentCard
+                href={`/blog/${posts[0].id}`}
+                eyebrow="Latest featured writing"
+                title={posts[0].data.title}
+                description={posts[0].data.description}
+                tags={posts[0].data.tags}
+                featured={posts[0].data.featured}
+              />
+              <a class="button button--secondary preview-link" href="/blog">Browse all writing <span aria-hidden="true">→</span></a>
+            </div>
           )
         }
         {
-          (projects.find(({ data }) => data.featured) ?? projects[0]) && (
-            <ContentCard
-              href={`/portfolio/${(projects.find(({ data }) => data.featured) ?? projects[0]).id}`}
-              eyebrow="Latest featured project"
-              title={(projects.find(({ data }) => data.featured) ?? projects[0]).data.title}
-              description={(projects.find(({ data }) => data.featured) ?? projects[0]).data.description}
-              tags={(projects.find(({ data }) => data.featured) ?? projects[0]).data.tags}
-              featured={(projects.find(({ data }) => data.featured) ?? projects[0]).data.featured}
-            />
+          featuredProject && (
+            <div class="preview">
+              <ContentCard
+                href={`/portfolio/${featuredProject.id}`}
+                eyebrow="Latest featured project"
+                title={featuredProject.data.title}
+                description={featuredProject.data.description}
+                tags={featuredProject.data.tags}
+                featured={featuredProject.data.featured}
+              />
+              <a class="button button--secondary preview-link" href="/portfolio">Browse all projects <span aria-hidden="true">→</span></a>
+            </div>
           )
         }
         {
           presentations[0] && (
-            <ContentCard
-              href="/presentations"
-              eyebrow="Latest featured presentation"
-              title={presentations[0].data.title}
-              description={presentations[0].data.description}
-              tags={presentations[0].data.tags}
-              featured={presentations[0].data.featured}
-            />
+            <div class="preview">
+              <ContentCard
+                href={`/presentations/${presentations[0].id}/`}
+                eyebrow="Latest featured presentation"
+                title={presentations[0].data.title}
+                description={presentations[0].data.description}
+                tags={presentations[0].data.tags}
+                featured={presentations[0].data.featured}
+              />
+              <a class="button button--secondary preview-link" href="/presentations">Browse all presentations <span aria-hidden="true">→</span></a>
+            </div>
           )
         }
       </div>
@@ -90,6 +99,21 @@ const presentations = (await getCollection('presentations', ({ data }) => !data.
     color: var(--color-primary);
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .preview {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .preview :global(.card) {
+    flex: 1;
+  }
+
+  .preview-link {
+    align-self: flex-start;
+    margin-top: 0.75rem;
   }
 
   .card-grid {
