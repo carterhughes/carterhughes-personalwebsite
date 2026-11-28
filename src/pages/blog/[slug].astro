@@ -40,6 +40,7 @@ const { Content } = await render(post);
               {
                 post.data.tags
                   .filter((tag) => tag !== 'featured')
+                  .sort((a, b) => a.localeCompare(b))
                   .map((tag) => (
                     <li class="tag">
                       <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
@@ -47,6 +48,20 @@ const { Content } = await render(post);
                   ))
               }
             </ul>
+          </section>
+        )
+      }
+      {
+        post.data.links.length > 0 && (
+          <section class="post-meta" aria-labelledby="post-links-heading">
+            <h2 id="post-links-heading" class="meta-heading">Important links</h2>
+            <div class="post-links">
+              {
+                post.data.links.map((link) => (
+                  <a class="button button--secondary" href={link.url}>{link.label}</a>
+                ))
+              }
+            </div>
           </section>
         )
       }
@@ -76,6 +91,12 @@ const { Content } = await render(post);
 
   .post-meta {
     margin-top: 1.5rem;
+  }
+
+  .post-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .meta-heading {

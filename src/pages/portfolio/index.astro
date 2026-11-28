@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
-const projects = (await getCollection('portfolio')).sort(
+const projects = (await getCollection('portfolio', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const roles = [...new Set(projects.map(({ data }) => data.role))].sort();

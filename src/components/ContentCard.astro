@@ -20,7 +20,9 @@ const {
   tagHrefBase,
   featured = false,
 } = Astro.props;
-const visibleTags = tags.filter((tag) => tag !== 'featured');
+const visibleTags = tags
+  .filter((tag) => tag !== 'featured')
+  .sort((a, b) => a.localeCompare(b));
 ---
 
 <article class="card">

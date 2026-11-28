@@ -41,6 +41,7 @@
 }
 
 .content-detail .presentation-links .button,
+.content-detail .post-links .button,
 .content-detail .project-links .button {
   min-height: 1.75rem;
   padding: 0.22rem 0.58rem;
@@ -75,6 +76,7 @@
   }
 
   .content-detail .presentation-links .button,
+  .content-detail .post-links .button,
   .content-detail .project-links .button {
     font-size: 0.72rem;
   }

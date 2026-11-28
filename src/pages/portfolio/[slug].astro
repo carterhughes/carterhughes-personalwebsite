@@ -7,7 +7,7 @@ import '@/styles/content-detail.css';
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const projects = await getCollection('portfolio');
+  const projects = await getCollection('portfolio', ({ data }) => !data.draft);
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -37,7 +37,7 @@ const { Content } = await render(project);
             <h2 id="project-tags-heading" class="meta-heading">Tags</h2>
             <ul class="tag-list">
               {
-                project.data.tags.map((tag) => (
+                [...project.data.tags].sort((a, b) => a.localeCompare(b)).map((tag) => (
                   <li class="tag">
                     <a href={`/portfolio/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
                   </li>
@@ -48,12 +48,15 @@ const { Content } = await render(project);
         )
       }
       {
-        (project.data.liveUrl || project.data.repoUrl) && (
+        project.data.links.length > 0 && (
           <section class="project-meta" aria-labelledby="project-links-heading">
             <h2 id="project-links-heading" class="meta-heading">Important links</h2>
             <div class="project-links">
-              {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
-              {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
+              {
+                project.data.links.map((link) => (
+                  <a class="button button--secondary" href={link.url}>{link.label}</a>
+                ))
+              }
             </div>
           </section>
         )

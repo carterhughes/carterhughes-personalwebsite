@@ -28,7 +28,9 @@ const {
   featured = false,
   actionLabel = 'Read more',
 } = Astro.props;
-const visibleTags = tags.filter((tag) => tag !== 'featured');
+const visibleTags = tags
+  .filter((tag) => tag !== 'featured')
+  .sort((a, b) => a.localeCompare(b));
 ---
 
 <article class="collection-summary-card" data-summary-card>

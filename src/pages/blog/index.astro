@@ -47,7 +47,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
                 data-post
                 data-year={post.data.date.getUTCFullYear()}
                 data-tags={post.data.tags.join('|')}
-                data-featured={post.data.tags.includes('featured') ? 'true' : 'false'}
+                data-featured={post.data.featured ? 'true' : 'false'}
               >
                 <CollectionSummaryCard
                   href={`/blog/${post.id}`}
@@ -63,7 +63,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
                   ]}
                   tags={post.data.tags}
                   tagHrefBase="/blog"
-                  featured={post.data.tags.includes('featured')}
+                  featured={post.data.featured}
                 />
               </div>
             ))

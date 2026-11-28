@@ -7,7 +7,7 @@ import '@/styles/content-detail.css';
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const presentations = await getCollection('presentations');
+  const presentations = await getCollection('presentations', ({ data }) => !data.draft);
   return presentations.map((presentation) => ({
     params: { slug: presentation.id },
     props: { presentation },
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 const { presentation } = Astro.props;
 const { Content } = await render(presentation);
-const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
+const tags = [...presentation.data.tags].sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
@@ -55,12 +55,10 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
         )
       }
       {
-        (presentation.data.slidesUrl || presentation.data.videoUrl || presentation.data.links.length > 0) && (
+        presentation.data.links.length > 0 && (
           <section class="presentation-meta" aria-labelledby="presentation-links-heading">
             <h2 id="presentation-links-heading" class="meta-heading">Important links</h2>
             <div class="presentation-links">
-              {presentation.data.slidesUrl && <a class="button" href={presentation.data.slidesUrl}>View slides</a>}
-              {presentation.data.videoUrl && <a class="button" href={presentation.data.videoUrl}>Watch recording</a>}
               {
                 presentation.data.links.map((link) => (
                   <a class="button button--secondary" href={link.url}>{link.label}</a>

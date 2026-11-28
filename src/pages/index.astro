@@ -10,10 +10,10 @@ export const prerender = true;
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const projects = (await getCollection('portfolio')).sort(
+const projects = (await getCollection('portfolio', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const talks = (await getCollection('presentations')).sort(
+const talks = (await getCollection('presentations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 ---
@@ -38,7 +38,7 @@ const talks = (await getCollection('presentations')).sort(
               title={posts[0].data.title}
               description={posts[0].data.description}
               tags={posts[0].data.tags}
-              featured={posts[0].data.tags.includes('featured')}
+              featured={posts[0].data.featured}
             />
           )
         }
@@ -62,7 +62,7 @@ const talks = (await getCollection('presentations')).sort(
               title={talks[0].data.title}
               description={`${talks[0].data.event} · ${talks[0].data.location}`}
               tags={talks[0].data.tags}
-              featured={talks[0].data.tags.includes('featured')}
+              featured={talks[0].data.featured}
             />
           )
         }

@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
-const presentations = (await getCollection('presentations')).sort(
+const presentations = (await getCollection('presentations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const events = [...new Set(presentations.map(({ data }) => data.event))].sort();
@@ -68,7 +68,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
                 data-year={presentation.data.date.getUTCFullYear()}
                 data-location={presentation.data.location}
                 data-tags={presentation.data.tags.join('|')}
-                data-featured={presentation.data.tags.includes('featured') ? 'true' : 'false'}
+                data-featured={presentation.data.featured ? 'true' : 'false'}
               >
                 <CollectionSummaryCard
                   href={`/presentations/${presentation.id}/`}
@@ -87,7 +87,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
                   ]}
                   tags={presentation.data.tags}
                   tagHrefBase="/presentations"
-                  featured={presentation.data.tags.includes('featured')}
+                  featured={presentation.data.featured}
                 />
               </div>
             ))
