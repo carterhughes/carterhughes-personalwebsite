@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://carterhughes.dev',
   output: 'server',
+  session: false,
   adapter: cloudflare(),
   integrations: [mdx()],
   vite: {
