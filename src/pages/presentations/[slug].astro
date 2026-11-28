@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/content';
+import { getCollection, render } from 'astro:content';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const presentations = await getCollection('presentations');
+  return presentations.map((presentation) => ({
+    params: { slug: presentation.id },
+    props: { presentation },
+  }));
+}
+
+const { presentation } = Astro.props;
+const { Content } = await render(presentation);
+---
+
+<BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
+  <article class="section shell presentation">
+    <header>
+      <a class="back-link" href="/presentations">← All presentations</a>
+      <p class="eyebrow">
+        {presentation.data.event} · {formatDate(presentation.data.date)}
+      </p>
+      <h1>{presentation.data.title}</h1>
+      <p class="location">{presentation.data.location}</p>
+      {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
+      <ul class="tag-list" aria-label="Topics">
+        {presentation.data.tags.filter((tag) => tag !== 'featured').map((tag) => <li class="tag">{tag}</li>)}
+      </ul>
+      {
+        (presentation.data.slidesUrl || presentation.data.videoUrl || presentation.data.links.length > 0) && (
+          <div class="presentation-links" aria-label="Presentation resources">
+            {presentation.data.slidesUrl && <a class="button" href={presentation.data.slidesUrl}>View slides</a>}
+            {presentation.data.videoUrl && <a class="button" href={presentation.data.videoUrl}>Watch recording</a>}
+            {
+              presentation.data.links.map((link) => (
+                <a class="button button--secondary" href={link.url}>{link.label}</a>
+              ))
+            }
+          </div>
+        )
+      }
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</BaseLayout>
+
+<style>
+  .presentation {
+    max-width: 850px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  h1 {
+    max-width: 18ch;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+  }
+
+  .location {
+    margin-top: 0.9rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .dek {
+    max-width: 43rem;
+    margin-top: 1.2rem;
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+  }
+
+  .tag-list,
+  .presentation-links {
+    margin-top: 1.5rem;
+  }
+
+  .presentation-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .prose {
+    margin-top: 3rem;
+  }
+</style>
