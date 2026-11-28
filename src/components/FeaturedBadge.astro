@@ -29,4 +29,23 @@
     height: 0.8rem;
     fill: currentColor;
   }
+
+  @media (max-width: 620px) {
+    .featured-badge {
+      width: 1.9rem;
+      height: 1.9rem;
+      justify-content: center;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .featured-badge > span {
+      display: none;
+    }
+
+    svg {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+  }
 </style>

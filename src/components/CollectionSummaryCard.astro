@@ -15,6 +15,7 @@ interface Props {
   tags?: string[];
   tagHrefBase: string;
   featured?: boolean;
+  actionLabel?: string;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   tags = [],
   tagHrefBase,
   featured = false,
+  actionLabel = 'Read more',
 } = Astro.props;
 const visibleTags = tags.filter((tag) => tag !== 'featured');
 ---
@@ -63,6 +65,9 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
       </ul>
     )
   }
+  <a class="button button--secondary summary-link" href={href}>
+    {actionLabel} <span aria-hidden="true">→</span>
+  </a>
 </article>
 
 <style>
@@ -132,10 +137,22 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
     text-decoration: underline;
   }
 
+  .summary-link {
+    margin-top: 1.25rem;
+  }
+
   @media (max-width: 620px) {
     .summary-header {
-      align-items: flex-start;
-      flex-direction: column;
+      display: block;
+      position: relative;
+      min-height: 1.9rem;
+      padding-right: 2.5rem;
+    }
+
+    .summary-header :global(.featured-badge) {
+      position: absolute;
+      top: 0;
+      right: 0;
     }
   }
 </style>
