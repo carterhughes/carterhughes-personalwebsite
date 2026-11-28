@@ -20,44 +20,52 @@ const { Content } = await render(project);
 
 <BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
   <article class="section shell project content-detail">
-    <a class="back-link" href="/portfolio">← All projects</a>
-    <p class="eyebrow">
-      <a href={`/portfolio/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
-      <span aria-hidden="true"> · </span>
-      <a href={`/portfolio/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
-    </p>
-    <h1>{project.data.title}</h1>
-    <p class="dek">{project.data.description}</p>
-    {
-      project.data.tags.length > 0 && (
-        <section class="project-meta" aria-labelledby="project-tags-heading">
-          <h2 id="project-tags-heading" class="meta-heading">Tags</h2>
-          <ul class="tag-list">
-            {
-              project.data.tags.map((tag) => (
-                <li class="tag">
-                  <a href={`/portfolio/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      )
-    }
-    {
-      (project.data.liveUrl || project.data.repoUrl) && (
-        <section class="project-meta" aria-labelledby="project-links-heading">
-          <h2 id="project-links-heading" class="meta-heading">Important links</h2>
-          <div class="project-links">
-            {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
-            {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
-          </div>
-        </section>
-      )
-    }
+    <header class="detail-header">
+      <a class="back-link" href="/portfolio">← All projects</a>
+      <p class="eyebrow">
+        <a href={`/portfolio/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={`/portfolio/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
+      </p>
+      <h1>{project.data.title}</h1>
+      <p class="dek">{project.data.description}</p>
+    </header>
+    <div class="detail-resources">
+      {
+        project.data.tags.length > 0 && (
+          <section class="project-meta" aria-labelledby="project-tags-heading">
+            <h2 id="project-tags-heading" class="meta-heading">Tags</h2>
+            <ul class="tag-list">
+              {
+                project.data.tags.map((tag) => (
+                  <li class="tag">
+                    <a href={`/portfolio/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        )
+      }
+      {
+        (project.data.liveUrl || project.data.repoUrl) && (
+          <section class="project-meta" aria-labelledby="project-links-heading">
+            <h2 id="project-links-heading" class="meta-heading">Important links</h2>
+            <div class="project-links">
+              {project.data.liveUrl && <a class="button" href={project.data.liveUrl}>View project</a>}
+              {project.data.repoUrl && <a class="button button--secondary" href={project.data.repoUrl}>View source</a>}
+            </div>
+          </section>
+        )
+      }
+    </div>
     <div class="prose"><Content /></div>
   </article>
 </BaseLayout>
+
+<script>
+  import '@/lib/syncContentDetailOrder';
+</script>
 
 <style>
   .back-link {

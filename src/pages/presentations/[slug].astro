@@ -21,7 +21,7 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
 
 <BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
   <article class="section shell presentation content-detail">
-    <header>
+    <header class="detail-header">
       <a class="back-link" href="/presentations">← All presentations</a>
       <p class="eyebrow">
         {formatDate(presentation.data.date)}
@@ -36,6 +36,8 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
       </p>
       <h1>{presentation.data.title}</h1>
       {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
+    </header>
+    <div class="detail-resources">
       {
         tags.length > 0 && (
           <section class="presentation-meta" aria-labelledby="presentation-tags-heading">
@@ -68,10 +70,14 @@ const tags = presentation.data.tags.filter((tag) => tag !== 'featured');
           </section>
         )
       }
-    </header>
+    </div>
     <div class="prose"><Content /></div>
   </article>
 </BaseLayout>
+
+<script>
+  import '@/lib/syncContentDetailOrder';
+</script>
 
 <style>
   .back-link {

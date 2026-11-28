@@ -20,7 +20,7 @@ const { Content } = await render(post);
 
 <BaseLayout title={`${post.data.title} | Carter Hughes`} description={post.data.description} article>
   <article class="section shell article content-detail">
-    <header>
+    <header class="detail-header">
       <a class="back-link" href="/blog">← All writing</a>
       <p class="eyebrow">
         <time datetime={post.data.pubDate.toISOString()}>
@@ -30,6 +30,8 @@ const { Content } = await render(post);
       </p>
       <h1>{post.data.title}</h1>
       <p class="dek">{post.data.description}</p>
+    </header>
+    <div class="detail-resources">
       {
         post.data.tags.some((tag) => tag !== 'featured') && (
           <section class="post-meta" aria-labelledby="post-tags-heading">
@@ -48,12 +50,16 @@ const { Content } = await render(post);
           </section>
         )
       }
-    </header>
+    </div>
     <div class="prose">
       <Content />
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  import '@/lib/syncContentDetailOrder';
+</script>
 
 <style>
   .back-link {

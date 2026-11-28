@@ -1,6 +1,16 @@
 .content-detail {
+  display: flex;
   width: 100%;
   max-width: 1120px;
+  flex-direction: column;
+}
+
+.content-detail .detail-header {
+  order: 1;
+}
+
+.content-detail .detail-resources {
+  order: 2;
 }
 
 .content-detail .back-link {
@@ -27,6 +37,7 @@
 .content-detail .prose {
   max-width: 100%;
   margin-top: 2.25rem;
+  order: 3;
 }
 
 .content-detail .presentation-links .button,
@@ -39,6 +50,7 @@
 
 @media (max-width: 620px) {
   .content-detail {
+    width: min(1120px, calc(100% - 2.75rem));
     padding-block-start: 1.75rem;
   }
 
@@ -54,7 +66,17 @@
 
   .content-detail .dek {
     margin-top: 0.7rem;
-    font-size: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .content-detail .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+
+  .content-detail .presentation-links .button,
+  .content-detail .project-links .button {
+    font-size: 0.72rem;
   }
 
   .content-detail .presentation-meta,
@@ -65,5 +87,11 @@
 
   .content-detail .prose {
     margin-top: 1.75rem;
+    order: 2;
+  }
+
+  .content-detail .detail-resources {
+    margin-top: 1.75rem;
+    order: 3;
   }
 }
