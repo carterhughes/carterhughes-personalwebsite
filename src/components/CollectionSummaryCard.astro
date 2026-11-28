@@ -72,6 +72,8 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
 
 <style>
   .collection-summary-card {
+    display: flex;
+    flex-direction: column;
     border-top: 1px solid var(--color-border);
     padding-block: 2rem;
   }
@@ -138,6 +140,7 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
   }
 
   .summary-link {
+    align-self: flex-end;
     margin-top: 1.25rem;
   }
 
@@ -149,10 +152,26 @@ const visibleTags = tags.filter((tag) => tag !== 'featured');
       padding-right: 2.5rem;
     }
 
+    .summary-meta {
+      flex-wrap: nowrap;
+      gap: 0.35rem;
+      overflow: hidden;
+      font-size: clamp(0.55rem, 2.4vw, 0.68rem);
+      white-space: nowrap;
+    }
+
+    .summary-meta > * + * {
+      padding-left: 0.35rem;
+    }
+
     .summary-header :global(.featured-badge) {
       position: absolute;
       top: 0;
       right: 0;
+    }
+
+    .summary-link {
+      align-self: flex-start;
     }
   }
 </style>
