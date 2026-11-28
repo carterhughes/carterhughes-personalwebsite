@@ -59,6 +59,29 @@ const { Content } = await render(resume);
     earlierExperience.before(details);
     details.append(summary, ...content);
   }
+
+  const volunteerOrganization = Array.from(
+    document.querySelectorAll<HTMLHeadingElement>('.prose h3'),
+  ).find((heading) => heading.textContent?.startsWith('Trail & Town Alliance'));
+  const volunteerResponsibilities = volunteerOrganization?.nextElementSibling?.nextElementSibling;
+
+  if (volunteerResponsibilities) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const content: Element[] = [volunteerResponsibilities];
+
+    details.className = 'resume-responsibilities';
+    summary.textContent = 'Show responsibilities';
+
+    let next = volunteerResponsibilities.nextElementSibling;
+    while (next && next.tagName !== 'H2') {
+      content.push(next);
+      next = next.nextElementSibling;
+    }
+
+    volunteerResponsibilities.before(details);
+    details.append(summary, ...content);
+  }
 </script>
 
 <style>
@@ -137,24 +160,28 @@ const { Content } = await render(resume);
     break-inside: avoid;
   }
 
-  .prose :global(.resume-history) {
+  .prose :global(.resume-history),
+  .prose :global(.resume-responsibilities) {
     margin-top: 1.5rem;
     border-top: 1px solid var(--color-border);
     padding-top: 1rem;
   }
 
-  .prose :global(.resume-history summary) {
+  .prose :global(.resume-history summary),
+  .prose :global(.resume-responsibilities summary) {
     width: fit-content;
     color: var(--color-secondary);
     cursor: pointer;
     font-weight: 700;
   }
 
-  .prose :global(.resume-history summary:hover) {
+  .prose :global(.resume-history summary:hover),
+  .prose :global(.resume-responsibilities summary:hover) {
     color: var(--color-primary);
   }
 
-  .prose :global(.resume-history[open] summary) {
+  .prose :global(.resume-history[open] summary),
+  .prose :global(.resume-responsibilities[open] summary) {
     margin-bottom: 1rem;
   }
 

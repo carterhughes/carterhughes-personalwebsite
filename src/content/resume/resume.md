@@ -109,9 +109,19 @@ Credential ID: 39D7FF2EA4799486
 
 ## Volunteer Experience
 
-### Director of Data Services
+### Trail & Town Alliance of Harpers Ferry & Bolivar
 
-#### Trail & Town Alliance of Harpers Ferry & Bolivar · October 2024–Present
+1. **Chair** · Present
+2. **Director of Data Services** · October 2024–Present
+3. **Adopt-a-Trail Coordinator** · February 2026–Present
+4. **Director of Communications** · March 2026–Present
+
+#### Chair · Present
+
+- Supports community stewardship at the intersection of trails, access, recreation, and local life.
+- Helps organize collaborative conversations among residents, visitors, volunteers, and partners.
+
+#### Director of Data Services · October 2024–Present
 
 - Leads data and mapping efforts supporting local ecology, parks, recreation access, and trail stewardship.
 - Maps volunteer-maintained trails at Bolivar Nature Park, Ridge Street, and Woodpecker Woods Wildlife Sanctuary.
@@ -119,17 +129,13 @@ Credential ID: 39D7FF2EA4799486
 - Maps approved hunting areas for the deer-management program and shares them with volunteer hunters and local organizations.
 - Develops the Adopt-a-Trail web mapping application for volunteers to navigate maintained trails and report downed trees, litter, and other issues.
 
-### Adopt-a-Trail Coordinator
-
-#### Trail & Town Alliance of Harpers Ferry & Bolivar · February 2026–Present
+#### Adopt-a-Trail Coordinator · February 2026–Present
 
 - Leads an Adopt-a-Trail program spanning more than a dozen volunteers and trails.
 - Authors the volunteer manual and coordinates participation and onboarding.
 - Facilitates trail maintenance and the resolution of reported issues such as downed trees and litter.
 
-### Director of Communications
-
-#### Trail & Town Alliance of Harpers Ferry & Bolivar · March 2026–Present
+#### Director of Communications · March 2026–Present
 
 - Plans and leads monthly volunteer meetings.
 - Authors newsletters reaching hundreds of community members and volunteers.

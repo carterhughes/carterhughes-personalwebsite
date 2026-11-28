@@ -52,11 +52,13 @@
     break-inside: avoid;
   }
 
-  .resume-history > * {
+  .resume-history > *,
+  .resume-responsibilities > * {
     display: block !important;
   }
 
-  .resume-history > summary {
+  .resume-history > summary,
+  .resume-responsibilities > summary {
     display: none !important;
   }
 
