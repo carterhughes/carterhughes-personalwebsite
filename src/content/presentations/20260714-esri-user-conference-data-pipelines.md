@@ -27,9 +27,3 @@ The [Park Units layer](https://mcplanning.maps.arcgis.com/home/item.html?id=2c3a
 - Start with no-code or low-code ArcGIS Data Pipelines when the workflow fits, then add custom services as scale and complexity require.
 - Automate only after clarifying data ownership, quality expectations, schedules, and downstream consumers.
 - Design reusable data pipelines so small teams can spend less time repeating analysis and more time improving maps, applications, and decisions.
-
-[View the presentation slides](https://docs.google.com/presentation/d/1B3W0lqd8k3kIKgfSIyjDV5FJd1rGMWWj/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true)
-
-[Read the Montgomery Parks case study on Esri's website.](https://www.esri.com/en-us/lg/product/stories/montgomery-county-parks-department-case-study)
-
-[View the LinkedIn recap of the presentation.](https://www.linkedin.com/feed/update/urn:li:ugcPost:7483145482710618112/)

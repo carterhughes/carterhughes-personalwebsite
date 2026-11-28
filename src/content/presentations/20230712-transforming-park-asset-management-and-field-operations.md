@@ -33,7 +33,3 @@ Montgomery Parks paired field collection with web applications and dashboards so
 - ArcGIS Collector
 - ArcGIS Web AppBuilder
 - GNSS-enabled mobile field collection
-
-[View the presentation slides](https://docs.google.com/presentation/d/19xGxY2_zKVdFPh2c9p-Z_VwFdCNiiCix/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true)
-
-[View the presentation recording](https://youtu.be/qTQK73gWiqo?si=XR0s4yPXFmUCVPzE)
