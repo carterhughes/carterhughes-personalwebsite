@@ -1,77 +1,141 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CollectionFilters from '@/components/CollectionFilters.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import { formatDate, readingTime } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const years = [...new Set(posts.map(({ data }) => data.date.getUTCFullYear()))].sort(
+  (a, b) => b - a,
+);
+const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
+  .filter((tag) => tag !== 'featured')
+  .sort();
 ---
 
-<BaseLayout title="Writing — Carter Hughes" description="Notes on spatial data engineering, lakehouses, GIS, and systems built for public good.">
+<BaseLayout title="Writing | Carter Hughes" description="Notes on spatial data engineering, lakehouses, GIS, and systems built for public good.">
   <section class="section shell">
     <p class="eyebrow">Writing</p>
     <h1 class="section-heading">Field notes for spatial data and sustainable architecture.</h1>
     <p class="section-intro">Practical thinking on data platforms, geospatial work, and the communities those systems serve.</p>
-    <div class="post-list">
-      {
-        posts.map((post) => (
-          <article>
-            <div class="post-meta">
-              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-              <span>{readingTime(post.body ?? '')} min read</span>
-            </div>
-            <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
-            <p>{post.data.description}</p>
-            <ul class="tag-list" aria-label="Tags">
-              {post.data.tags.map((tag) => <li class="tag">{tag}</li>)}
-            </ul>
-          </article>
-        ))
-      }
+    <div class="writing-layout">
+      <CollectionFilters
+        label="Filter writing"
+        featuredLabel="Featured posts only"
+        fields={[
+          {
+            name: 'year',
+            label: 'Year',
+            allLabel: 'All years',
+            options: years.map((year) => ({ label: String(year), value: year })),
+          },
+        ]}
+        tags={tags}
+      />
+      <div class="writing-results">
+        <p class="results-summary" role="status" aria-live="polite" data-post-summary></p>
+        <div class="post-list" data-post-list>
+          {
+            posts.map((post) => (
+              <div
+                class="post-item"
+                data-post
+                data-year={post.data.date.getUTCFullYear()}
+                data-tags={post.data.tags.join('|')}
+                data-featured={post.data.featured ? 'true' : 'false'}
+              >
+                <CollectionSummaryCard
+                  href={`/blog/${post.id}`}
+                  title={post.data.title}
+                  description={post.data.description}
+                  meta={[
+                    {
+                      label: formatDate(post.data.date),
+                      dateTime: post.data.date.toISOString(),
+                      href: `/blog/?year=${post.data.date.getUTCFullYear()}`,
+                    },
+                    { label: `${readingTime(post.body ?? '')} min read` },
+                  ]}
+                  tags={post.data.tags}
+                  tagHrefBase="/blog"
+                  featured={post.data.featured}
+                />
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  import { getCollectionFilterState } from '@/lib/collectionFilters';
+
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+  const summary = document.querySelector<HTMLElement>('[data-post-summary]');
+
+  const updatePosts = () => {
+    if (!filters || !summary) return;
+    const state = getCollectionFilterState(filters);
+    const year = state.values.year ?? '';
+    const matches = posts.filter(
+      (post) =>
+        (!year || post.dataset.year === year) &&
+        (state.tags.length === 0 ||
+          state.tags.some((tag) => post.dataset.tags?.split('|').includes(tag))) &&
+        (!state.featured || post.dataset.featured === 'true'),
+    );
+    const visiblePosts = new Set(matches);
+    posts.forEach((post) => {
+      post.hidden = !visiblePosts.has(post);
+    });
+    summary.textContent = `${matches.length} ${matches.length === 1 ? 'post' : 'posts'}`;
+  };
+
+  filters?.addEventListener('collectionfilterchange', updatePosts);
+  updatePosts();
+</script>
+
 <style>
-  .post-list {
+  .writing-layout {
     display: grid;
-    gap: 1rem;
-    margin-top: 3rem;
+    grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 1.75rem;
   }
 
-  article {
-    border-top: 1px solid var(--color-border);
-    padding-block: 2rem;
-  }
-
-  h2 {
-    margin-top: 0.6rem;
-    font-size: clamp(1.5rem, 3vw, 2.15rem);
-  }
-
-  h2 a {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  article > p {
-    max-width: 45rem;
-    margin-top: 0.8rem;
-    color: var(--color-text-muted);
-  }
-
-  .post-meta {
-    display: flex;
-    gap: 1rem;
+  .results-summary {
+    margin-top: 0;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 
-  .tag-list {
-    margin-top: 1rem;
+  .writing-results,
+  .post-item {
+    min-width: 0;
+  }
+
+  .post-list {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+
+  .post-item[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .writing-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
   }
 </style>

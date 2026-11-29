@@ -8,14 +8,14 @@
         lakehouses, GIS, public lands, and the human decisions behind them.
       </p>
       <div class="hero-actions">
-        <a class="button" href="/portfolio">Explore my work</a>
+        <a class="button" href="#recent-work">Explore my work</a>
         <a class="button button--secondary" href="/resume">View resume</a>
       </div>
     </div>
     <figure class="portrait">
       <div class="portrait-frame">
         <img
-          src="/images/carter-hughes-portrait.svg"
+          src="/images/carter-hughes-headshot.jpg"
           alt="Illustrated portrait of Carter Hughes with topographic lines and a Harpers Ferry landscape"
           width="720"
           height="880"
@@ -31,19 +31,19 @@
 
 <style>
   .hero {
-    padding-block: clamp(3rem, 8vw, 7rem) 4rem;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) 3rem;
   }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.72fr);
     align-items: center;
     gap: clamp(2rem, 7vw, 6rem);
   }
 
   h1 {
-    max-width: 13ch;
-    font-size: clamp(3rem, 7vw, 6.25rem);
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 4.8vw, 4.25rem);
     font-weight: 800;
   }
 
@@ -51,7 +51,7 @@
     max-width: 39rem;
     margin-top: 1.6rem;
     color: var(--color-text-muted);
-    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
   }
 
   .hero-actions {
@@ -81,7 +81,10 @@
   }
 
   .portrait {
+    width: 100%;
+    max-width: 21rem;
     margin: 0;
+    justify-self: end;
   }
 
   .portrait-frame {
@@ -116,11 +119,12 @@
     }
 
     h1 {
-      max-width: 11ch;
+      max-width: 14ch;
     }
 
     .portrait {
       max-width: 30rem;
+      justify-self: start;
     }
   }
 </style>

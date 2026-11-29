@@ -86,7 +86,7 @@ main {
 }
 
 .section {
-  padding-block: clamp(3.5rem, 8vw, 7rem);
+  padding-block: clamp(2.75rem, 5vw, 4.5rem);
 }
 
 .eyebrow {
@@ -100,15 +100,16 @@ main {
 }
 
 .section-heading {
-  max-width: 44rem;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  max-width: none;
+  font-size: clamp(1.65rem, 2.5vw, 2.125rem);
+  line-height: 1.2;
 }
 
 .section-intro {
-  max-width: 42rem;
-  margin-top: 1rem;
+  max-width: none;
+  margin-top: 0.65rem;
   color: var(--color-text-muted);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .prose {
@@ -136,6 +137,14 @@ main {
 .prose ul,
 .prose ol {
   padding-left: 1.35rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
 }
 
 .prose blockquote {

@@ -1,48 +1,153 @@
 ---
-import ContentCard from '@/components/ContentCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CollectionFilters from '@/components/CollectionFilters.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
-const projects = (await getCollection('portfolio')).sort(
+const projects = (await getCollection('portfolio', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const roles = [...new Set(projects.map(({ data }) => data.role))].sort();
+const years = [...new Set(projects.map(({ data }) => data.date.getUTCFullYear()))].sort(
+  (a, b) => b - a,
+);
+const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 ---
 
-<BaseLayout title="Projects — Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
+<BaseLayout title="Projects | Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
   <section class="section shell">
     <p class="eyebrow">Portfolio</p>
     <h1 class="section-heading">Projects built to make spatial data useful.</h1>
     <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
-    <div class="project-grid">
-      {
-        projects.map((project) => (
-          <ContentCard
-            href={`/portfolio/${project.id}`}
-            eyebrow={`${project.data.role} · ${formatDate(project.data.date)}`}
-            title={project.data.title}
-            description={project.data.description}
-            tags={project.data.tags}
-          />
-        ))
-      }
+    <div class="portfolio-layout">
+      <CollectionFilters
+        label="Filter projects"
+        featuredLabel="Featured projects only"
+        fields={[
+          {
+            name: 'role',
+            label: 'Role',
+            allLabel: 'All roles',
+            options: roles.map((role) => ({ label: role, value: role })),
+          },
+          {
+            name: 'year',
+            label: 'Year',
+            allLabel: 'All years',
+            options: years.map((year) => ({ label: String(year), value: year })),
+          },
+        ]}
+        tags={tags}
+      />
+      <div class="portfolio-results">
+        <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
+        <div class="project-grid" data-project-list>
+          {
+            projects.map((project) => (
+              <div
+                class="project-item"
+                data-project
+                data-role={project.data.role}
+                data-year={project.data.date.getUTCFullYear()}
+                data-tags={project.data.tags.join('|')}
+                data-featured={project.data.featured ? 'true' : 'false'}
+              >
+                <CollectionSummaryCard
+                  href={`/portfolio/${project.id}`}
+                  title={project.data.title}
+                  description={project.data.description}
+                  meta={[
+                    {
+                      label: project.data.role,
+                      href: `/portfolio/?role=${encodeURIComponent(project.data.role)}`,
+                    },
+                    {
+                      label: formatDate(project.data.date),
+                      dateTime: project.data.date.toISOString(),
+                      href: `/portfolio/?year=${project.data.date.getUTCFullYear()}`,
+                    },
+                  ]}
+                  tags={project.data.tags}
+                  tagHrefBase="/portfolio"
+                  featured={project.data.featured}
+                />
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  import { getCollectionFilterState } from '@/lib/collectionFilters';
+
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
+  const projects = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+  const summary = document.querySelector<HTMLElement>('[data-project-summary]');
+
+  const updateProjects = () => {
+    if (!filters || !summary) return;
+    const state = getCollectionFilterState(filters);
+    const role = state.values.role ?? '';
+    const year = state.values.year ?? '';
+    const matches = projects.filter(
+      (project) =>
+        (!role || project.dataset.role === role) &&
+        (!year || project.dataset.year === year) &&
+        (state.tags.length === 0 ||
+          state.tags.some((tag) => project.dataset.tags?.split('|').includes(tag))) &&
+        (!state.featured || project.dataset.featured === 'true'),
+    );
+    const visibleProjects = new Set(matches);
+    projects.forEach((project) => {
+      project.hidden = !visibleProjects.has(project);
+    });
+    summary.textContent = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
+  };
+
+  filters?.addEventListener('collectionfilterchange', updateProjects);
+  updateProjects();
+</script>
+
 <style>
-  .project-grid {
+  .portfolio-layout {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 3rem;
+    grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 1.75rem;
   }
 
-  @media (max-width: 700px) {
-    .project-grid {
-      grid-template-columns: 1fr;
+  .results-summary {
+    margin-top: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .portfolio-results,
+  .project-item {
+    min-width: 0;
+  }
+
+  .project-grid {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+
+  .project-item[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .portfolio-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
     }
   }
+
 </style>

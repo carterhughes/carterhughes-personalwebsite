@@ -1,0 +1,307 @@
+---
+interface FilterOption {
+  label: string;
+  value: string | number;
+}
+
+interface FilterField {
+  name: string;
+  label: string;
+  allLabel: string;
+  options: FilterOption[];
+}
+
+interface Props {
+  label: string;
+  featuredLabel?: string;
+  searchLabel?: string;
+  fields?: FilterField[];
+  tags?: string[];
+}
+
+const {
+  label,
+  featuredLabel,
+  searchLabel,
+  fields = [],
+  tags = [],
+} = Astro.props;
+---
+
+<form class="collection-filters" aria-label={label} data-collection-filters>
+  {
+    featuredLabel && (
+      <label class="featured-control">
+        <input type="checkbox" name="featured" checked />
+        <span>{featuredLabel}</span>
+      </label>
+    )
+  }
+  <details class="additional-filters" open data-additional-filters>
+    <summary>More filters</summary>
+    <div class="additional-filter-controls">
+      {
+        searchLabel && (
+          <label>
+            <span>{searchLabel}</span>
+            <input type="search" name="search" placeholder={searchLabel} autocomplete="off" />
+          </label>
+        )
+      }
+      {
+        fields.map((field) => (
+          <label>
+            <span>{field.label}</span>
+            <select name={field.name} data-url-filter>
+              <option value="">{field.allLabel}</option>
+              {
+                field.options.map((option) => (
+                  <option value={option.value}>{option.label}</option>
+                ))
+              }
+            </select>
+          </label>
+        ))
+      }
+      {
+        tags.length > 0 && (
+          <fieldset class="tag-filters">
+            <legend>Tags</legend>
+            <label class="tag-search-control">
+              <span class="sr-only">Search tags</span>
+              <input type="search" placeholder="Search tags" autocomplete="off" data-tag-search />
+            </label>
+            <div class="tag-options">
+              {
+                tags.map((tag) => (
+                  <label data-tag-option data-tag-name={tag}>
+                    <input type="checkbox" name="tag" value={tag} />
+                    <span>{tag}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        )
+      }
+      <button class="button button--secondary" type="button" data-clear-filters>Clear filters</button>
+    </div>
+  </details>
+</form>
+
+<script>
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
+  const additionalFilters = filters?.querySelector<HTMLDetailsElement>('[data-additional-filters]');
+  const tagSearch = filters?.querySelector<HTMLInputElement>('[data-tag-search]');
+  const tagOptions = [
+    ...(filters?.querySelectorAll<HTMLElement>('[data-tag-option]') ?? []),
+  ];
+  const clearButton = filters?.querySelector<HTMLButtonElement>('[data-clear-filters]');
+  const mobileFilters = window.matchMedia('(max-width: 760px)');
+  const params = new URLSearchParams(window.location.search);
+
+  const notify = () => {
+    filters?.dispatchEvent(new CustomEvent('collectionfilterchange'));
+  };
+
+  const updateTagOptions = () => {
+    const query = tagSearch?.value.trim().toLocaleLowerCase() ?? '';
+    tagOptions.forEach((option) => {
+      option.hidden = !option.dataset.tagName?.toLocaleLowerCase().includes(query);
+    });
+  };
+
+  const syncFilterExpansion = () => {
+    if (additionalFilters) additionalFilters.open = !mobileFilters.matches;
+  };
+
+  let hasInitialFilter = false;
+  filters?.querySelectorAll<HTMLSelectElement>('select[data-url-filter]').forEach((control) => {
+    const value = params.get(control.name);
+    if (value !== null) {
+      control.value = value;
+      hasInitialFilter = true;
+    }
+  });
+  const initialTag = params.get('tag');
+  if (initialTag) {
+    const tagControl = [
+      ...(filters?.querySelectorAll<HTMLInputElement>('input[name="tag"]') ?? []),
+    ].find(({ value }) => value === initialTag);
+    if (tagControl) {
+      tagControl.checked = true;
+      hasInitialFilter = true;
+    }
+  }
+  if (hasInitialFilter) {
+    const featuredControl = filters?.elements.namedItem('featured');
+    if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
+  }
+
+  syncFilterExpansion();
+  mobileFilters.addEventListener('change', syncFilterExpansion);
+  filters?.addEventListener('input', notify);
+  filters?.addEventListener('change', notify);
+  tagSearch?.addEventListener('input', updateTagOptions);
+  clearButton?.addEventListener('click', () => {
+    filters?.reset();
+    const featuredControl = filters?.elements.namedItem('featured');
+    if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
+    updateTagOptions();
+    notify();
+  });
+  updateTagOptions();
+  notify();
+</script>
+
+<style>
+  .collection-filters {
+    display: grid;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    gap: 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: 1rem;
+    background: var(--color-surface);
+  }
+
+  .collection-filters label {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  input[type='search'],
+  select {
+    width: 100%;
+    min-height: 2.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .featured-control {
+    display: flex;
+    align-items: center;
+    align-self: end;
+    gap: 0.6rem;
+    min-height: 2.65rem;
+  }
+
+  .featured-control input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-primary);
+  }
+
+  .additional-filters summary {
+    display: none;
+  }
+
+  .additional-filter-controls {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .additional-filter-controls > button {
+    justify-self: start;
+  }
+
+  .tag-filters {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .tag-filters legend {
+    margin-bottom: 0.55rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .tag-search-control {
+    margin-bottom: 0.65rem;
+  }
+
+  .tag-options {
+    display: grid;
+    max-height: 15rem;
+    gap: 0.45rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .tag-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 500;
+  }
+
+  .tag-options label[hidden] {
+    display: none;
+  }
+
+  .tag-options input {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    accent-color: var(--color-primary);
+  }
+
+  @media (max-width: 760px) {
+    .collection-filters {
+      position: static;
+    }
+
+    .additional-filters {
+      border-top: 1px solid var(--color-border);
+      padding-top: 0.8rem;
+    }
+
+    .additional-filters summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--color-text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      list-style: none;
+    }
+
+    .additional-filters summary::after {
+      content: '+';
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+
+    .additional-filters[open] summary::after {
+      content: '-';
+    }
+
+    .additional-filter-controls {
+      margin-top: 1rem;
+    }
+
+    .tag-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: none;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .tag-options {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

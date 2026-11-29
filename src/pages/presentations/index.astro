@@ -1,0 +1,310 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CollectionFilters from '@/components/CollectionFilters.astro';
+import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
+import { formatDate } from '@/lib/content';
+import { getCollection } from 'astro:content';
+
+export const prerender = true;
+
+const presentations = (await getCollection('presentations', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const events = [...new Set(presentations.map(({ data }) => data.event))].sort();
+const years = [...new Set(presentations.map(({ data }) => data.date.getUTCFullYear()))].sort(
+  (a, b) => b - a,
+);
+const locations = [...new Set(presentations.map(({ data }) => data.location))].sort();
+const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
+  .filter((tag) => tag !== 'featured')
+  .sort();
+---
+
+<BaseLayout title="Presentations | Carter Hughes" description="Conference presentations and talks on geospatial data, data engineering, and public-sector technology.">
+  <section class="section shell presentations-page">
+    <p class="eyebrow">Presentations</p>
+    <h1 class="section-heading">Sharing practical lessons across GIS and data engineering.</h1>
+    <p class="section-intro">Conference presentations, workshops, and technical talks about making spatial data work better.</p>
+
+    <div class="presentations-layout">
+      <CollectionFilters
+        label="Filter presentations"
+        featuredLabel="Featured presentations only"
+        searchLabel="Search by title"
+        fields={[
+          {
+            name: 'event',
+            label: 'Event',
+            allLabel: 'All events',
+            options: events.map((event) => ({ label: event, value: event })),
+          },
+          {
+            name: 'year',
+            label: 'Year',
+            allLabel: 'All years',
+            options: years.map((year) => ({ label: String(year), value: year })),
+          },
+          {
+            name: 'location',
+            label: 'Location',
+            allLabel: 'All locations',
+            options: locations.map((location) => ({ label: location, value: location })),
+          },
+        ]}
+        tags={tags}
+      />
+
+      <div class="presentation-results">
+        <p class="results-summary" role="status" aria-live="polite" data-results-summary></p>
+
+        <div class="presentation-list" data-presentation-list>
+          {
+            presentations.map((presentation) => (
+              <div
+                class="presentation-item"
+                data-presentation
+                data-title={presentation.data.title.toLocaleLowerCase()}
+                data-event={presentation.data.event}
+                data-year={presentation.data.date.getUTCFullYear()}
+                data-location={presentation.data.location}
+                data-tags={presentation.data.tags.join('|')}
+                data-featured={presentation.data.featured ? 'true' : 'false'}
+              >
+                <CollectionSummaryCard
+                  href={`/presentations/${presentation.id}/`}
+                  title={presentation.data.title}
+                  description={presentation.data.description ?? presentation.body?.split('\n\n')[0] ?? ''}
+                  meta={[
+                    {
+                      label: formatDate(presentation.data.date),
+                      dateTime: presentation.data.date.toISOString(),
+                      href: `/presentations/?year=${presentation.data.date.getUTCFullYear()}`,
+                    },
+                    {
+                      label: presentation.data.event,
+                      href: `/presentations/?event=${encodeURIComponent(presentation.data.event)}`,
+                    },
+                  ]}
+                  tags={presentation.data.tags}
+                  tagHrefBase="/presentations"
+                  featured={presentation.data.featured}
+                />
+              </div>
+            ))
+          }
+        </div>
+
+        <p class="empty-state" data-empty-state hidden>No presentations match these filters.</p>
+
+        <div class="pagination" data-pagination hidden>
+          <label class="page-size-control">
+            <span>Per page</span>
+            <select name="page-size" data-page-size>
+              <option value="5">5</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+          <nav class="page-buttons" aria-label="Presentation pages" data-page-buttons></nav>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getCollectionFilterState } from '@/lib/collectionFilters';
+
+  const filters = document.querySelector<HTMLFormElement>('[data-collection-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-presentation]')];
+  const summary = document.querySelector<HTMLElement>('[data-results-summary]');
+  const emptyState = document.querySelector<HTMLElement>('[data-empty-state]');
+  const pagination = document.querySelector<HTMLElement>('[data-pagination]');
+  const pageButtons = document.querySelector<HTMLElement>('[data-page-buttons]');
+  const pageSizeSelect = document.querySelector<HTMLSelectElement>('[data-page-size]');
+  let currentPage = 1;
+
+  const pageButton = (label: string, page: number, disabled = false, current = false) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.disabled = disabled;
+    button.dataset.page = String(page);
+    if (current) {
+      button.setAttribute('aria-current', 'page');
+    }
+    return button;
+  };
+
+  const updatePresentations = () => {
+    if (!filters || !summary || !pagination || !pageButtons || !pageSizeSelect || !emptyState) return;
+
+    const state = getCollectionFilterState(filters);
+    const event = state.values.event ?? '';
+    const year = state.values.year ?? '';
+    const location = state.values.location ?? '';
+
+    const matches = cards.filter((card) => {
+      const cardTags = card.dataset.tags?.split('|') ?? [];
+      return (
+        (!state.search || card.dataset.title?.includes(state.search)) &&
+        (!event || card.dataset.event === event) &&
+        (!year || card.dataset.year === year) &&
+        (!location || card.dataset.location === location) &&
+        (state.tags.length === 0 || state.tags.some((tag) => cardTags.includes(tag))) &&
+        (!state.featured || card.dataset.featured === 'true')
+      );
+    });
+
+    const pageSize = Number(pageSizeSelect.value);
+    const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+    currentPage = Math.min(currentPage, totalPages);
+    const pageStart = (currentPage - 1) * pageSize;
+    const visibleCards = new Set(matches.slice(pageStart, pageStart + pageSize));
+
+    cards.forEach((card) => {
+      card.hidden = !visibleCards.has(card);
+    });
+
+    summary.textContent = `${matches.length} ${matches.length === 1 ? 'presentation' : 'presentations'}`;
+    emptyState.hidden = matches.length > 0;
+    pagination.hidden = matches.length === 0;
+    pageButtons.replaceChildren(
+      pageButton('Previous', Math.max(1, currentPage - 1), currentPage === 1),
+    );
+    for (let page = 1; page <= totalPages; page += 1) {
+      pageButtons.append(pageButton(String(page), page, false, page === currentPage));
+    }
+    pageButtons.append(
+      pageButton('Next', Math.min(totalPages, currentPage + 1), currentPage === totalPages),
+    );
+  };
+
+  filters?.addEventListener('collectionfilterchange', () => {
+    currentPage = 1;
+    updatePresentations();
+  });
+  pageSizeSelect?.addEventListener('change', () => {
+    currentPage = 1;
+    updatePresentations();
+  });
+  pageButtons?.addEventListener('click', (event) => {
+    const button =
+      event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-page]') : null;
+    if (!button) return;
+    currentPage = Number(button.dataset.page);
+    updatePresentations();
+    document.querySelector('[data-presentation-list]')?.scrollIntoView({ block: 'start' });
+  });
+  updatePresentations();
+</script>
+
+<style>
+  .presentations-page {
+    padding-block-start: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .presentations-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 1.75rem;
+  }
+
+  .results-summary {
+    margin-top: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .presentation-results,
+  .presentation-item {
+    min-width: 0;
+  }
+
+  .presentation-list {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+
+  .presentation-item[hidden] {
+    display: none;
+  }
+
+  .empty-state {
+    margin-top: 2rem;
+    color: var(--color-text-muted);
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.5rem;
+  }
+
+  .pagination[hidden] {
+    display: none;
+  }
+
+  .page-size-control {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .page-size-control select {
+    width: auto;
+    min-height: 2.5rem;
+  }
+
+  .page-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .page-buttons button {
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.55rem;
+    padding: 0.4rem 0.65rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .page-buttons button:hover:not(:disabled),
+  .page-buttons button[aria-current='page'] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .page-buttons button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (max-width: 760px) {
+    .presentations-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+  }
+
+  @media (max-width: 620px) {
+    .pagination {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

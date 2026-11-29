@@ -1,126 +1,223 @@
 # AGENTS.md — carterhughes.dev
 
-This file defines the architecture, conventions, design system, and boundaries for Carter Hughes's personal website (`https://carterhughes.dev`). All AI coding assistants (GitHub Copilot, Cline) must follow these rules.
+This file defines the architecture, conventions, design system, and boundaries for Carter
+Hughes's personal website (`https://carterhughes.dev`). Follow these rules in this repository.
 
----
+## 1. Project Identity and Purpose
 
-## 1. Project Identity & Purpose
+- **Owner:** Carter Hughes — Principal Data Engineer and Spatial Data Architect at Montgomery
+  Parks / M-NCPPC, Penn State MSDS graduate student, Chair of the Trail & Town Alliance of
+  Harpers Ferry & Bolivar, and owner of two black-and-white dogs, Atlas and Esri.
+- **Purpose:** Present Carter's professional work, technical writing, presentations, resume, and
+  community involvement, plus a live view of podcast listening activity.
+- **Tone:** Clean, grounded, personal, and professional. The site should evoke public lands,
+  trails, maps, and Harpers Ferry without becoming rustic-themed or visually noisy.
+- **Content principles:** Be specific, accessible, and technically credible. Prefer authored,
+  maintainable content over corporate language, empty marketing copy, or heavy visual effects.
 
-- **Owner:** Carter Hughes — Principal Data Engineer & Spatial Data Architect (Montgomery Parks / M-NCPPC), Penn State MSDS graduate student, Chair of the Trail & Town Alliance of Harpers Ferry & Bolivar, and dog owner (Atlas & Esri, two black-and-white dogs).
-- **Tone & Aesthetic:** Clean, grounded, personal yet professional. Inspired by parks, trails, spatial data, and Harpers Ferry, WV. Avoid flashy animations, heavy JavaScript bundles, or corporate boilerplate.
+## 2. Technology and Runtime
 
----
+- Use Astro with TypeScript in strict mode. The project extends `astro/tsconfigs/strict`.
+- Use Tailwind CSS through `@tailwindcss/vite` alongside semantic CSS in
+  `src/styles/global.css` and `src/styles/tokens.css`.
+- Use Astro MDX support for authored content, although Markdown is currently the primary format.
+- Deploy through `@astrojs/cloudflare` to a Cloudflare Worker with Wrangler.
+- The Astro output mode is `server`. Individual content routes must explicitly opt into static
+  prerendering.
+- Prerender `/`, `/blog/**`, `/portfolio/**`, `/presentations/**`, `/resume`, and `/rss.xml`.
+- `/listens` is the only server-rendered page. There is currently no public JSON API endpoint.
+- Keep runtime secrets available only to the Worker. Never expose Spotify credentials in HTML,
+  client scripts, imported client modules, or repository files.
+- Do not introduce a database or Supabase into this website without an explicit request for a
+  stateful feature. Portfolio content may describe databases used by other projects; that is not
+  an instruction to add them here.
 
-## 2. Tech Stack & Architectural Constraints
-
-- **Framework:** Astro (latest stable) with TypeScript in `strict` mode.
-- **Styling:** Tailwind CSS paired with semantic CSS custom properties in `src/styles/tokens.css`.
-- **Hosting & Runtime:** Cloudflare Pages / Workers via `@astrojs/cloudflare`.
-  - Default all content pages (`index`, `blog`, `portfolio`, `presentations`, `resume`) to static pre-rendering (`export const prerender = true`).
-  - Only dynamic endpoints/pages (`/listens` or `/api/podcasts.json`) should execute server-side on Cloudflare.
-- **Database Policy (CRITICAL):**
-  - **DO NOT install, configure, or scaffold Supabase** in v1.
-  - All core written content lives in Git-backed Markdown/MDX files via Astro Content Collections (`src/content/`).
-  - Only introduce Supabase in a future phase if stateful user interactions (e.g., view counters, guestbook) are explicitly requested.
-
----
-
-## 3. Shared Design Tokens & Theme Rules
-
-- **Single Source of Truth:** All colors and font families MUST be defined in `src/styles/tokens.css` and referenced via CSS variables (`var(--...)`) or mapped Tailwind theme tokens. Never hardcode hex codes inside individual `.astro` components.
-- **Color Palette:**
-  - **Light Mode (`:root`):** Soft off-white page background (`#f7f8f6`), crisp white card surfaces (`#ffffff`), dark forest-charcoal text (`#1a211d`).
-  - **Dark Mode (`:root[data-theme="dark"]`):** Warm light-black page background (`#141715`), elevated charcoal surfaces (`#1c201e`), soft off-white text (`#eef2ef`).
-  - **Primary Accent (Tree/Canopy Green):** `#2b593f` (light) / `#5ca479` (dark).
-  - **Secondary Accent (Water/Sky Blue):** `#25639a` (light) / `#63b3ed` (dark) — used for links, interactive hover states, and secondary badges.
-- **Typography:**
-  - Display headings: `Plus Jakarta Sans` (`--font-display`)
-  - Body copy: `Inter` (`--font-sans`)
-  - Code / technical metadata: `JetBrains Mono` (`--font-mono`)
-- **Theme Switcher:**
-  - Must persist selection in `localStorage` under key `theme` (`"light"` or `"dark"`), defaulting to `window.matchMedia('(prefers-color-scheme: dark)')`.
-  - Include a synchronous inline `<script is:inline>` in `BaseLayout.astro` `<head>` to set `data-theme` before first paint to prevent FOUC.
-
----
-
-## 4. Directory Structure & Content Collections
+## 3. Current Application Structure
 
 ```text
-src/
-├── components/
-│   ├── Header.astro          # Minimalist nav + Light/Dark toggle
-│   ├── Footer.astro          # Social links (LinkedIn, Facebook, Instagram, YouTube) + RSS
-│   ├── Hero.astro            # Home portrait + professional/personal intro
-│   ├── CommunityCard.astro   # Off-the-trail spotlight (Trail & Town Alliance, Atlas & Esri)
-│   └── ...
-├── config/
-│   └── site.ts               # Site title, domain, and social profile URLs
-├── content/
-│   ├── blog/                 # Markdown/MDX blog posts
-│   ├── portfolio/            # Individual Markdown project case studies
-│   ├── presentations/        # Markdown talk entries with slides/video URLs
-│   └── resume/               # Single resume.md source of truth
-├── layouts/
-│   └── BaseLayout.astro      # HTML shell, SEO meta, font imports, theme init
-├── lib/
-│   └── spotify.ts            # Spotify OAuth refresh & podcast API helpers
-├── pages/
-│   ├── index.astro           # Custom component-driven Home page
-│   ├── blog/
-│   ├── portfolio/
-│   ├── presentations.astro
-│   ├── resume.astro
-│   └── listens.astro
-├── styles/
-│   ├── tokens.css            # Shared color and font variables
-│   ├── global.css            # Base styles & Tailwind imports
-│   └── print.css             # @media print rules for Resume PDF export
-└── content.config.ts         # Zod schemas for all Content Collections
+.
+├── .github/workflows/deploy.yml
+├── public/
+│   └── images/
+├── src/
+│   ├── components/
+│   │   ├── Header.astro
+│   │   ├── Footer.astro
+│   │   ├── Hero.astro
+│   │   ├── CommunityCard.astro
+│   │   ├── CollectionFilters.astro
+│   │   ├── CollectionSummaryCard.astro
+│   │   ├── ContentCard.astro
+│   │   └── FeaturedBadge.astro
+│   ├── config/site.ts
+│   ├── content/
+│   │   ├── blog/
+│   │   ├── portfolio/
+│   │   ├── presentations/
+│   │   └── resume/
+│   ├── layouts/BaseLayout.astro
+│   ├── lib/
+│   │   ├── collectionFilters.ts
+│   │   ├── content.ts
+│   │   ├── spotify.ts
+│   │   └── syncContentDetailOrder.ts
+│   ├── pages/
+│   │   ├── blog/
+│   │   ├── portfolio/
+│   │   ├── presentations/
+│   │   ├── index.astro
+│   │   ├── listens.astro
+│   │   ├── resume.astro
+│   │   └── rss.xml.ts
+│   └── styles/
+│       ├── tokens.css
+│       ├── global.css
+│       ├── content-detail.css
+│       └── print.css
+├── tools/get_spotify_refresh_token.ps1
+├── astro.config.mjs
+├── package.json
+└── wrangler.jsonc
 ```
 
-### Content Collection Schemas (`src/content.config.ts`)
+Prefer shared components and helpers over copying collection-page logic. Reuse `@/*` imports,
+shared design tokens, `CollectionFilters`, `CollectionSummaryCard`, `ContentCard`, and the detail
+page patterns already established in the repository.
 
-- **`blog`:** `title` (string), `description` (string), `pubDate` (date), `updatedDate` (optional date), `tags` (string[]), `draft` (boolean, default `false`).
-- **`portfolio`:** `title` (string), `description` (string), `date` (date), `role` (string), `featured` (boolean, default `false`), `tags` (string[]), `liveUrl` (optional URL), `repoUrl` (optional URL), `coverImage` (optional image).
-- **`presentations`:** `title` (string), `event` (string), `date` (date), `location` (string), `slidesUrl` (optional URL), `videoUrl` (optional URL), `tags` (string[]).
-- **`resume`:** `name` (string), `title` (string), `location` (string), `email` (string), `website` (URL), `linkedin` (URL), `github` (URL).
+## 4. Content Collections
 
----
+All authored content lives under `src/content/` and is validated by
+`src/content.config.ts`.
 
-## 5. Feature-Specific Implementation Rules
+Shared fields for blog, portfolio, and presentation entries:
 
-### Home Page (`/`)
+- `title`: string
+- `description`: string
+- `date`: coerced date
+- `role`: string
+- `org`: string
+- `links`: array of `{ label, url }`, defaulting to `[]`
+- `tags`: string array, defaulting to `[]`
+- `draft`: boolean, defaulting to `false`
+- `featured`: boolean, defaulting to `false`
 
-- May use bespoke Astro components rather than raw Markdown for visual polish.
-- Must tastefully display Carter's portrait photo, core professional focus (spatial data engineering, lakehouses, GIS), and personal highlights (Harpers Ferry trail stewardship with Trail & Town Alliance, and daily walks with black-and-white dogs **Atlas** and **Esri**).
+Collection-specific fields:
 
-### Resume & PDF Export (`/resume`)
+- **Blog:** optional `updatedDate`
+- **Portfolio:** optional optimized `coverImage`
+- **Presentations:** required `event` and `location`
+- **Resume:** `name`, `title`, `location`, `email`, `website`, `linkedin`, and `github`
 
-- Content is authored exclusively in `src/content/resume/resume.md`.
-- Include a "Download / Print PDF" button that triggers `window.print()`.
-- Maintain `src/styles/print.css` with `@media print` rules that:
-  - Hide `<header>`, `<footer>`, theme toggles, and action buttons (`.no-print`).
-  - Force pure white background (`#ffffff`) and dark ink (`#111111`) regardless of active dark mode.
-  - Set `@page { size: letter; margin: 0.5in; }` and avoid awkward page breaks inside list items or headings (`break-after: avoid`).
+Do not invent alternate field names such as `pubDate`, `liveUrl`, `repoUrl`, `slidesUrl`, or
+`videoUrl`. Use the shared `links` array for external actions.
 
-### Podcast Listens (`/listens`)
+Entry filenames become route IDs. Keep IDs stable after publication so links, bookmarks, and RSS
+items do not break. Filter drafts consistently with `getCollection(..., ({ data }) => !data.draft)`.
 
-- Features **podcast episodes and subscribed shows** via the Spotify Web API (not music tracks).
-- Must pass `additional_types=episode` when calling `/v1/me/player/currently-playing` and `/v1/me/player/recently-played`.
-- Also fetch `/v1/me/shows?limit=12` to display saved/subscribed podcasts alongside recent episodes.
-- Cache Spotify API responses using Cloudflare's Cache API (`caches.default`) for at least 5–10 minutes to prevent rate-limiting.
-- Never expose `SPOTIFY_CLIENT_SECRET` or `SPOTIFY_REFRESH_TOKEN` to client-side bundles.
+## 5. Design Tokens and Visual System
 
-### Social Links
+- Treat `src/styles/tokens.css` as the single source of truth for colors and font families.
+- Do not hardcode brand colors in components. Use `var(--...)` or Tailwind tokens mapped to these
+  variables. Print-specific white and ink values belong only in `print.css`.
+- Current light colors: off-white `#f7f8f6`, white surfaces, forest-charcoal text, canopy-green
+  primary accents, and water-blue secondary accents.
+- Current dark colors: warm near-black `#141715`, elevated charcoal surfaces, soft off-white
+  text, muted green primary accents, and sky-blue secondary accents.
+- Fonts:
+  - Headings: Plus Jakarta Sans (`--font-display`)
+  - Body: Inter (`--font-sans`)
+  - Technical metadata: JetBrains Mono (`--font-mono`)
+- Preserve responsive layouts and the compact mobile presentation used by headers, cards,
+  collection controls, and detail pages.
+- Avoid decorative animation and unnecessary client JavaScript. The small approved browser-side
+  interactions are:
+  - theme persistence and the mobile navigation;
+  - collection filters, pagination, and expandable tags;
+  - detail-page resource ordering for mobile;
+  - resume print and collapsed resume sections.
 
-- Include clean, accessible icon links in the Footer (and Home/About where appropriate) for:
-  - **LinkedIn:** `https://www.linkedin.com/in/carterhughes`
-  - **Facebook**, **Instagram**, and **YouTube** (read URLs from `src/config/site.ts` so placeholder handles can be updated in one place).
+## 6. Shared Layout and Theme Behavior
 
----
+- `BaseLayout.astro` owns the document shell, Google font loading, canonical/OG/Twitter metadata,
+  RSS discovery, skip link, theme initialization, and global styles.
+- The synchronous inline head script must read `localStorage["theme"]`, accept only `"light"` or
+  `"dark"`, and otherwise follow `prefers-color-scheme` to prevent a first-paint theme flash.
+- Theme controls update `data-theme` on `<html>` and persist the selection under the `theme` key.
+- Site identity, domain, email, and social URLs belong in `src/config/site.ts`. Do not duplicate
+  profile URLs inside components.
+- Keep semantic landmarks and accessible labels in `Header.astro` and `Footer.astro`. Navigation
+  must have a usable desktop and mobile presentation.
 
-## 6. Coding & Quality Standards
+## 7. Page and Component Rules
 
-- **Accessibility:** Semantic HTML5 landmarks (`<header>`, `<main>`, `<nav>`, `<article>`, `<footer>`), descriptive `alt` text on all photos (including portrait and podcast artwork), and WCAG AA contrast ratios in both light and dark modes.
-- **No Unnecessary Client JS:** Prefer zero-JS Astro components; use minimal vanilla `<script>` tags only for the theme toggle, print trigger, or lightweight client filtering.
-- **Verification:** Before finishing any task, ensure `npm run build` (and `astro check`) passes with zero TypeScript or schema errors.
+### Home page
+
+- Keep `/` component-driven and statically prerendered.
+- `Hero.astro` introduces Carter's spatial-data work and Harpers Ferry context.
+- The "Latest work" section combines the latest writing, selected portfolio project, and latest
+  presentation.
+- `CommunityCard.astro` presents personal life with Atlas and Esri and Carter's Trail & Town
+  Alliance / HF Trails work. Keep its two-column visual structure responsive and its image
+  fallbacks accessible.
+
+### Blog, portfolio, and presentations
+
+- Collection indexes sort newest first and exclude drafts.
+- All collection indexes use URL-addressable filters and `CollectionFilters` for their controls.
+- Featured filters, year filters, and tag filters are shared behavior. Portfolio also filters by
+  role; presentations also support title search, event, location, and pagination.
+- Tag matching currently uses OR semantics. Preserve that behavior unless the UX is deliberately
+  redesigned and documented.
+- Use `CollectionSummaryCard` for index summaries and `FeaturedBadge` for featured entries.
+- Detail routes use `render()`, shared `content-detail.css`, tags, and labeled external links.
+- On mobile, place the prose before supporting tags and links via
+  `syncContentDetailOrder.ts`; preserve the content's accessible reading order and heading structure.
+
+### Resume
+
+- `src/content/resume/resume.md` remains the single authored resume source. The page header uses
+  the collection metadata; the body is rendered from the Markdown.
+- Keep the print trigger, collapsed earlier-experience history, and collapsed volunteer
+  responsibilities for on-screen reading.
+- `print.css` must reveal collapsed content, hide global navigation/actions, force white paper and
+  dark ink, use US Letter with a `0.5in` margin, and avoid splitting key headings or list items.
+
+### Spotify listens
+
+- `/listens` supports podcast episodes and saved shows only, not music tracks.
+- Always include `additional_types=episode` when requesting currently playing and recently played
+  data.
+- Read current playback plus `/me/shows?limit=12`, normalize untrusted Spotify responses, and
+  retain the unavailable/idle states in the UI.
+- Keep the short catalog cache at 10 minutes and the merged observed-history cache at seven days.
+  History is deduplicated by episode ID and limited to 20 stored / 8 displayed entries.
+- Do not silently consume Spotify errors as empty successful data. Log the failure and return an
+  explicit unavailable state.
+
+## 8. Accessibility and Quality
+
+- Preserve semantic landmarks (`header`, `main`, `nav`, `article`, `aside`, `footer`), logical
+  heading order, visible focus, meaningful image alt text, reduced-motion support, and WCAG AA
+  contrast in both themes.
+- Client-side filter result counts must remain announced through accessible live regions.
+- URL filters must initialize controls and clear the default featured-only state when a deep link
+  is supplied.
+- Test mobile and desktop behavior for navigation, filtering, pagination, tag expansion, detail
+  ordering, and printing.
+- Make surgical changes. Do not replace the content architecture or add dependencies without a
+  concrete requirement.
+
+## 9. Local Verification and Deployment
+
+- Use Node.js 24 as declared in `.nvmrc`.
+- Install with `npm ci`.
+- Use `npm run dev` for Astro development and `npm run preview` for the local production build.
+- `npm run build` runs `astro check` and `astro build`; it must pass with no TypeScript, Astro, or
+  schema errors.
+- The GitHub Actions workflow deploys `main` with Wrangler and requires
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- Spotify runtime values are `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and
+  `SPOTIFY_REFRESH_TOKEN`. Store them in ignored `.dev.vars` locally and Cloudflare Worker
+  secrets in production.
+- `tools/get_spotify_refresh_token.ps1` reads client values from an ignored `.env`; its redirect
+  URI must be registered in the Spotify application.

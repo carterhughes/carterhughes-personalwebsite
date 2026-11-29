@@ -1,27 +1,70 @@
 ---
+import FeaturedBadge from '@/components/FeaturedBadge.astro';
+
 interface Props {
   href: string;
   eyebrow: string;
   title: string;
   description: string;
   tags?: string[];
+  tagHrefBase?: string;
+  featured?: boolean;
+  secondaryActionHref?: string;
+  secondaryActionLabel?: string;
 }
 
-const { href, eyebrow, title, description, tags = [] } = Astro.props;
+const {
+  href,
+  eyebrow,
+  title,
+  description,
+  tags = [],
+  tagHrefBase,
+  featured = false,
+  secondaryActionHref,
+  secondaryActionLabel,
+} = Astro.props;
+const visibleTags = tags
+  .filter((tag) => tag !== 'featured')
+  .sort((a, b) => a.localeCompare(b));
 ---
 
 <article class="card">
-  <p class="eyebrow">{eyebrow}</p>
+  <div class:list={['card-meta', { 'card-meta--featured': featured }]}>
+    <p class="eyebrow">{eyebrow}</p>
+    {featured && <FeaturedBadge />}
+  </div>
   <h3><a href={href}>{title}</a></h3>
   <p class="description">{description}</p>
   {
-    tags.length > 0 && (
+    visibleTags.length > 0 && (
       <ul class="tag-list" aria-label="Tags">
-        {tags.slice(0, 3).map((tag) => <li class="tag">{tag}</li>)}
+        {
+          visibleTags.slice(0, 3).map((tag) => (
+            <li class="tag">
+              {
+                tagHrefBase ? (
+                  <a href={`${tagHrefBase}/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                ) : (
+                  tag
+                )
+              }
+            </li>
+          ))
+        }
       </ul>
     )
   }
-  <a class="card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+  <div class="card-actions">
+    <a class="button card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+    {
+      secondaryActionHref && secondaryActionLabel && (
+        <a class="button button--secondary" href={secondaryActionHref}>
+          {secondaryActionLabel} <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
 </article>
 
 <style>
@@ -34,6 +77,32 @@ const { href, eyebrow, title, description, tags = [] } = Astro.props;
     padding: clamp(1.4rem, 3vw, 2rem);
     background: var(--color-surface);
     box-shadow: 0 1rem 3rem -2rem var(--color-shadow);
+  }
+
+  .card-meta {
+    min-height: 1.9rem;
+    position: relative;
+  }
+
+  .card-meta--featured {
+    padding-right: 5.5rem;
+  }
+
+  .card-meta .eyebrow {
+    font-size: clamp(0.58rem, 1vw, 0.68rem);
+    line-height: 1.4;
+  }
+
+  .card-meta :global(.featured-badge) {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  @media (max-width: 620px) {
+    .card-meta--featured {
+      padding-right: 2.75rem;
+    }
   }
 
   h3 {
@@ -58,13 +127,52 @@ const { href, eyebrow, title, description, tags = [] } = Astro.props;
     margin-block: 1.5rem 0;
   }
 
-  .card-link {
-    display: inline-flex;
-    align-self: flex-start;
-    gap: 0.4rem;
-    margin-top: 1.4rem;
-    color: var(--color-primary);
-    font-weight: 700;
+  .tag a {
+    color: inherit;
     text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  .card-actions .button {
+    height: 3.25rem;
+    min-width: 0;
+    min-height: 3.25rem;
+    max-height: 3.25rem;
+    flex: 1 1 0;
+    padding-inline: 0.75rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .card-link {
+    flex: 1 1 0;
+  }
+
+  @media (max-width: 420px) {
+    .card-actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .card-actions :global(.button--secondary) {
+      align-self: stretch;
+    }
+
+    .card-actions .button {
+      width: 100%;
+      flex: 0 0 auto;
+    }
   }
 </style>

@@ -1,0 +1,127 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/content';
+import { getCollection, render } from 'astro:content';
+import '@/styles/content-detail.css';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const presentations = await getCollection('presentations', ({ data }) => !data.draft);
+  return presentations.map((presentation) => ({
+    params: { slug: presentation.id },
+    props: { presentation },
+  }));
+}
+
+const { presentation } = Astro.props;
+const { Content } = await render(presentation);
+const tags = [...presentation.data.tags].sort((a, b) => a.localeCompare(b));
+---
+
+<BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
+  <article class="section shell presentation content-detail">
+    <header class="detail-header">
+      <a class="back-link" href="/presentations">← All presentations</a>
+      <p class="eyebrow">
+        {formatDate(presentation.data.date)}
+        <span aria-hidden="true"> · </span>
+        <a href={`/presentations/?event=${encodeURIComponent(presentation.data.event)}`}>
+          {presentation.data.event}
+        </a>
+        <span aria-hidden="true"> · </span>
+        <a href={`/presentations/?location=${encodeURIComponent(presentation.data.location)}`}>
+          {presentation.data.location}
+        </a>
+      </p>
+      <h1>{presentation.data.title}</h1>
+      {presentation.data.description && <p class="dek">{presentation.data.description}</p>}
+    </header>
+    <div class="detail-resources">
+      {
+        tags.length > 0 && (
+          <section class="presentation-meta" aria-labelledby="presentation-tags-heading">
+            <h2 id="presentation-tags-heading" class="meta-heading">Tags</h2>
+            <ul class="tag-list">
+              {
+                tags.map((tag) => (
+                  <li class="tag">
+                    <a href={`/presentations/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        )
+      }
+      {
+        presentation.data.links.length > 0 && (
+          <section class="presentation-meta" aria-labelledby="presentation-links-heading">
+            <h2 id="presentation-links-heading" class="meta-heading">Important links</h2>
+            <div class="presentation-links">
+              {
+                presentation.data.links.map((link) => (
+                  <a class="button button--secondary" href={link.url}>{link.label}</a>
+                ))
+              }
+            </div>
+          </section>
+        )
+      }
+    </div>
+    <div class="prose"><Content /></div>
+  </article>
+</BaseLayout>
+
+<script>
+  import '@/lib/syncContentDetailOrder';
+</script>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .eyebrow a {
+    color: inherit;
+  }
+
+  .dek {
+    margin-top: 1.2rem;
+    color: var(--color-text-muted);
+  }
+
+  .presentation-meta {
+    margin-top: 1.5rem;
+  }
+
+  .meta-heading {
+    margin: 0 0 0.65rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .tag a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tag a:hover {
+    text-decoration: underline;
+  }
+
+  .presentation-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+</style>

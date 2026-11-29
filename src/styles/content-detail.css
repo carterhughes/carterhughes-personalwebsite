@@ -1,0 +1,99 @@
+.content-detail {
+  display: flex;
+  width: 100%;
+  max-width: 1120px;
+  flex-direction: column;
+}
+
+.content-detail .detail-header {
+  order: 1;
+}
+
+.content-detail .detail-resources {
+  order: 2;
+}
+
+.content-detail .back-link {
+  margin-bottom: 1.5rem;
+}
+
+.content-detail h1 {
+  max-width: 28ch;
+  font-size: clamp(2.15rem, 4.2vw, 3.75rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.content-detail .dek {
+  max-width: 62rem;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+}
+
+.content-detail .eyebrow {
+  line-height: 1.5;
+}
+
+.content-detail .prose {
+  max-width: 100%;
+  margin-top: 2.25rem;
+  order: 3;
+}
+
+.content-detail .presentation-links .button,
+.content-detail .post-links .button,
+.content-detail .project-links .button {
+  min-height: 1.75rem;
+  padding: 0.22rem 0.58rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 620px) {
+  .content-detail {
+    width: min(1120px, calc(100% - 2.75rem));
+    padding-block-start: 1.75rem;
+  }
+
+  .content-detail .back-link {
+    margin-bottom: 1rem;
+  }
+
+  .content-detail h1 {
+    max-width: 100%;
+    font-size: clamp(1.75rem, 8vw, 2.15rem);
+    line-height: 1.1;
+  }
+
+  .content-detail .dek {
+    margin-top: 0.7rem;
+    font-size: 1.05rem;
+  }
+
+  .content-detail .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+
+  .content-detail .presentation-links .button,
+  .content-detail .post-links .button,
+  .content-detail .project-links .button {
+    font-size: 0.72rem;
+  }
+
+  .content-detail .presentation-meta,
+  .content-detail .post-meta,
+  .content-detail .project-meta {
+    margin-top: 1rem;
+  }
+
+  .content-detail .prose {
+    margin-top: 1.75rem;
+    order: 2;
+  }
+
+  .content-detail .detail-resources {
+    margin-top: 1.75rem;
+    order: 3;
+  }
+}

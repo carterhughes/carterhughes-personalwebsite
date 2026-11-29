@@ -1,6 +1,6 @@
 export const site = {
   name: 'Carter Hughes',
-  title: 'Carter Hughes — Data Engineer & Spatial Data Architect',
+  title: 'Carter Hughes | Data Engineer & Spatial Data Architect',
   description:
     'Carter Hughes is a principal data engineer and spatial data architect working at the intersection of public lands, lakehouse platforms, GIS, and community stewardship.',
   url: 'https://carterhughes.dev',
@@ -9,8 +9,8 @@ export const site = {
   social: {
     linkedin: 'https://www.linkedin.com/in/carterhughes',
     github: 'https://github.com/carterhughes',
-    facebook: 'https://www.facebook.com/',
-    instagram: 'https://www.instagram.com/',
-    youtube: 'https://www.youtube.com/',
+    facebook: 'https://www.facebook.com/profile.php?id=61585005205350',
+    instagram: 'https://www.instagram.com/cart3rhugh3s',
+    youtube: 'https://www.youtube.com/@carter.hughes',
   },
 } as const;
