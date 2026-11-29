@@ -38,8 +38,6 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured writing"
                 title={posts[0].data.title}
                 description={posts[0].data.description}
-                tags={posts[0].data.tags}
-                featured={posts[0].data.featured}
                 secondaryActionHref="/blog"
                 secondaryActionLabel="Browse all writing"
               />
@@ -54,8 +52,6 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured project"
                 title={featuredProject.data.title}
                 description={featuredProject.data.description}
-                tags={featuredProject.data.tags}
-                featured={featuredProject.data.featured}
                 secondaryActionHref="/portfolio"
                 secondaryActionLabel="Browse all projects"
               />
@@ -70,8 +66,6 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured presentation"
                 title={presentations[0].data.title}
                 description={presentations[0].data.description}
-                tags={presentations[0].data.tags}
-                featured={presentations[0].data.featured}
                 secondaryActionHref="/presentations"
                 secondaryActionLabel="Browse all presentations"
               />

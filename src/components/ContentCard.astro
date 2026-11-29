@@ -144,8 +144,16 @@ const visibleTags = tags
     margin-top: 1.4rem;
   }
 
+  .card-actions .button {
+    min-width: 0;
+    min-height: 3.25rem;
+    flex: 1 1 0;
+    padding-inline: 0.75rem;
+    text-align: center;
+  }
+
   .card-link {
-    flex: 0 0 auto;
+    flex: 1 1 0;
   }
 
   @media (max-width: 420px) {
@@ -155,7 +163,12 @@ const visibleTags = tags
     }
 
     .card-actions :global(.button--secondary) {
-      align-self: flex-end;
+      align-self: stretch;
+    }
+
+    .card-actions .button {
+      width: 100%;
+      flex: 0 0 auto;
     }
   }
 </style>
