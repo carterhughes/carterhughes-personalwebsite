@@ -1,17 +1,155 @@
 # carterhughes.dev
 
-Astro site deployed to Cloudflare Workers, with static content and an on-demand podcast page.
+Carter Hughes's personal website: a portfolio, technical-writing archive, presentation library,
+printable resume, and live podcast listening page.
 
-## Development
+The production site is an Astro application deployed to a Cloudflare Worker. Authored content is
+stored as Git-backed Markdown/MDX in `src/content/`; all content pages and RSS are prerendered.
+Only `/listens` renders on demand to retrieve current Spotify podcast data.
 
-Use Node.js 24 and run `npm ci`, then `npm run dev`. Run `npm run build` to check and build the site.
+## Tech stack
 
-## Deploy from GitHub Actions
+- Astro with strict TypeScript
+- Astro Content Collections, MDX, and RSS
+- Tailwind CSS plus semantic CSS custom properties
+- Cloudflare Workers via `@astrojs/cloudflare`
+- Wrangler and GitHub Actions
 
-1. Create a Cloudflare API token using the **Edit Cloudflare Workers** template, scoped to the account that will host the site.
-2. In GitHub, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` under **Settings > Secrets and variables > Actions**. The account ID is available in the Cloudflare dashboard.
-3. Commit and push the deployment configuration to `main`. The [deployment workflow](.github/workflows/deploy.yml) installs dependencies, runs the checks and build, and deploys `carterhughes-personalwebsite` to Cloudflare Workers. It also supports manual runs from the Actions tab on `main`. This does not require Cloudflare's GitHub integration.
-4. After the first successful deployment, check the `workers.dev` URL, including `/listens`. In Cloudflare **Workers & Pages > carterhughes-personalwebsite > Settings > Domains & Routes**, add `carterhughes.dev` as a custom domain. The zone must be active in Cloudflare; review existing DNS records before attaching it.
-5. In the Worker's **Settings > Variables & Secrets**, add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` as runtime secrets and deploy those changes. These are not needed for the build and are not passed through GitHub Actions. Without them `/listens` shows an unavailable state. Check `/listens` after configuring them.
+## Local development
 
-Pushes to `main` trigger deployments. For local Spotify development, put the same variables in an ignored `.dev.vars` file. Do not commit credentials.
+Requires Node.js 24 (`.nvmrc`).
+
+```powershell
+npm ci
+npm run dev
+```
+
+The development site uses Astro's default local port (`http://localhost:4321`).
+
+Useful commands:
+
+```powershell
+npm run dev       # Start Astro in development mode
+npm run build     # Run astro check, then build
+npm run preview   # Preview the production output
+npm run astro -- --help
+```
+
+`npm run build` is the required verification command; it includes Astro/TypeScript/schema checks.
+
+## Project structure
+
+```text
+src/
+├── components/       Shared navigation, cards, filters, hero, and community components
+├── config/site.ts    Site metadata, domain, email, and social profile URLs
+├── content/          Blog, portfolio, presentation, and resume Markdown/MDX
+├── layouts/          Base document, SEO, global chrome, and theme initialization
+├── lib/              Content utilities, collection filtering, detail ordering, Spotify
+├── pages/            Static routes plus server-rendered /listens
+└── styles/           Global, token, detail-page, and print styles
+```
+
+Architecture and contribution rules live in `AGENTS.md`. Delivery status and future phases live in
+`PLAN.md`.
+
+## Routes
+
+| Route | Rendering | Purpose |
+| --- | --- | --- |
+| `/` | Static | Hero, selected recent work, and community highlights |
+| `/blog` | Static | Filterable technical writing archive |
+| `/blog/:slug` | Static | Full blog posts with tags and links |
+| `/portfolio` | Static | Filterable project archive |
+| `/portfolio/:slug` | Static | Project case studies |
+| `/presentations` | Static | Searchable, filterable, paginated presentations |
+| `/presentations/:slug` | Static | Presentation details and resources |
+| `/resume` | Static | Printable resume rendered from one Markdown entry |
+| `/rss.xml` | Static | RSS feed for published blog posts |
+| `/listens` | Server-rendered | Current podcast, recent episodes, and saved shows |
+
+## Authoring content
+
+Blog, portfolio, and presentation entries share these front matter fields:
+
+```yaml
+title: "Entry title"
+description: "A concise summary"
+date: 2026-01-01
+role: "Author"
+org: "Organization"
+links:
+  - label: "Resource"
+    url: "https://example.com"
+tags: ["gis", "data engineering"]
+draft: false
+featured: false
+```
+
+Blog entries may add `updatedDate`; portfolio entries may add `coverImage`; presentations also
+require `event` and `location`. The authoritative schemas are in `src/content.config.ts`.
+
+Collection pages support URL filters such as:
+
+- `/blog/?year=2026`
+- `/portfolio/?role=Data%20Services%20Director`
+- `/presentations/?event=Esri%20User%20Conference`
+- `/blog/?tag=gis`
+
+The resume is authored only in `src/content/resume/resume.md`.
+
+## Spotify configuration
+
+`/listens` expects these Worker variables:
+
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `SPOTIFY_REFRESH_TOKEN`
+
+The required Spotify scopes are:
+
+- `user-read-recently-played`
+- `user-read-currently-playing`
+- `user-library-read`
+
+For local Worker-style development, put the variables in ignored `.dev.vars`. Do not commit
+credentials, `.env`, or `.dev.vars`.
+
+If a new refresh token is needed, place `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and optionally
+`SPOTIFY_REDIRECT_URI` in an ignored `.env`, ensure the redirect URI is registered in Spotify, and
+run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\get_spotify_refresh_token.ps1
+```
+
+Spotify responses are normalized server-side. The catalog cache is 10 minutes; observed listening
+history is merged, deduplicated, and cached for seven days. Missing or failed credentials produce
+an explicit unavailable state rather than exposing an error to the client bundle.
+
+## Deploy to Cloudflare
+
+The workflow in `.github/workflows/deploy.yml` runs on pushes to `main` and supports manual runs.
+It installs dependencies with `npm ci`, runs `npm run build`, and deploys the Worker with
+`cloudflare/wrangler-action`.
+
+Configure these GitHub Actions secrets:
+
+- `CLOUDFLARE_API_TOKEN` — API token with Worker edit access
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account that owns the Worker
+
+Configure the three `SPOTIFY_*` variables as Worker secrets in Cloudflare rather than GitHub
+Actions. They are required at runtime, not during the build. After the first deployment:
+
+1. Verify the generated `workers.dev` URL, including `/listens`.
+2. Attach `carterhughes.dev` as a Worker custom domain.
+3. Review the active Cloudflare zone and existing DNS records before changing routes.
+
+## Theme and content conventions
+
+- Brand colors and font families are defined once in `src/styles/tokens.css`.
+- Theme preference is persisted as `theme` in `localStorage`; system preference is the fallback.
+- Site identity and social links are defined in `src/config/site.ts`.
+- Images in the public image folder need descriptive alt text.
+- Content is excluded from published routes while `draft: true`.
+- The print stylesheet hides site chrome and forces a US Letter white/dark resume.
