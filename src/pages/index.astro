@@ -40,8 +40,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 description={posts[0].data.description}
                 tags={posts[0].data.tags}
                 featured={posts[0].data.featured}
+                secondaryActionHref="/blog"
+                secondaryActionLabel="Browse all writing"
               />
-              <a class="button button--secondary preview-link" href="/blog">Browse all writing <span aria-hidden="true">→</span></a>
             </div>
           )
         }
@@ -55,8 +56,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 description={featuredProject.data.description}
                 tags={featuredProject.data.tags}
                 featured={featuredProject.data.featured}
+                secondaryActionHref="/portfolio"
+                secondaryActionLabel="Browse all projects"
               />
-              <a class="button button--secondary preview-link" href="/portfolio">Browse all projects <span aria-hidden="true">→</span></a>
             </div>
           )
         }
@@ -70,8 +72,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 description={presentations[0].data.description}
                 tags={presentations[0].data.tags}
                 featured={presentations[0].data.featured}
+                secondaryActionHref="/presentations"
+                secondaryActionLabel="Browse all presentations"
               />
-              <a class="button button--secondary preview-link" href="/presentations">Browse all presentations <span aria-hidden="true">→</span></a>
             </div>
           )
         }
@@ -109,11 +112,6 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
 
   .preview :global(.card) {
     flex: 1;
-  }
-
-  .preview-link {
-    align-self: flex-end;
-    margin-top: 0.75rem;
   }
 
   .card-grid {

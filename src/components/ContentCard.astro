@@ -9,6 +9,8 @@ interface Props {
   tags?: string[];
   tagHrefBase?: string;
   featured?: boolean;
+  secondaryActionHref?: string;
+  secondaryActionLabel?: string;
 }
 
 const {
@@ -19,6 +21,8 @@ const {
   tags = [],
   tagHrefBase,
   featured = false,
+  secondaryActionHref,
+  secondaryActionLabel,
 } = Astro.props;
 const visibleTags = tags
   .filter((tag) => tag !== 'featured')
@@ -51,7 +55,16 @@ const visibleTags = tags
       </ul>
     )
   }
-  <a class="button card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+  <div class="card-actions">
+    <a class="button card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+    {
+      secondaryActionHref && secondaryActionLabel && (
+        <a class="button button--secondary" href={secondaryActionHref}>
+          {secondaryActionLabel} <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
 </article>
 
 <style>
@@ -123,10 +136,26 @@ const visibleTags = tags
     text-decoration: underline;
   }
 
-  .card-link {
-    display: inline-flex;
-    align-self: flex-start;
-    gap: 0.4rem;
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
     margin-top: 1.4rem;
+  }
+
+  .card-link {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 420px) {
+    .card-actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .card-actions :global(.button--secondary) {
+      align-self: flex-end;
+    }
   }
 </style>
