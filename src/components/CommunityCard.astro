@@ -1,32 +1,89 @@
-<section class="shell community-section">
-  <div class="community-card">
-    <div class="community-copy">
-      <p class="eyebrow">Off the trail</p>
-      <h2>Community is part of the system.</h2>
-      <p>
-        I chair the <a href="https://historicharpersferry.org/trail-town-alliance/" target="_blank" rel="noopener noreferrer">Trail &amp; Town Alliance of Harpers Ferry &amp; Bolivar</a>, helping connect the
-        people, trails, and places that make this corner of West Virginia special.
-      </p>
-      <p>
-        Away from a keyboard, you’ll usually find me walking the trails with my two
-        black-and-white tuxedo dogs, Atlas and Esri.
-      </p>
-    </div>
-    <div class="trail-map" aria-label="Illustrated map of the rivers and trails meeting at Harpers Ferry">
-      <svg viewBox="0 0 520 360" role="img" aria-labelledby="trail-map-title">
-        <title id="trail-map-title">The Potomac and Shenandoah rivers meeting at Harpers Ferry, with the Appalachian Trail and C&amp;O Canal Trail following their corridors</title>
-        <path class="water water-potomac" d="M-20 111C66 92 124 111 190 139S268 188 332 180S435 139 540 151"></path>
-        <path class="water water-shenandoah" d="M78 380C126 321 174 273 224 231S269 180 279 158"></path>
-        <path class="trail trail-canal" d="M-18 82C65 58 129 78 194 108S267 151 331 148S435 120 538 127"></path>
-        <path class="trail trail-appalachian" d="M102 372C147 314 192 267 231 224S273 186 293 151S325 85 351 -12"></path>
-        <circle class="confluence" cx="279" cy="158" r="7"></circle>
-        <g class="trees">
-          <path d="m85 205 22-40 22 40h-13l18 30H80l18-30Z"></path>
-          <path d="m390 70 18-34 18 34h-10l15 25h-46l15-25Z"></path>
-          <path d="m420 290 18-34 18 34h-10l15 25h-46l15-25Z"></path>
-        </g>
-      </svg>
-    </div>
+---
+interface Props {
+  personalImage?: string;
+  personalImageAlt?: string;
+  volunteerImage?: string;
+  volunteerImageAlt?: string;
+}
+
+const {
+  personalImage,
+  personalImageAlt = 'Carter Hughes hiking near Harpers Ferry with Atlas and Esri',
+  volunteerImage,
+  volunteerImageAlt = 'Trail and Town Alliance volunteers working on local trails',
+} = Astro.props;
+---
+
+<section class="shell community-section" aria-labelledby="section-heading">
+  <div class="community-intro">
+    <p class="eyebrow">Beyond the work</p>
+    <h2 class="section-heading">Life outside the data pipeline.</h2>
+  </div>
+
+  <div class="community-grid">
+    <article class="community-card">
+      <div class="community-image">
+        {
+          personalImage ? (
+            <img src={personalImage} alt={personalImageAlt} loading="lazy" />
+          ) : (
+            <div class="image-placeholder" role="img" aria-label={personalImageAlt}>
+              <span>Personal photo</span>
+            </div>
+          )
+        }
+      </div>
+      <div class="community-copy">
+        <p class="eyebrow">Away from the keyboard</p>
+        <h3>Keeping busy, staying curious.</h3>
+        <p>
+          I live in Harpers Ferry, where you’ll usually find me outside walking
+          Atlas and Esri, my two black-and-white dogs, exploring the trails and historic
+          &nbsp;areas around Harpers Ferry. Otherwise, chances are I am spending time with my lovely wife, and ususally with our two dogs, or keeping busy since my body nor mind stops.
+        </p>
+        <p>
+          On occasion, I bake my favorite sweets and try new variations of recipes, experimenting with flavors and techniques in the kitchen.
+          Visiting a new bakery, brewery, cafe, restuarant, winery, etc. is even better, when I can spare the time (and money).
+        </p>
+        <p>
+          I constantly binge podcasts or informational content all day on politics, history, technology, and other topics of interest
+          while I am busy with doing everyday activities.
+          In fact, you can see what I am <a href="./listens" target="_blank" rel="noopener noreferrer">listening to right now</a>.
+        </p>
+      </div>
+    </article>
+
+    <article class="community-card">
+      <div class="community-image">
+        {
+          volunteerImage ? (
+            <img src={volunteerImage} alt={volunteerImageAlt} loading="lazy" />
+          ) : (
+            <div class="image-placeholder" role="img" aria-label={volunteerImageAlt}>
+              <span>Volunteer photo</span>
+            </div>
+          )
+        }
+      </div>
+      <div class="community-copy">
+        <p class="eyebrow">Trail &amp; Town volunteering</p>
+        <h3>Connecting people, trails, and local stewardship.</h3>
+        <p>
+          As Chair of the&nbsp;
+          <a href="https://historicharpersferry.org/trail-town-alliance/" target="_blank" rel="noopener noreferrer">Trail &amp; Town Alliance of Harpers Ferry &amp; Bolivar</a>,
+          I help connect residents, volunteers, visitors, and partner organizations
+          around trails, access, recreation, and community life.
+        </p>
+        <ul>
+          <li><strong>Adopt-a-Trail:</strong> Coordinate volunteers' maintenance of adopted trails, onboard participants, maintain the program manual, and help resolve larger trail issues like down trees.</li>
+          <li><strong>Communications:</strong> Lead monthly volunteer meetings, write newsletters for hundreds of readers, and operate the organization's social media and communication channels.</li>
+          <li><strong>Data services:</strong> Build and maintain mapping applications through HF Trails for trail inventory, ecology, stewardship reporting, and volunteer workflows.</li>
+        </ul>
+        <a class="button button--secondary" href="/portfolio/20260401-hftrails-platform/">
+          Explore HF Trails
+        </a>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -35,96 +92,100 @@
     padding-block: 1rem clamp(4rem, 8vw, 7rem);
   }
 
-  .community-card {
+  .community-intro {
+    max-width: 48rem;
+    margin-bottom: 2rem;
+  }
+
+  .community-intro h2 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .community-grid {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .community-card {
+    display: flex;
+    min-width: 0;
     overflow: hidden;
-    grid-template-columns: 1fr 1fr;
+    flex-direction: column;
     border: 1px solid var(--color-border);
     border-radius: 1.4rem;
     background: var(--color-surface);
   }
 
-  .community-copy {
-    align-self: center;
-    padding: clamp(2rem, 5vw, 4rem);
+  .community-image {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-surface-raised);
   }
 
-  h2 {
-    max-width: 12ch;
-    font-size: clamp(2rem, 4vw, 3.6rem);
+  .community-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background:
+      radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 35%),
+      linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)), var(--color-surface-raised));
+  }
+
+  .image-placeholder span {
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.4rem 0.7rem;
+    background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .community-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  h3 {
+    margin-top: 0.35rem;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
   }
 
   .community-copy > p:not(.eyebrow) {
-    max-width: 38rem;
-    margin-top: 1.2rem;
+    margin-top: 1rem;
     color: var(--color-text-muted);
   }
 
-  .trail-map {
+  ul {
     display: grid;
-    min-height: 22rem;
-    place-items: center;
-    padding: 1.5rem;
-    background:
-      linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 16%, var(--color-surface))),
-      var(--color-surface-raised);
+    gap: 0.75rem;
+    margin: 1.1rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--color-text-muted);
   }
 
-  svg {
-    width: 100%;
+  li::marker {
+    color: var(--color-primary);
   }
 
-  .water,
-  .trail {
-    fill: none;
-    stroke-linecap: round;
-  }
-
-  .water {
-    stroke: var(--color-secondary);
-    opacity: 0.42;
-  }
-
-  .water-potomac {
-    stroke-width: 17;
-  }
-
-  .water-shenandoah {
-    stroke-width: 12;
-  }
-
-  .trail {
-    stroke: var(--color-primary);
-    stroke-width: 4;
-  }
-
-  .trail-canal {
-    stroke-width: 3;
-    opacity: 0.82;
-  }
-
-  circle {
-    fill: var(--color-primary);
-    stroke: var(--color-surface);
-    stroke-width: 4;
-  }
-
-  .confluence {
-    fill: var(--color-surface);
-    stroke: var(--color-secondary);
-  }
-
-  .trees {
-    fill: color-mix(in srgb, var(--color-primary) 65%, var(--color-surface));
+  .button {
+    align-self: flex-start;
+    margin-top: 1.5rem;
   }
 
   @media (max-width: 760px) {
-    .community-card {
+    .community-grid {
       grid-template-columns: 1fr;
-    }
-
-    .trail-map {
-      min-height: 18rem;
     }
   }
 </style>
