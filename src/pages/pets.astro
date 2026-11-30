@@ -44,6 +44,10 @@ const cardPhotoBySlug = Object.fromEntries(
   (typeof PET_PROFILES)[number]['slug'],
   SharedAlbumPhoto | null
 >;
+
+function proxiedPhotoUrl(photoUrl: string): string {
+  return `/api/google-photo?url=${encodeURIComponent(photoUrl)}`;
+}
 ---
 
 <BaseLayout
@@ -78,7 +82,7 @@ const cardPhotoBySlug = Object.fromEntries(
                       aria-label={`Open full-size photo of ${pet.name}`}
                     >
                       <img
-                        src={cardPhoto.src}
+                        src={proxiedPhotoUrl(cardPhoto.src)}
                         alt={`${pet.name}, a ${pet.breed}`}
                         width="900"
                         height="675"
@@ -141,7 +145,7 @@ const cardPhotoBySlug = Object.fromEntries(
                           aria-label={`Open full-size photo of ${pet.name}`}
                         >
                           <img
-                            src={cardPhoto.src}
+                            src={proxiedPhotoUrl(cardPhoto.src)}
                             alt={`${pet.name}, a ${pet.breed}`}
                             width="900"
                             height="675"
@@ -217,7 +221,7 @@ const cardPhotoBySlug = Object.fromEntries(
                   aria-label={`Open pet album photo ${index + 1}`}
                 >
                   <img
-                    src={photo.src}
+                    src={proxiedPhotoUrl(photo.src)}
                     alt={`Pet album photo ${index + 1}`}
                     width="800"
                     height="800"
