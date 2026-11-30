@@ -12,7 +12,8 @@ export interface PetProfile {
   photoUrl?: string;
 }
 
-export const SHARED_PET_ALBUM_URL = '';
+export const SHARED_PET_ALBUM_URL =
+  'https://photos.app.goo.gl/nksBKGGmRbuPaMp26';
 
 export const PET_PROFILES: PetProfile[] = [
   {
