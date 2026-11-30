@@ -8,9 +8,11 @@ export const site = {
   email: 'hello@carterhughes.dev',
   social: {
     linkedin: 'https://www.linkedin.com/in/carterhughes',
-    github: 'https://github.com/carterhughes',
+    github: 'https://github.com/carterhughes286',
     facebook: 'https://www.facebook.com/profile.php?id=61585005205350',
     instagram: 'https://www.instagram.com/cart3rhugh3s',
     youtube: 'https://www.youtube.com/@carter.hughes',
+    alltrails: 'https://www.alltrails.com/members/carter-hughes-1',
+    hftrails: 'https://hftrails.com',
   },
 } as const;

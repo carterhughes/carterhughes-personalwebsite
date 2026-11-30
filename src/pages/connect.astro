@@ -1,0 +1,284 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+
+const socialProfiles = [
+  {
+    name: 'GitHub',
+    handle: '@carterhughes',
+    href: site.social.github,
+    description:
+      'Astro and Cloudflare web experiments, spatial SQL and Python workflows, automation tooling, and the code behind this personal site.',
+  },
+  {
+    name: 'LinkedIn',
+    href: site.social.linkedin,
+    description:
+      'Data engineering architecture, spatial analytics, conference talks and presentations, and career or consulting updates.',
+  },
+  {
+    name: 'Facebook',
+    href: site.social.facebook,
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'AllTrails',
+    href: site.social.alltrails,
+    description:
+      'Recorded hikes, trail routes, and outdoor outings around Harpers Ferry, Bolivar, and regional trails.',
+  },
+  {
+    name: 'iNaturalist & Trail Stewardship',
+    handle: 'hftrails.com',
+    href: site.social.hftrails,
+    description:
+      'Georeferenced biodiversity and plant observations, native and invasive species sightings, and community trail stewardship.',
+  },
+];
+
+const reasons = [
+  {
+    title: 'Data & spatial engineering',
+    description:
+      'Discuss lakehouse architecture, spatial analytics, public-sector data systems, automation, or consulting engagements.',
+  },
+  {
+    title: 'Speaking & workshops',
+    description:
+      'Invite me to present on GIS and data engineering, lead a practical workshop, or collaborate on a conference session.',
+  },
+  {
+    title: 'Trails & civic tech',
+    description:
+      'Partner on community trail stewardship, geospatial tools, biodiversity observations, or civic technology for local organizations.',
+  },
+];
+---
+
+<BaseLayout
+  title="Connect | Carter Hughes"
+  description="Contact Carter Hughes about data and spatial engineering, speaking opportunities, trail stewardship, and civic technology."
+>
+  <div class="connect-page">
+    <section class="section shell connect-hero" aria-labelledby="connect-title">
+      <p class="eyebrow">Connect</p>
+      <h1 id="connect-title">Start a conversation.</h1>
+      <p class="hero-intro">
+        I work across data engineering, spatial systems, public-sector technology, and community
+        trail stewardship. Use whichever channel fits the conversation.
+      </p>
+    </section>
+
+    <section class="section contact-section" aria-labelledby="direct-contact-title">
+      <div class="shell">
+        <div class="section-copy">
+          <p class="eyebrow">Direct contact</p>
+          <h2 id="direct-contact-title" class="section-heading">The simplest way to reach me.</h2>
+          <p class="section-intro">
+            Send a note about a project, event, collaboration, or local trail effort.
+          </p>
+        </div>
+        <div class="contact-card">
+          <div>
+            <p class="contact-label">Email</p>
+            <a class="email-link" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+          <a class="button button--secondary" href="/resume">View my resume</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="socials-title">
+      <div class="section-copy">
+        <p class="eyebrow">Socials & where I post</p>
+        <h2 id="socials-title" class="section-heading">Follow the work where it happens.</h2>
+        <p class="section-intro">
+          Different channels for technical experiments, professional updates, and stewardship in
+          the places I call home.
+        </p>
+      </div>
+      <div class="social-grid">
+        {
+          socialProfiles.map((profile) => (
+            <article class="social-card">
+              <div>
+                <h3>{profile.name}</h3>
+                {profile.handle && <p class="profile-handle">{profile.handle}</p>}
+              </div>
+              <p>{profile.description}</p>
+              <a href={profile.href} target="_blank" rel="noopener noreferrer">
+                Visit profile <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section reasons-section" aria-labelledby="reach-out-title">
+      <div class="shell reasons-layout">
+        <div class="section-copy">
+          <p class="eyebrow">Topics & reasons to reach out</p>
+          <h2 id="reach-out-title" class="section-heading">A few good places to start.</h2>
+        </div>
+        <div class="reason-list">
+          {
+            reasons.map((reason) => (
+              <article class="reason">
+                <h3>{reason.title}</h3>
+                <p>{reason.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .connect-hero {
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  h1 {
+    max-width: 12ch;
+    font-size: clamp(3rem, 9vw, 6.4rem);
+  }
+
+  .hero-intro {
+    max-width: 42rem;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+  }
+
+  .contact-section {
+    border-block: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-surface) 64%, transparent);
+  }
+
+  .section-copy {
+    max-width: 42rem;
+  }
+
+  .contact-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: var(--color-surface);
+    box-shadow: 0 1rem 3rem -2.25rem var(--color-shadow);
+  }
+
+  .contact-label,
+  .profile-handle {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .email-link {
+    display: inline-block;
+    margin-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .social-card {
+    display: flex;
+    min-height: 17rem;
+    flex-direction: column;
+    align-items: start;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    background: var(--color-surface);
+  }
+
+  .social-card h3,
+  .reason h3 {
+    font-size: 1.25rem;
+  }
+
+  .profile-handle {
+    margin-top: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .social-card > p {
+    margin-block: 1.25rem;
+    color: var(--color-text-muted);
+  }
+
+  .social-card > a {
+    margin-top: auto;
+    color: var(--color-secondary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .social-card > a:hover {
+    color: var(--color-primary);
+  }
+
+  .reasons-section {
+    border-top: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
+  }
+
+  .reasons-layout {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 7vw, 5rem);
+  }
+
+  .reason-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .reason {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+  }
+
+  .reason p {
+    margin-top: 0.55rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 720px) {
+    .contact-card,
+    .reasons-layout {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .contact-card {
+      display: flex;
+    }
+
+    .reasons-layout,
+    .social-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
