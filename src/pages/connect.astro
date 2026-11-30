@@ -63,17 +63,17 @@ const reasons = [
   {
     title: 'Data & spatial engineering',
     description:
-      'Discuss lakehouse architecture, spatial analytics, public-sector data systems, automation, or consulting engagements.',
+      'Discuss data architecture, spatial analytics, public-sector data systems, automation, or consulting engagements.',
   },
   {
     title: 'Speaking & workshops',
     description:
-      'Invite me to present on GIS and data engineering, lead a practical workshop, or collaborate on a conference session.',
+      'Invite me to present on data engineering or GIS, lead a practical workshop, or collaborate on a conference session.',
   },
   {
     title: 'Trails & civic tech',
     description:
-      'Partner on community trail stewardship, geospatial tools, biodiversity observations, or civic technology for local organizations.',
+      'Partner on community trail stewardship, geospatial tools, open data, or civic technology.',
   },
 ];
 ---
@@ -96,9 +96,14 @@ const reasons = [
           <a class="button button--secondary" href="/resume">View my resume</a>
         </div>
       </div>
-      <aside class="hero-reasons" aria-labelledby="reach-out-title">
+    </section>
+
+    <section class="reasons-section" aria-labelledby="reach-out-title">
+      <div class="section shell">
+        <div class="section-copy">
         <p class="eyebrow">Reasons to reach out</p>
-        <h2 id="reach-out-title">A few good places to start.</h2>
+        <h2 id="reach-out-title" class="section-heading">A few good places to start.</h2>
+        </div>
         <div class="reason-list">
           {
             reasons.map((reason) => (
@@ -109,7 +114,7 @@ const reasons = [
             ))
           }
         </div>
-      </aside>
+      </div>
     </section>
 
     <section class="section shell" aria-labelledby="socials-title">
@@ -146,10 +151,6 @@ const reasons = [
 
 <style>
   .connect-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
-    align-items: start;
-    gap: clamp(3rem, 8vw, 6rem);
     padding-block: clamp(3rem, 6vw, 5rem);
   }
 
@@ -172,25 +173,9 @@ const reasons = [
     margin-top: 2rem;
   }
 
-  .resume-link {
-    display: inline-block;
-    margin-top: 1.1rem;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .resume-link:hover {
-    color: var(--color-primary);
-  }
-
-  .hero-reasons {
-    padding-top: 0.2rem;
-  }
-
-  .hero-reasons h2 {
-    font-size: clamp(1.5rem, 2.5vw, 2rem);
+  .reasons-section {
+    border-block: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
   }
 
   .profile-handle {
@@ -264,7 +249,8 @@ const reasons = [
 
   .reason-list {
     display: grid;
-    gap: 1.1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
     margin-top: 1.5rem;
   }
 
@@ -279,9 +265,8 @@ const reasons = [
   }
 
   @media (max-width: 900px) {
-    .connect-hero {
+    .reason-list {
       grid-template-columns: 1fr;
-      gap: 3rem;
     }
 
     .social-grid {
