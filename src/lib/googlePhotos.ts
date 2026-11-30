@@ -13,6 +13,9 @@ export interface GetSharedAlbumPhotosOptions {
 
 const PHOTO_URL_REGEX =
   /https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9\-_]+/g;
+const MEDIA_ENTRY_REGEX =
+  /\["AF1Qip[A-Za-z0-9_-]+",\["(https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9\-_]+)"/g;
+const VIDEO_METADATA_KEY = '"76647426":';
 
 const DEFAULT_TTL_MS = 60 * 60 * 1000;
 
@@ -25,6 +28,24 @@ export function formatGooglePhotoUrl(baseUrl: string, params: string): string {
   const cleanBase = baseUrl.split('=')[0];
   const cleanParams = params.replace(/^=+/, '');
   return `${cleanBase}=${cleanParams}`;
+}
+
+function extractPhotoBaseUrls(html: string): string[] {
+  const entries = Array.from(html.matchAll(MEDIA_ENTRY_REGEX));
+  const candidates =
+    entries.length > 0
+      ? entries
+          .filter((entry, index) => {
+            const start = entry.index ?? 0;
+            const end = entries[index + 1]?.index ?? html.length;
+            return !html.slice(start, end).includes(VIDEO_METADATA_KEY);
+          })
+          .map((entry) => entry[1])
+      : (html.match(PHOTO_URL_REGEX) ?? []);
+
+  return Array.from(
+    new Set(candidates.map((url) => url.split('=')[0]))
+  );
 }
 
 export async function getSharedAlbumPhotos(
@@ -62,10 +83,7 @@ export async function getSharedAlbumPhotos(
         console.error(`Failed to fetch shared album: ${response.status}`);
       } else {
         const html = await response.text();
-        const matches = html.match(PHOTO_URL_REGEX) ?? [];
-        baseUrls = Array.from(
-          new Set(matches.map((url) => url.split('=')[0]))
-        );
+        baseUrls = extractPhotoBaseUrls(html);
         albumCache.set(albumUrl, {
           expiresAt: now + ttlMs,
           baseUrls,
