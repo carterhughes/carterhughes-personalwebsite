@@ -1,14 +1,17 @@
 <section class="hero">
   <div class="shell hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Spatial data · Sustainable architecture · Public lands</p>
-      <h1>Building sustainable data systems for places that matter.</h1>
+      <p class="eyebrow">civic tech · data engineering · spatial analytics</p>
+      <h1>Building systems to power parks with data</h1>
       <p class="hero-lede">
-        I’m Carter Hughes, a principal data engineer and spatial data architect working across
-        lakehouses, GIS, public lands, and the human decisions behind them.
+        I’m Carter Hughes, pairing data, mapping, and full-stack development to
+        solve real operational problems around parks and trails. You’ll 
+        find my work powering systems for Montgomery Parks and the Trail & Town
+        Alliance of Harpers Ferry & Bolivar.
       </p>
       <div class="hero-actions">
         <a class="button" href="#recent-work">Explore my work</a>
+        <a class="button button--secondary" href="/connect">Connect</a>
         <a class="button button--secondary" href="/resume">View resume</a>
       </div>
     </div>
@@ -16,7 +19,7 @@
       <div class="portrait-frame">
         <img
           src="/images/carter-hughes-headshot.jpg"
-          alt="Illustrated portrait of Carter Hughes with topographic lines and a Harpers Ferry landscape"
+          alt="Professional headshot of Carter Hughes"
           width="720"
           height="880"
         />
@@ -39,6 +42,10 @@
     grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.72fr);
     align-items: center;
     gap: clamp(2rem, 7vw, 6rem);
+  }
+
+  .hero-copy {
+    min-width: 0;
   }
 
   h1 {
@@ -125,6 +132,33 @@
     .portrait {
       max-width: 30rem;
       justify-self: start;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-copy .eyebrow {
+      font-size: 0.52rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .hero-actions {
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+    }
+
+    .hero-actions .button {
+      min-height: 2.35rem;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .hero-actions .button {
+      padding-inline: 0.5rem;
+      font-size: 0.65rem;
     }
   }
 </style>

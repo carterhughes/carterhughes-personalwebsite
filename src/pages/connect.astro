@@ -1,0 +1,307 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SocialIcon from '@/components/SocialIcon.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+
+const socialProfiles = [
+  {
+    name: 'LinkedIn',
+    icon: 'linkedin',
+    href: site.social.linkedin,
+    description:
+      'Data engineering architecture, spatial analytics, conference talks and presentations, and career or consulting updates.',
+  },
+  {
+    name: 'GitHub',
+    icon: 'github',
+    handle: '@carterhughes',
+    href: site.social.github,
+    description:
+      'Astro and Cloudflare web experiments, spatial SQL and Python workflows, automation tooling, and the code behind this personal site.',
+  },
+  {
+    name: 'Facebook',
+    icon: 'facebook',
+    href: site.social.facebook,
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'Instagram',
+    icon: 'instagram',
+    href: site.social.instagram,
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'YouTube',
+    icon: 'youtube',
+    href: site.social.youtube,
+    description:
+      'Professional recordings and presentations alongside trail and outdoor content.',
+  },
+  {
+    name: 'AllTrails',
+    icon: 'alltrails',
+    href: site.social.alltrails,
+    description:
+      'Recorded hikes, trail routes, and outdoor outings around Harpers Ferry, Bolivar, and regional trails.',
+  },
+  {
+    name: 'iNaturalist',
+    icon: 'inaturalist',
+    handle: '@carterhughes286',
+    href: site.social.inaturalist,
+    description:
+      'Georeferenced plant and wildlife observations.',
+  },
+  {
+    name: 'Website writing',
+    icon: 'rss',
+    handle: '/rss.xml',
+    href: '/rss.xml',
+    description:
+      'Subscribe to new writing from carterhughes.dev in your preferred RSS reader.',
+  },
+] as const;
+
+const reasons = [
+  {
+    title: 'Data & spatial engineering',
+    description:
+      'Discuss data architecture, spatial analytics, public-sector data systems, automation, or consulting engagements.',
+  },
+  {
+    title: 'Speaking & workshops',
+    description:
+      'Invite me to present on data engineering or GIS, lead a practical workshop, or collaborate on a conference session.',
+  },
+  {
+    title: 'Trails & civic tech',
+    description:
+      'Partner on community trail stewardship, geospatial tools, open data, or civic technology.',
+  },
+];
+---
+
+<BaseLayout
+  title="Connect | Carter Hughes"
+  description="Contact Carter Hughes about data and spatial engineering, speaking opportunities, trail stewardship, and civic technology."
+>
+  <div class="connect-page">
+    <section class="section shell connect-hero" aria-labelledby="connect-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Connect</p>
+        <h1 id="connect-title">Start a conversation.</h1>
+        <p class="hero-intro">
+          Data, spatial systems, parks, trails, and the people using them.
+        </p>
+        <div class="hero-actions">
+          <a class="button" href={`mailto:${site.email}`}>Contact me</a>
+          <a class="button button--secondary" href="#socials-title">Follow me</a>
+          <a class="button button--secondary" href="/resume">View my resume</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="reasons-section" aria-labelledby="reach-out-title">
+      <div class="section shell">
+        <div class="section-copy">
+        <p class="eyebrow">Reasons to reach out</p>
+        <h2 id="reach-out-title" class="section-heading">A few good places to start.</h2>
+        </div>
+        <div class="reason-list">
+          {
+            reasons.map((reason) => (
+              <article class="reason">
+                <h3>{reason.title}</h3>
+                <p>{reason.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="socials-title">
+      <div class="section-copy">
+        <p class="eyebrow">Socials & where I post</p>
+        <h2 id="socials-title" class="section-heading">Follow the work where it happens.</h2>
+        <p class="section-intro">
+          LinkedIn is the best place to follow me and where I post most consistently. Elsewhere, it
+          is what it is.
+        </p>
+      </div>
+      <div class="social-grid" id="socials">
+        {
+          socialProfiles.map((profile) => (
+            <article class="social-card">
+              <div class="social-card-header">
+                <span class="social-icon"><SocialIcon name={profile.icon} /></span>
+                <div class="social-identity">
+                  <h3>{profile.name}</h3>
+                  {'handle' in profile && <p class="profile-handle">{profile.handle}</p>}
+                </div>
+                <a
+                  class="profile-link"
+                  href={profile.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {profile.name === 'Website writing' ? 'Subscribe' : 'Visit profile'}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <p>{profile.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .connect-hero {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  h1 {
+    max-width: none;
+    font-size: clamp(2.35rem, 5.5vw, 4.5rem);
+  }
+
+  .hero-intro {
+    max-width: 42rem;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .reasons-section {
+    border-block: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
+  }
+
+  .profile-handle {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .social-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background: var(--color-surface);
+  }
+
+  .social-card h3,
+  .reason h3 {
+    font-size: 1.1rem;
+  }
+
+  .social-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .social-identity {
+    min-width: 0;
+  }
+
+  .social-icon {
+    display: grid;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: var(--color-primary);
+    font-size: 1rem;
+  }
+
+  .profile-handle {
+    margin-top: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .social-card > p {
+    margin-top: 0.9rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .profile-link {
+    flex: none;
+    margin-left: auto;
+    color: var(--color-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .profile-link:hover {
+    color: var(--color-primary);
+  }
+
+  .reason-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: 1.5rem;
+  }
+
+  .reason {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+  }
+
+  .reason p {
+    margin-top: 0.55rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .reason-list {
+      grid-template-columns: 1fr;
+    }
+
+    .social-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hero-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .social-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,40 +1,76 @@
 ---
 import { site } from '@/config/site';
+import SocialIcon from '@/components/SocialIcon.astro';
 
 const socialLinks = [
-  { label: 'LinkedIn', href: site.social.linkedin, icon: 'in' },
-  { label: 'Facebook', href: site.social.facebook, icon: 'FB' },
-  { label: 'Instagram', href: site.social.instagram, icon: 'ig' },
-  { label: 'YouTube', href: site.social.youtube, icon: 'yt' },
-  { label: 'GitHub', href: site.social.github, icon: 'gh' },
-];
+  {
+    label: 'LinkedIn',
+    href: site.social.linkedin,
+    icon: 'linkedin',
+  },
+  {
+    label: 'Facebook',
+    href: site.social.facebook,
+    icon: 'facebook',
+  },
+  {
+    label: 'Instagram',
+    href: site.social.instagram,
+    icon: 'instagram',
+  },
+  {
+    label: 'YouTube',
+    href: site.social.youtube,
+    icon: 'youtube',
+  },
+  {
+    label: 'GitHub',
+    href: site.social.github,
+    icon: 'github',
+  },
+  {
+    label: 'AllTrails',
+    href: site.social.alltrails,
+    icon: 'alltrails',
+  },
+  {
+    label: 'iNaturalist',
+    href: site.social.inaturalist,
+    icon: 'inaturalist',
+  },
+] as const;
 ---
 
 <footer class="site-footer">
   <div class="shell footer-grid">
     <div>
       <a class="footer-name" href="/">Carter Hughes</a>
-      <p>Spatial data, sustainable architecture, public lands.</p>
+      <p>Civic tech, data engineering, spatial analytics</p>
     </div>
     <nav aria-label="Social links">
       <ul>
         {
           socialLinks.map((link) => (
             <li>
-              <a href={link.href} rel="me" aria-label={link.label}>
-                <span aria-hidden="true">{link.icon}</span>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="me noopener noreferrer"
+                aria-label={link.label}
+              >
+                <SocialIcon name={link.icon} />
               </a>
             </li>
           ))
         }
         <li>
           <a href="/rss.xml" aria-label="RSS feed">
-            <span aria-hidden="true">rss</span>
+            <SocialIcon name="rss" />
           </a>
         </li>
       </ul>
     </nav>
-    <p class="place-note">Trailhead in Harpers Ferry, West Virginia <span aria-hidden="true">↗</span></p>
+    <p class="place-note">Located in Harpers Ferry, West Virginia <span aria-hidden="true">↗</span></p>
   </div>
 </footer>
 
@@ -80,11 +116,11 @@ const socialLinks = [
     border: 1px solid var(--color-border);
     border-radius: 50%;
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 700;
     text-decoration: none;
-    text-transform: uppercase;
+  }
+
+  nav a :global(svg) {
+    font-size: 1.1rem;
   }
 
   nav a:hover {

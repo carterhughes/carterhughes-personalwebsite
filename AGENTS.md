@@ -210,10 +210,21 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 ## 9. Local Verification and Deployment
 
 - Use Node.js 24 as declared in `.nvmrc`.
-- Install with `npm ci`.
+- Use npm: `package-lock.json` is the lockfile and the project does not support pnpm, Yarn, or Bun
+  workflows.
+- Install exactly the locked dependency graph with `npm ci`.
 - Use `npm run dev` for Astro development and `npm run preview` for the local production build.
+- There is no separate `typecheck` script. `npm run build` is the required validation command and
+  runs `astro check && astro build`.
 - `npm run build` runs `astro check` and `astro build`; it must pass with no TypeScript, Astro, or
   schema errors.
+- Add official Astro integrations with npm and Astro's `astro add` command, for example
+  `npm exec -- astro add @astrojs/cloudflare`; do not install official integrations with ad hoc
+  package commands.
+- Inspect `wrangler.jsonc` before changing runtime behavior. It currently defines only the Worker
+  name and compatibility date: there are no configured bindings and `nodejs_compat` is not enabled.
+  Avoid Node.js-only APIs in Worker code unless a deliberate compatibility change is made and
+  validated.
 - The GitHub Actions workflow deploys `main` with Wrangler and requires
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Spotify runtime values are `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and
@@ -221,3 +232,37 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   secrets in production.
 - `tools/get_spotify_refresh_token.ps1` reads client values from an ignored `.env`; its redirect
   URI must be registered in the Spotify application.
+
+## 10. Agent MCP Setup
+
+VS Code GitHub Copilot reads the repository-scoped servers in `.vscode/mcp.json`. That file uses
+the top-level `servers` schema and contains the Astro and Cloudflare documentation servers.
+
+Cline does not read `.vscode/mcp.json`; it reads the global `cline_mcp_settings.json` file and
+expects the top-level `mcpServers` schema. Cline contributors can add the same repository-relevant
+documentation servers to their local Cline configuration with:
+
+```bash
+cline mcp add astro-docs https://mcp.docs.astro.build/mcp --transport http --yes
+cline mcp add cloudflare-docs https://docs.mcp.cloudflare.com/mcp --transport http --yes
+```
+
+Equivalent JSON entries for `cline_mcp_settings.json` are:
+
+```json
+{
+  "mcpServers": {
+    "astro-docs": {
+      "type": "http",
+      "url": "https://mcp.docs.astro.build/mcp"
+    },
+    "cloudflare-docs": {
+      "type": "http",
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    }
+  }
+}
+```
+
+Keep these settings in each Cline user's local configuration unless the team deliberately adopts
+a shared Cline configuration mechanism. Do not copy or commit credentials into either MCP file.
