@@ -7,19 +7,19 @@ export const prerender = true;
 
 const socialProfiles = [
   {
+    name: 'LinkedIn',
+    icon: 'linkedin',
+    href: site.social.linkedin,
+    description:
+      'Data engineering architecture, spatial analytics, conference talks and presentations, and career or consulting updates.',
+  },
+  {
     name: 'GitHub',
     icon: 'github',
     handle: '@carterhughes',
     href: site.social.github,
     description:
       'Astro and Cloudflare web experiments, spatial SQL and Python workflows, automation tooling, and the code behind this personal site.',
-  },
-  {
-    name: 'LinkedIn',
-    icon: 'linkedin',
-    href: site.social.linkedin,
-    description:
-      'Data engineering architecture, spatial analytics, conference talks and presentations, and career or consulting updates.',
   },
   {
     name: 'Facebook',
@@ -132,15 +132,20 @@ const reasons = [
             <article class="social-card">
               <div class="social-card-header">
                 <span class="social-icon"><SocialIcon name={profile.icon} /></span>
-                <div>
+                <div class="social-identity">
                   <h3>{profile.name}</h3>
                   {'handle' in profile && <p class="profile-handle">{profile.handle}</p>}
                 </div>
+                <a
+                  class="profile-link"
+                  href={profile.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit profile <span aria-hidden="true">↗</span>
+                </a>
               </div>
               <p>{profile.description}</p>
-              <a href={profile.href} target="_blank" rel="noopener noreferrer">
-                Visit profile <span aria-hidden="true">↗</span>
-              </a>
             </article>
           ))
         }
@@ -212,6 +217,10 @@ const reasons = [
     gap: 0.85rem;
   }
 
+  .social-identity {
+    min-width: 0;
+  }
+
   .social-icon {
     display: grid;
     flex: none;
@@ -230,19 +239,22 @@ const reasons = [
   }
 
   .social-card > p {
-    margin-block: 0.9rem 1.1rem;
+    margin-top: 0.9rem;
     color: var(--color-text-muted);
     font-size: 0.92rem;
   }
 
-  .social-card > a {
-    margin-top: auto;
+  .profile-link {
+    flex: none;
+    margin-left: auto;
     color: var(--color-secondary);
+    font-size: 0.8rem;
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
   }
 
-  .social-card > a:hover {
+  .profile-link:hover {
     color: var(--color-primary);
   }
 
