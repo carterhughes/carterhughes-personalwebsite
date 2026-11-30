@@ -28,6 +28,16 @@ const socialLinks = [
     href: site.social.github,
     icon: 'github',
   },
+  {
+    label: 'AllTrails',
+    href: site.social.alltrails,
+    icon: 'alltrails',
+  },
+  {
+    label: 'iNaturalist',
+    href: site.social.inaturalist,
+    icon: 'inaturalist',
+  },
 ] as const;
 ---
 
@@ -55,9 +65,7 @@ const socialLinks = [
         }
         <li>
           <a href="/rss.xml" aria-label="RSS feed">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5.5 3a3.5 3.5 0 1 0 0 7 11 11 0 0 1 8.5 8.5 3.5 3.5 0 0 0 7 0A18 18 0 0 0 5.5 3ZM5.5 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
-            </svg>
+            <SocialIcon name="rss" />
           </a>
         </li>
       </ul>

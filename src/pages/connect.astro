@@ -57,6 +57,14 @@ const socialProfiles = [
     description:
       'Georeferenced plant and wildlife observations.',
   },
+  {
+    name: 'Website writing',
+    icon: 'rss',
+    handle: '/rss.xml',
+    href: '/rss.xml',
+    description:
+      'Subscribe to new writing from carterhughes.dev in your preferred RSS reader.',
+  },
 ] as const;
 
 const reasons = [
@@ -142,7 +150,8 @@ const reasons = [
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Visit profile <span aria-hidden="true">↗</span>
+                  {profile.name === 'Website writing' ? 'Subscribe' : 'Visit profile'}
+                  <span aria-hidden="true">↗</span>
                 </a>
               </div>
               <p>{profile.description}</p>
