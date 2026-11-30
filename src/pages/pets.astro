@@ -41,7 +41,7 @@ async function resolveCardPhoto(
 
   return {
     id: `${pet.slug}-card`,
-    src: formatGooglePhotoUrl(chosenUrl, 'w900-h675-c'),
+    src: formatGooglePhotoUrl(chosenUrl, 'w900'),
     fullSrc: formatGooglePhotoUrl(chosenUrl, 'w1600'),
   };
 }
@@ -51,10 +51,13 @@ const cardPhotoBySlug = Object.fromEntries(
     PET_PROFILES.map(async (pet, index) => [
       pet.slug,
       (
-        await Promise.all([
-          resolveCardPhoto(pet, index, pet.photoUrl, true),
-          resolveCardPhoto(pet, index, pet.secondaryPhotoUrl),
-        ])
+        await Promise.all(
+          pet.photoUrls.length > 0
+            ? pet.photoUrls.map((photoUrl) =>
+                resolveCardPhoto(pet, index, photoUrl)
+              )
+            : [resolveCardPhoto(pet, index, undefined, true)]
+        )
       ).filter((photo): photo is SharedAlbumPhoto => photo !== null),
     ])
   )
@@ -389,7 +392,7 @@ function proxiedPhotoUrl(photoUrl: string): string {
   .pet-card-slide img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 180ms ease;
   }
 
