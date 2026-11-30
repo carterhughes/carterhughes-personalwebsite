@@ -232,3 +232,37 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   secrets in production.
 - `tools/get_spotify_refresh_token.ps1` reads client values from an ignored `.env`; its redirect
   URI must be registered in the Spotify application.
+
+## 10. Agent MCP Setup
+
+VS Code GitHub Copilot reads the repository-scoped servers in `.vscode/mcp.json`. That file uses
+the top-level `servers` schema and contains the Astro and Cloudflare documentation servers.
+
+Cline does not read `.vscode/mcp.json`; it reads the global `cline_mcp_settings.json` file and
+expects the top-level `mcpServers` schema. Cline contributors can add the same repository-relevant
+documentation servers to their local Cline configuration with:
+
+```bash
+cline mcp add astro-docs https://mcp.docs.astro.build/mcp --transport http --yes
+cline mcp add cloudflare-docs https://docs.mcp.cloudflare.com/mcp --transport http --yes
+```
+
+Equivalent JSON entries for `cline_mcp_settings.json` are:
+
+```json
+{
+  "mcpServers": {
+    "astro-docs": {
+      "type": "http",
+      "url": "https://mcp.docs.astro.build/mcp"
+    },
+    "cloudflare-docs": {
+      "type": "http",
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    }
+  }
+}
+```
+
+Keep these settings in each Cline user's local configuration unless the team deliberately adopts
+a shared Cline configuration mechanism. Do not copy or commit credentials into either MCP file.
