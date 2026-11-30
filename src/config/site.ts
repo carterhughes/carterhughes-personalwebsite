@@ -13,6 +13,6 @@ export const site = {
     instagram: 'https://www.instagram.com/cart3rhugh3s',
     youtube: 'https://www.youtube.com/@carter.hughes',
     alltrails: 'https://www.alltrails.com/members/carter-hughes-1',
-    hftrails: 'https://hftrails.com',
+    inaturalist: 'https://www.inaturalist.org/people/carterhughes286',
   },
 } as const;

@@ -7,7 +7,7 @@ export const prerender = true;
 const socialProfiles = [
   {
     name: 'GitHub',
-    handle: '@carterhughes',
+    handle: '@carterhughes286',
     href: site.social.github,
     description:
       'Astro and Cloudflare web experiments, spatial SQL and Python workflows, automation tooling, and the code behind this personal site.',
@@ -25,15 +25,27 @@ const socialProfiles = [
       'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
   },
   {
+    name: 'Instagram',
+    href: site.social.instagram,
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'YouTube',
+    href: site.social.youtube,
+    description:
+      'Professional recordings and presentations alongside trail and outdoor content.',
+  },
+  {
     name: 'AllTrails',
     href: site.social.alltrails,
     description:
       'Recorded hikes, trail routes, and outdoor outings around Harpers Ferry, Bolivar, and regional trails.',
   },
   {
-    name: 'iNaturalist & Trail Stewardship',
-    handle: 'hftrails.com',
-    href: site.social.hftrails,
+    name: 'iNaturalist',
+    handle: '@carterhughes286',
+    href: site.social.inaturalist,
     description:
       'Georeferenced biodiversity and plant observations, native and invasive species sightings, and community trail stewardship.',
   },
@@ -67,21 +79,14 @@ const reasons = [
       <p class="eyebrow">Connect</p>
       <h1 id="connect-title">Start a conversation.</h1>
       <p class="hero-intro">
-        I work across data engineering, spatial systems, public-sector technology, and community
-        trail stewardship. Use whichever channel fits the conversation.
+        Send a note about a project, event, collaboration, or local trail effort.
       </p>
-    </section>
-
-    <section class="section contact-section" aria-labelledby="direct-contact-title">
-      <div class="shell">
-        <div class="section-copy">
+      <div class="hero-contact">
+        <div class="contact-copy">
           <p class="eyebrow">Direct contact</p>
-          <h2 id="direct-contact-title" class="section-heading">The simplest way to reach me.</h2>
-          <p class="section-intro">
-            Send a note about a project, event, collaboration, or local trail effort.
-          </p>
+          <p>Send a note about a project, event, collaboration, or local trail effort.</p>
         </div>
-        <div class="contact-card">
+        <div class="contact-actions">
           <div>
             <p class="contact-label">Email</p>
             <a class="email-link" href={`mailto:${site.email}`}>{site.email}</a>
@@ -96,8 +101,8 @@ const reasons = [
         <p class="eyebrow">Socials & where I post</p>
         <h2 id="socials-title" class="section-heading">Follow the work where it happens.</h2>
         <p class="section-intro">
-          Different channels for technical experiments, professional updates, and stewardship in
-          the places I call home.
+          LinkedIn is the best place to follow me and where I post most consistently. Elsewhere, it
+          is what it is.
         </p>
       </div>
       <div class="social-grid">
@@ -141,12 +146,12 @@ const reasons = [
 
 <style>
   .connect-hero {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
   }
 
   h1 {
-    max-width: 12ch;
-    font-size: clamp(3rem, 9vw, 6.4rem);
+    max-width: none;
+    font-size: clamp(2.35rem, 5.5vw, 4.5rem);
   }
 
   .hero-intro {
@@ -156,26 +161,32 @@ const reasons = [
     font-size: clamp(1.05rem, 2vw, 1.25rem);
   }
 
-  .contact-section {
-    border-block: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 64%, transparent);
-  }
-
   .section-copy {
     max-width: 42rem;
   }
 
-  .contact-card {
+  .hero-contact {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.75fr) minmax(0, 1.25fr);
+    gap: 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    box-shadow: 0 1rem 3rem -2.25rem var(--color-shadow);
+  }
+
+  .contact-copy p:last-child {
+    margin-top: 0.35rem;
+    color: var(--color-text-muted);
+  }
+
+  .contact-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 2rem;
-    margin-top: 2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 1rem;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    background: var(--color-surface);
-    box-shadow: 0 1rem 3rem -2.25rem var(--color-shadow);
   }
 
   .contact-label,
@@ -266,19 +277,28 @@ const reasons = [
   }
 
   @media (max-width: 720px) {
-    .contact-card,
+    .hero-contact,
+    .contact-actions,
     .reasons-layout {
       align-items: start;
       flex-direction: column;
     }
 
-    .contact-card {
+    .hero-contact,
+    .contact-actions {
       display: flex;
     }
 
+    .hero-contact,
     .reasons-layout,
     .social-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 721px) {
+    h1 {
+      white-space: nowrap;
     }
   }
 </style>
