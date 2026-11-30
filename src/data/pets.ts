@@ -10,6 +10,7 @@ export interface PetProfile {
   weight?: string;
   bio: string;
   photoUrl?: string;
+  secondaryPhotoUrl?: string;
 }
 
 export const SHARED_PET_ALBUM_URL =
@@ -26,6 +27,7 @@ export const PET_PROFILES: PetProfile[] = [
     weight: '~70 lbs',
     bio: 'Big-hearted tug-of-war champ and bed hog who greets everyone like a buddy and claims the best spot at the foot or side of the bed.',
     photoUrl: 'https://photos.app.goo.gl/rCP9Hijdhx15jLfN9',
+    secondaryPhotoUrl: 'https://photos.app.goo.gl/RifZF4QFvhtwPkAu8',
   },
   {
     slug: 'esri',
@@ -37,6 +39,7 @@ export const PET_PROFILES: PetProfile[] = [
     weight: '~30 lbs',
     bio: 'High-energy little Terrier with big enthusiasm, a love for roughhousing and blankets, and a knack for needing help burrowing under the covers.',
     photoUrl: 'https://photos.app.goo.gl/oF4WctoXZKShE1Tf9',
+    secondaryPhotoUrl: 'https://photos.app.goo.gl/JZ6LEYvCDdCgMV5z5',
   },
   {
     slug: 'lily',
@@ -47,6 +50,7 @@ export const PET_PROFILES: PetProfile[] = [
     adopted: 'Summer ~2008',
     bio: 'Classic tabby veteran who has been part of the crew since Kirsten was fifteen and brings plenty of seasoned cat energy to the house.',
     photoUrl: 'https://photos.app.goo.gl/bPYwvGfQ9zcf1WKz7',
+    secondaryPhotoUrl: '',
   },
   {
     slug: 'ozark',
@@ -59,5 +63,6 @@ export const PET_PROFILES: PetProfile[] = [
     inMemoriam: true,
     bio: 'Much-loved pitbull mix who joined the family in spring 2020 and is remembered fondly across our trails and home.',
     photoUrl: 'https://photos.app.goo.gl/HVqQi9pqcsje9V9f6',
+    secondaryPhotoUrl: 'https://photos.app.goo.gl/JZ6LEYvCDdCgMV5z5',
   },
 ];

@@ -21,12 +21,23 @@ const { baseUrls, photos: latestPhotos } = await getSharedAlbumPhotos(
   { limit: 12 }
 );
 
-function resolveCardPhoto(
+async function resolveCardPhoto(
   pet: (typeof PET_PROFILES)[number],
-  fallbackIndex: number
-): SharedAlbumPhoto | null {
-  const chosenUrl = pet.photoUrl?.trim() || baseUrls[fallbackIndex];
+  fallbackIndex: number,
+  photoUrl?: string,
+  allowFallback = false
+): Promise<SharedAlbumPhoto | null> {
+  const configuredUrl = photoUrl?.trim();
+  let chosenUrl = configuredUrl || (allowFallback ? baseUrls[fallbackIndex] : undefined);
   if (!chosenUrl) return null;
+
+  if (chosenUrl.startsWith('https://photos.app.goo.gl/')) {
+    const { baseUrls: photoBaseUrls } = await getSharedAlbumPhotos(chosenUrl, {
+      limit: 1,
+    });
+    chosenUrl = photoBaseUrls[0];
+    if (!chosenUrl) return null;
+  }
 
   return {
     id: `${pet.slug}-card`,
@@ -36,13 +47,20 @@ function resolveCardPhoto(
 }
 
 const cardPhotoBySlug = Object.fromEntries(
-  PET_PROFILES.map((pet, index) => [
-    pet.slug,
-    resolveCardPhoto(pet, index),
-  ])
+  await Promise.all(
+    PET_PROFILES.map(async (pet, index) => [
+      pet.slug,
+      (
+        await Promise.all([
+          resolveCardPhoto(pet, index, pet.photoUrl, true),
+          resolveCardPhoto(pet, index, pet.secondaryPhotoUrl),
+        ])
+      ).filter((photo): photo is SharedAlbumPhoto => photo !== null),
+    ])
+  )
 ) as Record<
   (typeof PET_PROFILES)[number]['slug'],
-  SharedAlbumPhoto | null
+  SharedAlbumPhoto[]
 >;
 
 function proxiedPhotoUrl(photoUrl: string): string {
@@ -69,27 +87,48 @@ function proxiedPhotoUrl(photoUrl: string): string {
       <div class="pet-cards-grid">
         {
           activePets.map((pet) => {
-            const cardPhoto = cardPhotoBySlug[pet.slug];
+            const cardPhotos = cardPhotoBySlug[pet.slug];
+            const cardPhoto = cardPhotos[0];
             return (
               <article class="pet-card">
                 {
                   cardPhoto ? (
-                    <a
-                      href={cardPhoto.fullSrc}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="pet-card-media"
-                      aria-label={`Open full-size photo of ${pet.name}`}
-                    >
-                      <img
-                        src={proxiedPhotoUrl(cardPhoto.src)}
-                        alt={`${pet.name}, a ${pet.breed}`}
-                        width="900"
-                        height="675"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </a>
+                    <div class="pet-carousel" data-pet-carousel>
+                      <div class="pet-card-media">
+                        {cardPhotos.map((photo, index) => (
+                          <a
+                            href={photo.fullSrc}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class:list={['pet-card-slide', { 'is-active': index === 0 }]}
+                            data-pet-slide
+                            aria-label={`Open full-size photo ${index + 1} of ${pet.name}`}
+                            aria-hidden={index === 0 ? 'false' : 'true'}
+                            tabindex={index === 0 ? 0 : -1}
+                          >
+                            <img
+                              src={proxiedPhotoUrl(photo.src)}
+                              alt={`${pet.name}, a ${pet.breed}, photo ${index + 1}`}
+                              width="900"
+                              height="675"
+                              loading="eager"
+                              decoding="async"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                      {cardPhotos.length > 1 && (
+                        <div class="pet-carousel-controls">
+                          <button type="button" data-pet-previous aria-label={`Previous photo of ${pet.name}`}>
+                            <span aria-hidden="true">←</span>
+                          </button>
+                          <span data-pet-counter aria-live="polite">1 / {cardPhotos.length}</span>
+                          <button type="button" data-pet-next aria-label={`Next photo of ${pet.name}`}>
+                            <span aria-hidden="true">→</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <div class="pet-card-media placeholder">
                       <span>No photo set yet</span>
@@ -102,17 +141,13 @@ function proxiedPhotoUrl(photoUrl: string): string {
                     <span class="pet-badge">{pet.species}</span>
                   </div>
                   <p class="pet-meta">
-                    <strong>Breed:</strong> {pet.breed}<br />
-                    <strong>Born:</strong> {pet.born}
+                    <span><strong>Breed:</strong> {pet.breed}</span>
+                    <span><strong>Born:</strong> {pet.born}</span>
                     {pet.adopted && (
-                      <>
-                        {' '}· <strong>Adopted:</strong> {pet.adopted}
-                      </>
+                      <span><strong>Adopted:</strong> {pet.adopted}</span>
                     )}
                     {pet.weight && (
-                      <>
-                        {' '}· <strong>Weight:</strong> {pet.weight}
-                      </>
+                      <span><strong>Weight:</strong> {pet.weight}</span>
                     )}
                   </p>
                   <p class="pet-bio">{pet.bio}</p>
@@ -132,27 +167,48 @@ function proxiedPhotoUrl(photoUrl: string): string {
           <div class="pet-cards-grid">
             {
               memorialPets.map((pet) => {
-                const cardPhoto = cardPhotoBySlug[pet.slug];
+                const cardPhotos = cardPhotoBySlug[pet.slug];
+                const cardPhoto = cardPhotos[0];
                 return (
                   <article class="pet-card memorial-card">
                     {
                       cardPhoto ? (
-                        <a
-                          href={cardPhoto.fullSrc}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="pet-card-media"
-                          aria-label={`Open full-size photo of ${pet.name}`}
-                        >
-                          <img
-                            src={proxiedPhotoUrl(cardPhoto.src)}
-                            alt={`${pet.name}, a ${pet.breed}`}
-                            width="900"
-                            height="675"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </a>
+                        <div class="pet-carousel" data-pet-carousel>
+                          <div class="pet-card-media">
+                            {cardPhotos.map((photo, index) => (
+                              <a
+                                href={photo.fullSrc}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class:list={['pet-card-slide', { 'is-active': index === 0 }]}
+                                data-pet-slide
+                                aria-label={`Open full-size photo ${index + 1} of ${pet.name}`}
+                                aria-hidden={index === 0 ? 'false' : 'true'}
+                                tabindex={index === 0 ? 0 : -1}
+                              >
+                                <img
+                                  src={proxiedPhotoUrl(photo.src)}
+                                  alt={`${pet.name}, a ${pet.breed}, photo ${index + 1}`}
+                                  width="900"
+                                  height="675"
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </a>
+                            ))}
+                          </div>
+                          {cardPhotos.length > 1 && (
+                            <div class="pet-carousel-controls">
+                              <button type="button" data-pet-previous aria-label={`Previous photo of ${pet.name}`}>
+                                <span aria-hidden="true">←</span>
+                              </button>
+                              <span data-pet-counter aria-live="polite">1 / {cardPhotos.length}</span>
+                              <button type="button" data-pet-next aria-label={`Next photo of ${pet.name}`}>
+                                <span aria-hidden="true">→</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         <div class="pet-card-media placeholder">
                           <span>No photo set yet</span>
@@ -165,17 +221,13 @@ function proxiedPhotoUrl(photoUrl: string): string {
                         <span class="pet-badge">{pet.species}</span>
                       </div>
                       <p class="pet-meta">
-                        <strong>Breed:</strong> {pet.breed}<br />
-                        <strong>Born:</strong> {pet.born}
+                        <span><strong>Breed:</strong> {pet.breed}</span>
+                        <span><strong>Born:</strong> {pet.born}</span>
                         {pet.adopted && (
-                          <>
-                            {' '}· <strong>Adopted:</strong> {pet.adopted}
-                          </>
+                          <span><strong>Adopted:</strong> {pet.adopted}</span>
                         )}
                         {pet.passed && (
-                          <>
-                            {' '}· <strong>Passed:</strong> {pet.passed}
-                          </>
+                          <span><strong>Passed:</strong> {pet.passed}</span>
                         )}
                       </p>
                       <p class="pet-bio">{pet.bio}</p>
@@ -250,6 +302,32 @@ function proxiedPhotoUrl(photoUrl: string): string {
   </div>
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pet-carousel]').forEach((carousel) => {
+    const slides = Array.from(carousel.querySelectorAll<HTMLAnchorElement>('[data-pet-slide]'));
+    const counter = carousel.querySelector<HTMLElement>('[data-pet-counter]');
+    let activeIndex = 0;
+
+    function showSlide(nextIndex: number) {
+      activeIndex = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, index) => {
+        const isActive = index === activeIndex;
+        slide.classList.toggle('is-active', isActive);
+        slide.setAttribute('aria-hidden', String(!isActive));
+        slide.tabIndex = isActive ? 0 : -1;
+      });
+      if (counter) counter.textContent = `${activeIndex + 1} / ${slides.length}`;
+    }
+
+    carousel.querySelector('[data-pet-previous]')?.addEventListener('click', () => {
+      showSlide(activeIndex - 1);
+    });
+    carousel.querySelector('[data-pet-next]')?.addEventListener('click', () => {
+      showSlide(activeIndex + 1);
+    });
+  });
+</script>
+
 <style>
   .pets-intro {
     max-width: 44rem;
@@ -283,10 +361,21 @@ function proxiedPhotoUrl(photoUrl: string): string {
   }
 
   .pet-card-media {
+    position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: 4 / 3;
     background: var(--color-surface-raised);
+  }
+
+  .pet-card-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pet-card-slide.is-active {
+    display: block;
   }
 
   .pet-card-media.placeholder {
@@ -297,15 +386,49 @@ function proxiedPhotoUrl(photoUrl: string): string {
     font-size: 0.72rem;
   }
 
-  .pet-card-media img {
+  .pet-card-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 180ms ease;
   }
 
-  .pet-card-media:hover img {
+  .pet-card-slide:hover img {
     transform: scale(1.025);
+  }
+
+  .pet-carousel-controls {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr 2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--color-border);
+    padding: 0.45rem 0.75rem;
+    background: var(--color-surface);
+  }
+
+  .pet-carousel-controls button {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .pet-carousel-controls button:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .pet-carousel-controls span[data-pet-counter] {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-align: center;
   }
 
   .pet-card-body {
@@ -338,6 +461,8 @@ function proxiedPhotoUrl(photoUrl: string): string {
   }
 
   .pet-meta {
+    display: grid;
+    gap: 0.15rem;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 0.72rem;
