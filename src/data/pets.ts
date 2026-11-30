@@ -1,0 +1,62 @@
+export interface PetProfile {
+  slug: 'atlas' | 'esri' | 'lily' | 'ozark';
+  name: string;
+  species: string;
+  breed: string;
+  born: string;
+  adopted?: string;
+  passed?: string;
+  inMemoriam?: boolean;
+  weight?: string;
+  bio: string;
+  photoUrl?: string;
+}
+
+export const SHARED_PET_ALBUM_URL = '';
+
+export const PET_PROFILES: PetProfile[] = [
+  {
+    slug: 'atlas',
+    name: 'Atlas',
+    species: 'Dog',
+    breed: 'Border Collie / German Shepherd mix',
+    born: '~3/2020',
+    adopted: '~6/2020',
+    weight: '~70 lbs',
+    bio: 'Big-hearted tug-of-war champ and bed hog who greets everyone like a buddy and claims the best spot at the foot or side of the bed.',
+    photoUrl: '',
+  },
+  {
+    slug: 'esri',
+    name: 'Esri',
+    species: 'Dog',
+    breed: 'Rat Terrier',
+    born: '12/22/2025',
+    adopted: '5/16/2026',
+    weight: '~30 lbs',
+    bio: 'High-energy little Terrier with big enthusiasm, a love for roughhousing and blankets, and a knack for needing help burrowing under the covers.',
+    photoUrl: '',
+  },
+  {
+    slug: 'lily',
+    name: 'Lily',
+    species: 'Cat',
+    breed: 'Tabby',
+    born: '~1/2007',
+    adopted: 'Summer ~2008',
+    bio: 'Classic tabby veteran who has been part of the crew since Kirsten was fifteen and brings plenty of seasoned cat energy to the house.',
+    photoUrl: '',
+  },
+  {
+    slug: 'ozark',
+    name: 'Ozark',
+    species: 'Dog',
+    breed: 'Pitbull mix',
+    born: '~3/2020',
+    adopted: '~5/2020',
+    passed: '4/27/2026',
+    inMemoriam: true,
+    bio: 'Much-loved pitbull mix who joined the family in spring 2020 and is remembered fondly across our trails and home.',
+    photoUrl: '',
+  },
+];
