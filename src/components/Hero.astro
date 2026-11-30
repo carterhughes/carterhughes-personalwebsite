@@ -44,6 +44,10 @@
     gap: clamp(2rem, 7vw, 6rem);
   }
 
+  .hero-copy {
+    min-width: 0;
+  }
+
   h1 {
     max-width: 16ch;
     font-size: clamp(2.4rem, 4.8vw, 4.25rem);
@@ -128,6 +132,33 @@
     .portrait {
       max-width: 30rem;
       justify-self: start;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-copy .eyebrow {
+      font-size: 0.52rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .hero-actions {
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+    }
+
+    .hero-actions .button {
+      min-height: 2.35rem;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .hero-actions .button {
+      padding-inline: 0.5rem;
+      font-size: 0.65rem;
     }
   }
 </style>
