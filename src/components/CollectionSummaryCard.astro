@@ -74,7 +74,7 @@ const visibleTags = tags
             data-expand-tags
             hidden
           >
-            View more
+            View more tags
           </button>
         </div>
       )
@@ -103,7 +103,7 @@ const visibleTags = tags
       const expanded = button.getAttribute('aria-expanded') === 'true';
       region.classList.toggle('is-expanded', !expanded);
       button.setAttribute('aria-expanded', String(!expanded));
-      button.textContent = expanded ? 'View more' : 'View less';
+      button.textContent = expanded ? 'View more tags' : 'View less tags';
       requestAnimationFrame(updateExpansionButton);
     });
 
@@ -241,7 +241,7 @@ const visibleTags = tags
 
   .tag-expansion {
     justify-self: start;
-    width: 5.1rem;
+    width: auto;
     min-height: 1.75rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
