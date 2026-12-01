@@ -89,11 +89,16 @@
 
   .content-detail .prose {
     margin-top: 1.75rem;
+    order: 3;
+  }
+
+  .content-detail > .detail-links {
+    margin-top: 1.75rem;
     order: 2;
   }
 
   .content-detail .detail-resources {
     margin-top: 1.75rem;
-    order: 3;
+    order: 4;
   }
 }

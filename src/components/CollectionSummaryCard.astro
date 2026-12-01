@@ -74,7 +74,7 @@ const visibleTags = tags
             data-expand-tags
             hidden
           >
-            View more
+            View more tags
           </button>
         </div>
       )
@@ -103,7 +103,7 @@ const visibleTags = tags
       const expanded = button.getAttribute('aria-expanded') === 'true';
       region.classList.toggle('is-expanded', !expanded);
       button.setAttribute('aria-expanded', String(!expanded));
-      button.textContent = expanded ? 'View more' : 'View less';
+      button.textContent = expanded ? 'View more tags' : 'View less tags';
       requestAnimationFrame(updateExpansionButton);
     });
 
@@ -185,9 +185,9 @@ const visibleTags = tags
     display: grid;
     width: 100%;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.55rem;
   }
 
   .tag-list {
@@ -230,6 +230,8 @@ const visibleTags = tags
 
   .summary-link {
     grid-column: 2;
+    grid-row: 1;
+    align-self: end;
     justify-self: end;
     min-height: 1.75rem;
     padding: 0.22rem 0.58rem;
@@ -238,7 +240,8 @@ const visibleTags = tags
   }
 
   .tag-expansion {
-    width: 5.1rem;
+    justify-self: start;
+    width: auto;
     min-height: 1.75rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;

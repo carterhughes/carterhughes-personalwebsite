@@ -98,8 +98,14 @@ const { Content } = await render(resume);
   }
 
   .back-link {
+    flex: 0 0 auto;
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .resume-actions .button {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .resume {
@@ -187,8 +193,13 @@ const { Content } = await render(resume);
 
   @media (max-width: 620px) {
     .resume-actions {
-      align-items: start;
-      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .resume-actions .button {
+      min-height: 2.75rem;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.8rem;
     }
 
     .resume > header {

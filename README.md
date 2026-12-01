@@ -1,6 +1,6 @@
 # carterhughes.dev
 
-Carter Hughes's personal website: a portfolio, technical-writing archive, presentation library,
+Carter Hughes's personal website: a project archive, technical-writing library, presentation library,
 printable resume, and live podcast listening page.
 
 The production site is an Astro application deployed to a Cloudflare Worker. Authored content is
@@ -43,7 +43,7 @@ npm run astro -- --help
 src/
 ├── components/       Shared navigation, cards, filters, hero, and community components
 ├── config/site.ts    Site metadata, domain, email, and social profile URLs
-├── content/          Blog, portfolio, presentation, and resume Markdown/MDX
+├── content/          Blog, projects, presentation, and resume Markdown/MDX
 ├── layouts/          Base document, SEO, global chrome, and theme initialization
 ├── lib/              Content utilities, collection filtering, detail ordering, Spotify
 ├── pages/            Static routes plus server-rendered /listens
@@ -60,8 +60,8 @@ Architecture and contribution rules live in `AGENTS.md`. Delivery status and fut
 | `/` | Static | Hero, selected recent work, and community highlights |
 | `/blog` | Static | Filterable technical writing archive |
 | `/blog/:slug` | Static | Full blog posts with tags and links |
-| `/portfolio` | Static | Filterable project archive |
-| `/portfolio/:slug` | Static | Project case studies |
+| `/projects` | Static | Filterable project archive |
+| `/projects/:slug` | Static | Project case studies |
 | `/presentations` | Static | Searchable, filterable, paginated presentations |
 | `/presentations/:slug` | Static | Presentation details and resources |
 | `/resume` | Static | Printable resume rendered from one Markdown entry |
@@ -70,7 +70,7 @@ Architecture and contribution rules live in `AGENTS.md`. Delivery status and fut
 
 ## Authoring content
 
-Blog, portfolio, and presentation entries share these front matter fields:
+Blog, project, and presentation entries share these front matter fields:
 
 ```yaml
 title: "Entry title"
@@ -86,13 +86,13 @@ draft: false
 featured: false
 ```
 
-Blog entries may add `updatedDate`; portfolio entries may add `coverImage`; presentations also
+Blog entries may add `updatedDate`; project entries may add `coverImage`; presentations also
 require `event` and `location`. The authoritative schemas are in `src/content.config.ts`.
 
 Collection pages support URL filters such as:
 
 - `/blog/?year=2026`
-- `/portfolio/?role=Data%20Services%20Director`
+- `/projects/?role=Data%20Services%20Director`
 - `/presentations/?event=Esri%20User%20Conference`
 - `/blog/?tag=gis`
 
