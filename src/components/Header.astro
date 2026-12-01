@@ -184,6 +184,7 @@ const isActive = (href: string) =>
 
   .brand {
     display: inline-flex;
+    min-width: 0;
     align-items: center;
     gap: 0.7rem;
     color: var(--color-text);
@@ -285,12 +286,14 @@ const isActive = (href: string) =>
 
   .header-actions {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 0.5rem;
   }
 
   .theme-toggle {
     display: grid;
+    flex: 0 0 auto;
     width: 2.5rem;
     height: 2.5rem;
     place-items: center;
@@ -341,10 +344,12 @@ const isActive = (href: string) =>
       grid-column: 2;
       grid-row: 1;
       justify-self: end;
+      min-width: max-content;
     }
 
     .mobile-navigation {
       display: block;
+      flex: 0 0 auto;
     }
 
     .mobile-navigation summary {
