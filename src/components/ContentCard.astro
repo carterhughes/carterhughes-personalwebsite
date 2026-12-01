@@ -9,6 +9,7 @@ interface Props {
   tags?: string[];
   tagHrefBase?: string;
   featured?: boolean;
+  primaryActionLabel?: string;
   secondaryActionHref?: string;
   secondaryActionLabel?: string;
 }
@@ -21,6 +22,7 @@ const {
   tags = [],
   tagHrefBase,
   featured = false,
+  primaryActionLabel = 'Read more',
   secondaryActionHref,
   secondaryActionLabel,
 } = Astro.props;
@@ -56,7 +58,9 @@ const visibleTags = tags
     )
   }
   <div class="card-actions">
-    <a class="button card-link" href={href}>Read more <span aria-hidden="true">→</span></a>
+    <a class="button card-link" href={href}>
+      {primaryActionLabel} <span aria-hidden="true">→</span>
+    </a>
     {
       secondaryActionHref && secondaryActionLabel && (
         <a class="button button--secondary" href={secondaryActionHref}>
@@ -154,6 +158,7 @@ const visibleTags = tags
     font-size: 0.78rem;
     line-height: 1.2;
     text-align: center;
+    white-space: nowrap;
   }
 
   .card-link {
