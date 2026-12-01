@@ -2,7 +2,10 @@
   <div class="shell hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">civic tech · data engineering · spatial analytics</p>
-      <h1>Building systems to power parks with data</h1>
+      <h1>
+        <span>Building systems to</span>
+        <span>power parks with data</span>
+      </h1>
       <p class="hero-lede">
         I’m Carter Hughes, pairing data, mapping, and full-stack development to
         solve real operational problems around parks and trails. You’ll 
@@ -45,25 +48,38 @@
   }
 
   .hero-copy {
+    width: 100%;
+    max-width: 42rem;
     min-width: 0;
+    container-type: inline-size;
+  }
+
+  .hero-copy .eyebrow {
+    width: 100%;
   }
 
   h1 {
-    max-width: 16ch;
-    font-size: clamp(2.4rem, 4.8vw, 4.25rem);
+    width: 100%;
+    font-size: clamp(1.65rem, 9.8cqi, 4.25rem);
     font-weight: 800;
   }
 
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+
   .hero-lede {
-    max-width: 39rem;
+    max-width: 100%;
     margin-top: 1.6rem;
     color: var(--color-text-muted);
     font-size: clamp(1rem, 1.6vw, 1.15rem);
   }
 
   .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 2rem;
   }
@@ -125,10 +141,6 @@
       grid-template-columns: 1fr;
     }
 
-    h1 {
-      max-width: 14ch;
-    }
-
     .portrait {
       max-width: 30rem;
       justify-self: start;
@@ -143,22 +155,12 @@
     }
 
     .hero-actions {
-      flex-wrap: nowrap;
-      gap: 0.4rem;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
     }
 
     .hero-actions .button {
-      min-height: 2.35rem;
-      padding: 0.5rem 0.65rem;
-      font-size: 0.72rem;
-      white-space: nowrap;
-    }
-  }
-
-  @media (max-width: 340px) {
-    .hero-actions .button {
-      padding-inline: 0.5rem;
-      font-size: 0.65rem;
+      width: 100%;
     }
   }
 </style>

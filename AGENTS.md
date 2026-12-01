@@ -147,6 +147,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   profile URLs inside components.
 - Keep semantic landmarks and accessible labels in `Header.astro` and `Footer.astro`. Navigation
   must have a usable desktop and mobile presentation.
+- Keep personal pages grouped under the `Personal` dropdown, after `Resume`, in both desktop and
+  mobile navigation. Add future personal pages inside that dropdown rather than adding more
+  top-level links.
 
 ## 7. Page and Component Rules
 
