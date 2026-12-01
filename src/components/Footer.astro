@@ -9,34 +9,9 @@ const socialLinks = [
     icon: 'linkedin',
   },
   {
-    label: 'Facebook',
-    href: site.social.facebook,
-    icon: 'facebook',
-  },
-  {
-    label: 'Instagram',
-    href: site.social.instagram,
-    icon: 'instagram',
-  },
-  {
-    label: 'YouTube',
-    href: site.social.youtube,
-    icon: 'youtube',
-  },
-  {
     label: 'GitHub',
     href: site.social.github,
     icon: 'github',
-  },
-  {
-    label: 'AllTrails',
-    href: site.social.alltrails,
-    icon: 'alltrails',
-  },
-  {
-    label: 'iNaturalist',
-    href: site.social.inaturalist,
-    icon: 'inaturalist',
   },
 ] as const;
 ---
@@ -67,6 +42,9 @@ const socialLinks = [
           <a href="/rss.xml" aria-label="RSS feed">
             <SocialIcon name="rss" />
           </a>
+        </li>
+        <li class="view-more">
+          <a href="/connect#socials">View more</a>
         </li>
       </ul>
     </nav>
@@ -126,6 +104,17 @@ const socialLinks = [
   nav a:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+
+  .view-more a {
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
   }
 
   .place-note {

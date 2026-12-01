@@ -95,9 +95,16 @@ const reasons = [
       <div class="hero-copy">
         <p class="eyebrow">Connect</p>
         <h1 id="connect-title">Start a conversation.</h1>
-        <p class="hero-intro">
-          Data, spatial systems, parks, trails, and the people using them.
-        </p>
+        <div class="reason-list">
+          {
+            reasons.map((reason) => (
+              <article class="reason">
+                <h2>{reason.title}</h2>
+                <p>{reason.description}</p>
+              </article>
+            ))
+          }
+        </div>
         <div class="hero-actions">
           <a class="button" href={`mailto:${site.email}`}>Contact me</a>
           <a class="button button--secondary" href="#socials-title">Follow me</a>
@@ -106,28 +113,8 @@ const reasons = [
       </div>
     </section>
 
-    <section class="reasons-section" aria-labelledby="reach-out-title">
-      <div class="section shell">
-        <div class="section-copy">
-        <p class="eyebrow">Reasons to reach out</p>
-        <h2 id="reach-out-title" class="section-heading">A few good places to start.</h2>
-        </div>
-        <div class="reason-list">
-          {
-            reasons.map((reason) => (
-              <article class="reason">
-                <h3>{reason.title}</h3>
-                <p>{reason.description}</p>
-              </article>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
     <section class="section shell" aria-labelledby="socials-title">
       <div class="section-copy">
-        <p class="eyebrow">Socials & where I post</p>
         <h2 id="socials-title" class="section-heading">Follow the work where it happens.</h2>
         <p class="section-intro">
           LinkedIn is the best place to follow me and where I post most consistently. Elsewhere, it
@@ -173,23 +160,11 @@ const reasons = [
     font-size: clamp(2.35rem, 5.5vw, 4.5rem);
   }
 
-  .hero-intro {
-    max-width: 42rem;
-    margin-top: 1.5rem;
-    color: var(--color-text-muted);
-    font-size: clamp(1.05rem, 2vw, 1.25rem);
-  }
-
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
-  }
-
-  .reasons-section {
-    border-block: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
   }
 
   .profile-handle {
@@ -216,7 +191,7 @@ const reasons = [
   }
 
   .social-card h3,
-  .reason h3 {
+  .reason h2 {
     font-size: 1.1rem;
   }
 
@@ -271,7 +246,7 @@ const reasons = [
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(1.5rem, 4vw, 3rem);
-    margin-top: 1.5rem;
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
   }
 
   .reason {

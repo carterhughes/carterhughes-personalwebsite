@@ -25,8 +25,7 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
     <div class="shell">
       <div class="section-header">
         <div>
-          <p class="eyebrow">Latest work</p>
-          <h2 class="section-heading">Notes from the field and the keyboard.</h2>
+          <h2 class="section-heading">Latest work</h2>
         </div>
       </div>
       <div class="card-grid">
@@ -38,8 +37,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured writing"
                 title={posts[0].data.title}
                 description={posts[0].data.description}
+                primaryActionLabel="Read"
                 secondaryActionHref="/blog"
-                secondaryActionLabel="Browse all writing"
+                secondaryActionLabel="Browse all"
               />
             </div>
           )
@@ -52,8 +52,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured project"
                 title={featuredProject.data.title}
                 description={featuredProject.data.description}
+                primaryActionLabel="Read"
                 secondaryActionHref="/portfolio"
-                secondaryActionLabel="Browse all projects"
+                secondaryActionLabel="Browse all"
               />
             </div>
           )
@@ -66,8 +67,9 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 eyebrow="Latest featured presentation"
                 title={presentations[0].data.title}
                 description={presentations[0].data.description}
+                primaryActionLabel="Read"
                 secondaryActionHref="/presentations"
-                secondaryActionLabel="Browse all presentations"
+                secondaryActionLabel="Browse all"
               />
             </div>
           )
