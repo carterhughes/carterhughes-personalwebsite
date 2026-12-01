@@ -19,7 +19,14 @@ const isActive = (href: string) =>
 <header class="site-header">
   <div class="shell header-inner">
     <a class="brand" href="/" aria-label="Carter Hughes, home">
-      <span class="brand-mark" aria-hidden="true">CH</span>
+      <img
+        class="brand-mark"
+        src="/images/carter-hughes-mark.png"
+        alt=""
+        width="36"
+        height="36"
+        aria-hidden="true"
+      />
       <span>Carter Hughes</span>
     </a>
     <nav class="primary-nav" aria-label="Primary navigation">
@@ -194,16 +201,9 @@ const isActive = (href: string) =>
   }
 
   .brand-mark {
-    display: grid;
-    width: 2.15rem;
-    height: 2.15rem;
-    place-items: center;
-    border-radius: 50% 50% 46% 54% / 55% 50% 50% 45%;
-    background: var(--color-primary);
-    color: var(--color-surface);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: -0.04em;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
   }
 
   .primary-nav {
