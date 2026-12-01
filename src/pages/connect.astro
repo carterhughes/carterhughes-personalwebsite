@@ -95,6 +95,16 @@ const reasons = [
       <div class="hero-copy">
         <p class="eyebrow">Connect</p>
         <h1 id="connect-title">Start a conversation.</h1>
+        <div class="reason-list">
+          {
+            reasons.map((reason) => (
+              <article class="reason">
+                <h2>{reason.title}</h2>
+                <p>{reason.description}</p>
+              </article>
+            ))
+          }
+        </div>
         <div class="hero-actions">
           <a class="button" href={`mailto:${site.email}`}>Contact me</a>
           <a class="button button--secondary" href="#socials-title">Follow me</a>
@@ -103,24 +113,8 @@ const reasons = [
       </div>
     </section>
 
-    <section class="reasons-section" aria-label="Reasons to reach out">
-      <div class="section shell">
-        <div class="reason-list">
-          {
-            reasons.map((reason) => (
-              <article class="reason">
-                <h3>{reason.title}</h3>
-                <p>{reason.description}</p>
-              </article>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
     <section class="section shell" aria-labelledby="socials-title">
       <div class="section-copy">
-        <p class="eyebrow">Socials & where I post</p>
         <h2 id="socials-title" class="section-heading">Follow the work where it happens.</h2>
         <p class="section-intro">
           LinkedIn is the best place to follow me and where I post most consistently. Elsewhere, it
@@ -173,11 +167,6 @@ const reasons = [
     margin-top: 2rem;
   }
 
-  .reasons-section {
-    border-block: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
-  }
-
   .profile-handle {
     color: var(--color-text-muted);
     font-family: var(--font-mono);
@@ -202,7 +191,7 @@ const reasons = [
   }
 
   .social-card h3,
-  .reason h3 {
+  .reason h2 {
     font-size: 1.1rem;
   }
 
@@ -257,7 +246,7 @@ const reasons = [
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(1.5rem, 4vw, 3rem);
-    margin-top: 1.5rem;
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
   }
 
   .reason {
