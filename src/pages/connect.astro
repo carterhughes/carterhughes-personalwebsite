@@ -95,9 +95,6 @@ const reasons = [
       <div class="hero-copy">
         <p class="eyebrow">Connect</p>
         <h1 id="connect-title">Start a conversation.</h1>
-        <p class="hero-intro">
-          Data, spatial systems, parks, trails, and the people using them.
-        </p>
         <div class="hero-actions">
           <a class="button" href={`mailto:${site.email}`}>Contact me</a>
           <a class="button button--secondary" href="#socials-title">Follow me</a>
@@ -106,12 +103,8 @@ const reasons = [
       </div>
     </section>
 
-    <section class="reasons-section" aria-labelledby="reach-out-title">
+    <section class="reasons-section" aria-label="Reasons to reach out">
       <div class="section shell">
-        <div class="section-copy">
-        <p class="eyebrow">Reasons to reach out</p>
-        <h2 id="reach-out-title" class="section-heading">A few good places to start.</h2>
-        </div>
         <div class="reason-list">
           {
             reasons.map((reason) => (
@@ -171,13 +164,6 @@ const reasons = [
   h1 {
     max-width: none;
     font-size: clamp(2.35rem, 5.5vw, 4.5rem);
-  }
-
-  .hero-intro {
-    max-width: 42rem;
-    margin-top: 1.5rem;
-    color: var(--color-text-muted);
-    font-size: clamp(1.05rem, 2vw, 1.25rem);
   }
 
   .hero-actions {
