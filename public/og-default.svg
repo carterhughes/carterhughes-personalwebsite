@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f7f8f6"/>
-  <path d="M0 520c170-120 290 80 460-40s310-150 440-20 210 0 300-30v200H0Z" fill="#25639a" opacity=".16"/>
-  <path d="M0 450 210 175l150 210 170-155 260 265 175-170 235 140" fill="none" stroke="#2b593f" stroke-width="12" opacity=".85"/>
-  <circle cx="100" cy="100" r="38" fill="#2b593f"/>
-  <text x="170" y="102" fill="#1a211d" font-family="Arial, sans-serif" font-size="34" font-weight="700">CARTER HUGHES</text>
-  <text x="100" y="350" fill="#1a211d" font-family="Arial, sans-serif" font-size="72" font-weight="800">Spatial systems.</text>
-  <text x="100" y="430" fill="#1a211d" font-family="Arial, sans-serif" font-size="72" font-weight="800">Durable data.</text>
-</svg>
