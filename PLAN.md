@@ -18,8 +18,8 @@ binding implementation rules.
 
 ## Phase 2 — Authored Content (complete)
 
-- Define blog, portfolio, presentation, and resume content collections with Zod validation.
-- Add static blog, portfolio, and presentation listing/detail routes with draft exclusion.
+- Define blog, projects, presentation, and resume content collections with Zod validation.
+- Add static blog, projects, and presentation listing/detail routes with draft exclusion.
 - Add RSS generation from published blog entries.
 - Make the resume a Git-backed Markdown source of truth with print/PDF behavior.
 - Add shared date formatting, reading-time calculation, tags, external resource links, and

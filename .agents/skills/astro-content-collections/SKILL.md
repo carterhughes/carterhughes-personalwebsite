@@ -6,10 +6,10 @@ description: Add or modify authored content and Astro Content Layer collections 
 ## Workflow
 
 1. Read `src/content.config.ts` before changing content frontmatter or collection queries.
-2. Store authored blog, portfolio, presentation, and resume material under `src/content/`.
-3. Use the shared blog/portfolio/presentation fields exactly as declared by the repository schema.
+2. Store authored blog, projects, presentation, and resume material under `src/content/`.
+3. Use the shared blog/projects/presentation fields exactly as declared by the repository schema.
    External actions use the `links: [{ label, url }]` array.
-4. Keep collection-specific fields aligned with the schema: blog `updatedDate`, portfolio
+4. Keep collection-specific fields aligned with the schema: blog `updatedDate`, projects
    `coverImage`, presentation `event` and `location`, and resume contact metadata.
 5. Exclude draft entries consistently and keep entry filenames stable because they are route IDs.
 6. Preserve static prerendering and established shared components/helpers for collection indexes,

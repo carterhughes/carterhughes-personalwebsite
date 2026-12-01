@@ -7,7 +7,7 @@ import '@/styles/content-detail.css';
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const projects = await getCollection('portfolio', ({ data }) => !data.draft);
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -21,11 +21,11 @@ const { Content } = await render(project);
 <BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
   <article class="section shell project content-detail">
     <header class="detail-header">
-      <a class="back-link" href="/portfolio">← All projects</a>
+      <a class="back-link" href="/projects">← All projects</a>
       <p class="eyebrow">
-        <a href={`/portfolio/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
+        <a href={`/projects/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
         <span aria-hidden="true"> · </span>
-        <a href={`/portfolio/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
+        <a href={`/projects/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
       </p>
       <h1>{project.data.title}</h1>
       <p class="dek">{project.data.description}</p>
@@ -39,7 +39,7 @@ const { Content } = await render(project);
               {
                 [...project.data.tags].sort((a, b) => a.localeCompare(b)).map((tag) => (
                   <li class="tag">
-                    <a href={`/portfolio/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                    <a href={`/projects/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
                   </li>
                 ))
               }

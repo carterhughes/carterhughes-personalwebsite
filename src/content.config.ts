@@ -28,8 +28,8 @@ const blog = defineCollection({
   }),
 });
 
-const portfolio = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/portfolio' }),
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: ({ image }) =>
     sharedContentSchema.extend({
       coverImage: image().optional(),
@@ -57,4 +57,4 @@ const resume = defineCollection({
   }),
 });
 
-export const collections = { blog, portfolio, presentations, resume };
+export const collections = { blog, projects, presentations, resume };

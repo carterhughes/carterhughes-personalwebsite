@@ -24,12 +24,12 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 - Deploy through `@astrojs/cloudflare` to a Cloudflare Worker with Wrangler.
 - The Astro output mode is `server`. Individual content routes must explicitly opt into static
   prerendering.
-- Prerender `/`, `/blog/**`, `/portfolio/**`, `/presentations/**`, `/resume`, and `/rss.xml`.
+- Prerender `/`, `/blog/**`, `/projects/**`, `/presentations/**`, `/resume`, and `/rss.xml`.
 - `/listens` is the only server-rendered page. There is currently no public JSON API endpoint.
 - Keep runtime secrets available only to the Worker. Never expose Spotify credentials in HTML,
   client scripts, imported client modules, or repository files.
 - Do not introduce a database or Supabase into this website without an explicit request for a
-  stateful feature. Portfolio content may describe databases used by other projects; that is not
+  stateful feature. Project content may describe databases used by other projects; that is not
   an instruction to add them here.
 
 ## 3. Current Application Structure
@@ -52,7 +52,7 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │   ├── config/site.ts
 │   ├── content/
 │   │   ├── blog/
-│   │   ├── portfolio/
+│   │   ├── projects/
 │   │   ├── presentations/
 │   │   └── resume/
 │   ├── layouts/BaseLayout.astro
@@ -63,7 +63,7 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │   │   └── syncContentDetailOrder.ts
 │   ├── pages/
 │   │   ├── blog/
-│   │   ├── portfolio/
+│   │   ├── projects/
 │   │   ├── presentations/
 │   │   ├── index.astro
 │   │   ├── listens.astro
@@ -89,7 +89,7 @@ page patterns already established in the repository.
 All authored content lives under `src/content/` and is validated by
 `src/content.config.ts`.
 
-Shared fields for blog, portfolio, and presentation entries:
+Shared fields for blog, project, and presentation entries:
 
 - `title`: string
 - `description`: string
@@ -104,7 +104,7 @@ Shared fields for blog, portfolio, and presentation entries:
 Collection-specific fields:
 
 - **Blog:** optional `updatedDate`
-- **Portfolio:** optional optimized `coverImage`
+- **Projects:** optional optimized `coverImage`
 - **Presentations:** required `event` and `location`
 - **Resume:** `name`, `title`, `location`, `email`, `website`, `linkedin`, and `github`
 
@@ -157,17 +157,17 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 
 - Keep `/` component-driven and statically prerendered.
 - `Hero.astro` introduces Carter's spatial-data work and Harpers Ferry context.
-- The "Latest work" section combines the latest writing, selected portfolio project, and latest
+- The "Latest work" section combines the latest writing, selected project, and latest
   presentation.
 - `CommunityCard.astro` presents personal life with Atlas and Esri and Carter's Trail & Town
   Alliance / HF Trails work. Keep its two-column visual structure responsive and its image
   fallbacks accessible.
 
-### Blog, portfolio, and presentations
+### Blog, projects, and presentations
 
 - Collection indexes sort newest first and exclude drafts.
 - All collection indexes use URL-addressable filters and `CollectionFilters` for their controls.
-- Featured filters, year filters, and tag filters are shared behavior. Portfolio also filters by
+- Featured filters, year filters, and tag filters are shared behavior. Projects also filter by
   role; presentations also support title search, event, location, and pagination.
 - Tag matching currently uses OR semantics. Preserve that behavior unless the UX is deliberately
   redesigned and documented.

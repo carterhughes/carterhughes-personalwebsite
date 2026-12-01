@@ -8,6 +8,16 @@ export default defineConfig({
   output: 'server',
   session: false,
   adapter: cloudflare(),
+  redirects: {
+    '/portfolio': {
+      status: 301,
+      destination: '/projects',
+    },
+    '/portfolio/[slug]': {
+      status: 301,
+      destination: '/projects/[slug]',
+    },
+  },
   integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],

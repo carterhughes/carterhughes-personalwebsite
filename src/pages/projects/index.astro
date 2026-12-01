@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 
 export const prerender = true;
 
-const projects = (await getCollection('portfolio', ({ data }) => !data.draft)).sort(
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const roles = [...new Set(projects.map(({ data }) => data.role))].sort();
@@ -19,10 +19,10 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 
 <BaseLayout title="Projects | Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
   <section class="section shell">
-    <p class="eyebrow">Portfolio</p>
+    <p class="eyebrow">Projects</p>
     <h1 class="section-heading">Projects built to make spatial data useful.</h1>
     <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
-    <div class="portfolio-layout">
+    <div class="projects-layout">
       <CollectionFilters
         label="Filter projects"
         featuredLabel="Featured projects only"
@@ -42,7 +42,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
         ]}
         tags={tags}
       />
-      <div class="portfolio-results">
+      <div class="projects-results">
         <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
         <div class="project-grid" data-project-list>
           {
@@ -56,22 +56,22 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                 data-featured={project.data.featured ? 'true' : 'false'}
               >
                 <CollectionSummaryCard
-                  href={`/portfolio/${project.id}`}
+                  href={`/projects/${project.id}`}
                   title={project.data.title}
                   description={project.data.description}
                   meta={[
                     {
                       label: project.data.role,
-                      href: `/portfolio/?role=${encodeURIComponent(project.data.role)}`,
+                      href: `/projects/?role=${encodeURIComponent(project.data.role)}`,
                     },
                     {
                       label: formatDate(project.data.date),
                       dateTime: project.data.date.toISOString(),
-                      href: `/portfolio/?year=${project.data.date.getUTCFullYear()}`,
+                      href: `/projects/?year=${project.data.date.getUTCFullYear()}`,
                     },
                   ]}
                   tags={project.data.tags}
-                  tagHrefBase="/portfolio"
+                  tagHrefBase="/projects"
                   featured={project.data.featured}
                 />
               </div>
@@ -115,7 +115,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 </script>
 
 <style>
-  .portfolio-layout {
+  .projects-layout {
     display: grid;
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
@@ -129,7 +129,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     font-size: 0.75rem;
   }
 
-  .portfolio-results,
+  .projects-results,
   .project-item {
     min-width: 0;
   }
@@ -144,7 +144,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
   }
 
   @media (max-width: 760px) {
-    .portfolio-layout {
+    .projects-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
