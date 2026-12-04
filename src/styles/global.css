@@ -28,8 +28,16 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 28rem),
-    linear-gradient(180deg, transparent 0 80%, color-mix(in srgb, var(--color-secondary) 4%, transparent));
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      transparent 28rem
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0 80%,
+      color-mix(in srgb, var(--color-secondary) 4%, transparent)
+    );
   content: '';
   pointer-events: none;
 }
@@ -108,6 +116,7 @@ main {
   max-width: 24ch;
   font-size: clamp(1.65rem, 2.5vw, 2.125rem);
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .section-intro {
@@ -191,7 +200,11 @@ main {
   cursor: pointer;
   font-weight: 700;
   text-decoration: none;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
 }
 
 .button:hover {
