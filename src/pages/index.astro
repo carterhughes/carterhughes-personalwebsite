@@ -2,6 +2,7 @@
 import CommunityCard from '@/components/CommunityCard.astro';
 import ContentCard from '@/components/ContentCard.astro';
 import Hero from '@/components/Hero.astro';
+import SubscribeForm from '@/components/SubscribeForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
@@ -80,6 +81,7 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
       </div>
     </div>
   </section>
+  <SubscribeForm />
   <CommunityCard />
 </BaseLayout>
 

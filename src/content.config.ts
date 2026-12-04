@@ -19,6 +19,7 @@ const sharedContentSchema = z.object({
   tags: z.array(z.string()).default([]),
   draft: z.boolean().default(false),
   featured: z.boolean().default(false),
+  notify: z.boolean().default(false),
 });
 
 const blog = defineCollection({

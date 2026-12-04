@@ -22,6 +22,7 @@
   }
 
   body::before,
+  .skip-link,
   header.site-header,
   footer.site-footer,
   .no-print,
@@ -50,11 +51,6 @@
 
   li {
     break-inside: avoid;
-  }
-
-  .resume-history > *,
-  .resume-responsibilities > * {
-    display: block !important;
   }
 
   .resume-history > summary,

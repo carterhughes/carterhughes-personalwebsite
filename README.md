@@ -138,8 +138,14 @@ Configure these GitHub Actions secrets:
 - `CLOUDFLARE_API_TOKEN` — API token with Worker edit access
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account that owns the Worker
 
-Configure the three `SPOTIFY_*` variables as Worker secrets in Cloudflare rather than GitHub
-Actions. They are required at runtime, not during the build. After the first deployment:
+Configure runtime Worker secrets in Cloudflare rather than GitHub Actions. They are required at
+runtime, not during the build:
+
+- `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` for `/listens`.
+- `BREVO_API_KEY` and `BREVO_LIST_ID` for the newsletter subscription endpoint.
+
+The `LINK_CLICKS` KV binding in `wrangler.jsonc` stores total and daily counts for tracked
+`/go/<slug>` links. After the first deployment:
 
 1. Verify the generated `workers.dev` URL, including `/listens`.
 2. Attach `carterhughes.dev` as a Worker custom domain.

@@ -37,6 +37,12 @@ const imageUrl = new URL(image, site.url);
       rel="stylesheet"
     />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} RSS Feed`} href="/rss.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} Newsletter Feed`}
+      href="/newsletter.xml"
+    />
     <title>{title}</title>
 
     <meta property="og:type" content={article ? 'article' : 'website'} />

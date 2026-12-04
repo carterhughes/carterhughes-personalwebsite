@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "carterhughes-personalwebsite",
-  "compatibility_date": "2026-11-27"
+  "compatibility_date": "2026-11-27",
+  "kv_namespaces": [
+    {
+      "binding": "LINK_CLICKS",
+      "id": "4cb0d21d375449648ec5d943548fd421"
+    }
+  ]
 }
