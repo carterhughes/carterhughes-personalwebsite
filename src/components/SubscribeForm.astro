@@ -1,0 +1,180 @@
+<section class="subscribe-section shell" aria-labelledby="subscribe-heading">
+  <div class="subscribe-copy">
+    <p class="eyebrow">Newsletter</p>
+    <h2 id="subscribe-heading">Subscribe to my newsletter.</h2>
+    <p>New writing, projects, and presentations worth sharing direct to your inbox.</p>
+  </div>
+  <form class="subscribe-form" data-subscribe-form>
+    <div class="honeypot" aria-hidden="true">
+      <label for="subscribe-company">Company</label>
+      <input
+        id="subscribe-company"
+        name="company"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+    <div class="subscribe-fields">
+      <label for="subscribe-email">Email address</label>
+      <div class="subscribe-controls">
+        <input
+          id="subscribe-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          maxlength="254"
+          placeholder="you@example.com"
+          required
+        />
+        <button class="button" type="submit">Subscribe</button>
+      </div>
+    </div>
+    <p class="subscribe-status" role="status" aria-live="polite" data-subscribe-status></p>
+  </form>
+</section>
+
+<script>
+  const forms = document.querySelectorAll<HTMLFormElement>('[data-subscribe-form]');
+
+  forms.forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
+      const companyInput = form.querySelector<HTMLInputElement>('input[name="company"]');
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const status = form.querySelector<HTMLElement>('[data-subscribe-status]');
+      if (!emailInput || !companyInput || !button || !status) return;
+
+      const originalLabel = button.textContent ?? 'Subscribe';
+      button.disabled = true;
+      button.textContent = 'Subscribing…';
+      status.textContent = '';
+      status.removeAttribute('data-state');
+
+      try {
+        const response = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailInput.value,
+            company: companyInput.value,
+          }),
+        });
+        const result = (await response.json()) as { ok?: boolean; error?: string };
+
+        if (!response.ok || result.ok !== true) {
+          throw new Error(result.error ?? 'Unable to subscribe right now. Please try again.');
+        }
+
+        form.reset();
+        status.textContent = 'You’re subscribed. Check your inbox for updates.';
+        status.dataset.state = 'success';
+      } catch (error) {
+        status.textContent =
+          error instanceof Error
+            ? error.message
+            : 'Unable to subscribe right now. Please try again.';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    });
+  });
+</script>
+
+<style>
+  .subscribe-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.9fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+    margin-block: var(--space-section);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    background: var(--color-surface);
+  }
+
+  .subscribe-copy h2 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .subscribe-copy > p:last-child {
+    max-width: 48ch;
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .subscribe-fields label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .subscribe-controls {
+    display: flex;
+    gap: 0.65rem;
+  }
+
+  input {
+    min-width: 0;
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.7rem 1rem;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  button {
+    flex: 0 0 auto;
+  }
+
+  button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .subscribe-status {
+    min-height: 1.5em;
+    margin-top: 0.55rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .subscribe-status[data-state='success'] {
+    color: var(--color-primary);
+  }
+
+  .subscribe-status[data-state='error'] {
+    color: #b42318;
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 720px) {
+    .subscribe-section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .subscribe-controls {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+</style>

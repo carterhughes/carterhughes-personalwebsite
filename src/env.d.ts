@@ -1,6 +1,14 @@
 /// <reference types="astro/client" />
 
+interface LinkClicksNamespace {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
 interface ImportMetaEnv {
+  readonly BREVO_API_KEY?: string;
+  readonly BREVO_LIST_ID?: string;
+  readonly LINK_CLICKS?: LinkClicksNamespace;
   readonly SPOTIFY_CLIENT_ID?: string;
   readonly SPOTIFY_CLIENT_SECRET?: string;
   readonly SPOTIFY_REFRESH_TOKEN?: string;
