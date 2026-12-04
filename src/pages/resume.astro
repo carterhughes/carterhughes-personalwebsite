@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SocialIcon from '@/components/SocialIcon.astro';
 import { getEntry, render } from 'astro:content';
 import '@/styles/print.css';
 
@@ -28,9 +29,21 @@ const { Content } = await render(resume);
         <address>
           <span>{resume.data.location}</span>
           <a href={`mailto:${resume.data.email}`}>{resume.data.email}</a>
-          <a href={resume.data.website}>{new URL(resume.data.website).hostname}</a>
-          <a href={resume.data.linkedin}>LinkedIn</a>
-          <a href={resume.data.github}>GitHub</a>
+          <a class="contact-link" href={resume.data.website}>
+            <img src="/favicon.png" alt="" width="18" height="18" aria-hidden="true" />
+            <span class="contact-label">{new URL(resume.data.website).hostname}</span>
+            <span class="print-url">{resume.data.website}</span>
+          </a>
+          <a class="contact-link" href={resume.data.linkedin}>
+            <SocialIcon name="linkedin" />
+            <span class="contact-label">LinkedIn</span>
+            <span class="print-url">{resume.data.linkedin}</span>
+          </a>
+          <a class="contact-link" href={resume.data.github}>
+            <SocialIcon name="github" />
+            <span class="contact-label">GitHub</span>
+            <span class="print-url">{resume.data.github}</span>
+          </a>
         </address>
       </header>
       <div class="prose"><Content /></div>
@@ -39,8 +52,6 @@ const { Content } = await render(resume);
 </BaseLayout>
 
 <script>
-  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => window.print());
-
   const earlierExperience = document.querySelector<HTMLElement>('#senior-data-analyst');
   if (earlierExperience) {
     const details = document.createElement('details');
@@ -82,6 +93,29 @@ const { Content } = await render(resume);
     volunteerResponsibilities.before(details);
     details.append(summary, ...content);
   }
+
+  const resumeDetails = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('.resume details'),
+  );
+  let resumeDetailsState = new Map<HTMLDetailsElement, boolean>();
+
+  const expandResumeForPrint = () => {
+    resumeDetailsState = new Map(resumeDetails.map((details) => [details, details.open]));
+    resumeDetails.forEach((details) => {
+      details.open = true;
+    });
+  };
+
+  const restoreResumeAfterPrint = () => {
+    resumeDetailsState.forEach((wasOpen, details) => {
+      details.open = wasOpen;
+    });
+    resumeDetailsState.clear();
+  };
+
+  window.addEventListener('beforeprint', expandResumeForPrint);
+  window.addEventListener('afterprint', restoreResumeAfterPrint);
+  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => window.print());
 </script>
 
 <style>
@@ -137,10 +171,29 @@ const { Content } = await render(resume);
   address {
     display: grid;
     align-content: end;
-    gap: 0.15rem;
+    justify-items: end;
+    gap: 0.25rem;
     font-size: 0.8rem;
     font-style: normal;
     text-align: right;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
+  .contact-link :global(svg),
+  .contact-link img {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: 0 0 auto;
+  }
+
+  .print-url {
+    display: none;
   }
 
   .prose {
@@ -207,7 +260,12 @@ const { Content } = await render(resume);
     }
 
     address {
+      justify-items: start;
       text-align: left;
+    }
+
+    .contact-link {
+      justify-content: flex-start;
     }
   }
 </style>
