@@ -22,14 +22,14 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
 
 <BaseLayout title="Podcast Listens | Carter Hughes" description="Podcast episodes and shows Carter Hughes has been listening to, powered by Spotify.">
   <section class="section shell">
-    <h1 class="section-heading">Podcasts worth spending a walk with.</h1>
-    <p class="section-intro">A current snapshot of podcast episodes and saved shows from Spotify. Responses are cached to keep the API quiet.</p>
+    <h1 class="section-heading">What I’m listening to.</h1>
+    <p class="section-intro">Recent podcast episodes and saved shows from Spotify.</p>
 
     {
       podcasts.error && (
         <aside class="notice" aria-live="polite">
           <strong>Podcast data is temporarily unavailable.</strong>
-          <p>{podcasts.configured ? 'Spotify could not be reached right now. Please check back soon.' : podcasts.error}</p>
+          <p>Spotify could not be reached right now. Please check back soon.</p>
         </aside>
       )
     }
@@ -44,7 +44,7 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
             <div>
               <p class="eyebrow">Now playing</p>
               <h2 id="now-playing-title">
-                {podcasts.currentlyPlaying?.name ?? 'Nothing playing right now'}
+                {podcasts.currentlyPlaying?.name ?? 'Nothing playing now'}
               </h2>
               {
                 podcasts.currentlyPlaying ? (
@@ -55,8 +55,7 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
                   </>
                 ) : (
                   <>
-                    <p class="idle-status">Taking a listening break</p>
-                    <p class="description">Nothing playing right now — check out my recent episodes or podcast rotation below.</p>
+                    <p class="description">Recent episodes and saved shows are available below.</p>
                   </>
                 )
               }
@@ -76,7 +75,7 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
           <section class="podcast-section" aria-labelledby="recent-title">
             <div class="section-row">
               <div>
-                <h2 id="recent-title">Recently Played Episodes</h2>
+                <h2 id="recent-title">Recently played episodes</h2>
               </div>
               {
                 podcasts.cachedAt && (
@@ -111,23 +110,31 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
           </section>
 
           <section class="podcast-section" aria-labelledby="shows-title">
-            <h2 id="shows-title">On the subscription shelf</h2>
-            <div class="show-grid">
-              {podcasts.shows.map((show) => (
-                <article class="show-card">
-                  {
-                    show.image && (
-                      <img src={show.image.url} alt={`Cover artwork for ${show.name}`} width="320" height="320" loading="lazy" />
-                    )
-                  }
-                  <div>
-                    <p class="show-name">{show.publisher}</p>
-                    <h3><a href={show.externalUrl}>{show.name}</a></h3>
-                    <p>{show.totalEpisodes} episodes</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <h2 id="shows-title">Saved shows</h2>
+            {
+              podcasts.shows.length > 0 ? (
+                <div class="show-grid">
+                  {podcasts.shows.map((show) => (
+                    <article class="show-card">
+                      {
+                        show.image && (
+                          <img src={show.image.url} alt={`Cover artwork for ${show.name}`} width="320" height="320" loading="lazy" />
+                        )
+                      }
+                      <div>
+                        {show.publisher && <p class="show-name">{show.publisher}</p>}
+                        <h3><a href={show.externalUrl}>{show.name}</a></h3>
+                        <p>{show.totalEpisodes} episodes</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p class="empty-state">
+                  Spotify has not returned any saved podcast shows yet.
+                </p>
+              )
+            }
           </section>
         </>
       )
@@ -201,18 +208,6 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
     color: var(--color-text-muted);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
-  }
-
-  .idle-status {
-    display: inline-block;
-    margin-top: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    padding: 0.35rem 0.7rem;
-    background: var(--color-surface);
-    color: var(--color-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
   }
 
   .now-playing.is-idle .description {
