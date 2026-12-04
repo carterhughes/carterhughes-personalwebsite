@@ -94,7 +94,7 @@ main {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -202,6 +202,20 @@ main {
   border-color: var(--color-primary);
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.button--tertiary {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.button--tertiary:hover {
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+  color: var(--color-secondary);
 }
 
 .tag-list {
