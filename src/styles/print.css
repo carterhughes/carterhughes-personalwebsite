@@ -22,6 +22,7 @@
   }
 
   body::before,
+  .skip-link,
   header.site-header,
   footer.site-footer,
   .no-print,
@@ -60,19 +61,5 @@
   a {
     color: #111111 !important;
     text-decoration: none !important;
-  }
-
-  .contact-link .contact-label {
-    display: none !important;
-  }
-
-  .contact-link .print-url {
-    display: inline !important;
-  }
-
-  .prose a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.85em;
-    overflow-wrap: anywhere;
   }
 }

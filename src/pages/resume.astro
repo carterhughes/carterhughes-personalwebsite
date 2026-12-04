@@ -32,17 +32,14 @@ const { Content } = await render(resume);
           <a class="contact-link" href={resume.data.website}>
             <img src="/favicon.png" alt="" width="18" height="18" aria-hidden="true" />
             <span class="contact-label">{new URL(resume.data.website).hostname}</span>
-            <span class="print-url">{resume.data.website}</span>
           </a>
           <a class="contact-link" href={resume.data.linkedin}>
             <SocialIcon name="linkedin" />
             <span class="contact-label">LinkedIn</span>
-            <span class="print-url">{resume.data.linkedin}</span>
           </a>
           <a class="contact-link" href={resume.data.github}>
             <SocialIcon name="github" />
             <span class="contact-label">GitHub</span>
-            <span class="print-url">{resume.data.github}</span>
           </a>
         </address>
       </header>
@@ -190,10 +187,6 @@ const { Content } = await render(resume);
     width: 0.95rem;
     height: 0.95rem;
     flex: 0 0 auto;
-  }
-
-  .print-url {
-    display: none;
   }
 
   .prose {
