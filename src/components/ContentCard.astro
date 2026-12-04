@@ -161,23 +161,19 @@ const visibleTags = tags
     white-space: nowrap;
   }
 
-  .card-link {
-    flex: 1 1 0;
-  }
-
   @media (max-width: 420px) {
     .card-actions {
       align-items: flex-start;
       flex-direction: column;
     }
 
-    .card-actions :global(.button--secondary) {
-      align-self: stretch;
-    }
-
     .card-actions .button {
       width: 100%;
       flex: 0 0 auto;
+    }
+
+    .card-actions :global(.button--secondary) {
+      align-self: stretch;
     }
   }
 </style>
