@@ -25,7 +25,10 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
     <div class="shell">
       <div class="section-header">
         <div>
-          <h2 class="section-heading">Latest work</h2>
+          <h2 class="section-heading">Recent work</h2>
+          <p class="section-intro">
+            Writing, projects, and presentations about data, parks, and mapping.
+          </p>
         </div>
       </div>
       <div class="card-grid">
@@ -34,12 +37,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
             <div class="preview">
               <ContentCard
                 href={`/blog/${posts[0].id}`}
-                eyebrow="Latest featured writing"
+                eyebrow="Writing"
                 title={posts[0].data.title}
                 description={posts[0].data.description}
-                primaryActionLabel="Read"
+                primaryActionLabel="Read post"
                 secondaryActionHref="/blog"
-                secondaryActionLabel="Browse all"
+                secondaryActionLabel="All writing"
               />
             </div>
           )
@@ -49,12 +52,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
             <div class="preview">
               <ContentCard
                 href={`/projects/${featuredProject.id}`}
-                eyebrow="Latest featured project"
+                eyebrow="Projects"
                 title={featuredProject.data.title}
                 description={featuredProject.data.description}
-                primaryActionLabel="Read"
+                primaryActionLabel="View project"
                 secondaryActionHref="/projects"
-                secondaryActionLabel="Browse all"
+                secondaryActionLabel="All projects"
               />
             </div>
           )
@@ -64,12 +67,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
             <div class="preview">
               <ContentCard
                 href={`/presentations/${presentations[0].id}/`}
-                eyebrow="Latest featured presentation"
+                eyebrow="Presentations"
                 title={presentations[0].data.title}
                 description={presentations[0].data.description}
-                primaryActionLabel="Read"
+                primaryActionLabel="View presentation"
                 secondaryActionHref="/presentations"
-                secondaryActionLabel="Browse all"
+                secondaryActionLabel="All presentations"
               />
             </div>
           )
@@ -114,7 +117,7 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-    margin-top: 2.5rem;
+    margin-top: 2rem;
   }
 
   @media (max-width: 900px) {

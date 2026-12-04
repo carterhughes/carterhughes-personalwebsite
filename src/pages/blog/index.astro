@@ -18,11 +18,10 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
   .sort();
 ---
 
-<BaseLayout title="Writing | Carter Hughes" description="Notes on spatial data engineering, lakehouses, GIS, and systems built for public good.">
+<BaseLayout title="Writing | Carter Hughes" description="Technical notes and case studies on data engineering, GIS, lakehouse architecture, and public-sector systems.">
   <section class="section shell">
-    <p class="eyebrow">Writing</p>
-    <h1 class="section-heading">Field notes for spatial data and sustainable architecture.</h1>
-    <p class="section-intro">Practical thinking on data platforms, geospatial work, and the communities those systems serve.</p>
+    <h1 class="section-heading">Writing about data, GIS, and public systems.</h1>
+    <p class="section-intro">Technical notes and case studies from data engineering and geospatial work.</p>
     <div class="writing-layout">
       <CollectionFilters
         label="Filter writing"
@@ -64,6 +63,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
                   tags={post.data.tags}
                   tagHrefBase="/blog"
                   featured={post.data.featured}
+                  actionLabel="Read post"
                 />
               </div>
             ))

@@ -7,6 +7,11 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -14,7 +19,7 @@ body {
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);
-  line-height: 1.65;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
 
@@ -69,6 +74,7 @@ h4 {
   font-family: var(--font-display);
   line-height: 1.15;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 p {
@@ -80,12 +86,12 @@ main {
 }
 
 .shell {
-  width: min(1120px, calc(100% - 2rem));
+  width: min(var(--content-width), calc(100% - 2rem));
   margin-inline: auto;
 }
 
 .section {
-  padding-block: clamp(2.75rem, 5vw, 4.5rem);
+  padding-block: var(--space-section);
 }
 
 .eyebrow {
@@ -94,24 +100,26 @@ main {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .section-heading {
-  max-width: none;
+  max-width: 24ch;
   font-size: clamp(1.65rem, 2.5vw, 2.125rem);
   line-height: 1.2;
 }
 
 .section-intro {
-  max-width: none;
+  max-width: var(--measure-copy);
   margin-top: 0.65rem;
   color: var(--color-text-muted);
   font-size: 1rem;
+  text-wrap: pretty;
 }
 
 .prose {
+  max-width: var(--measure-copy);
   color: var(--color-text);
   font-size: 1.05rem;
 }
@@ -202,6 +210,20 @@ main {
   border-color: var(--color-primary);
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.button--tertiary {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.button--tertiary:hover {
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+  color: var(--color-secondary);
 }
 
 .tag-list {
