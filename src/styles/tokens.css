@@ -13,6 +13,9 @@
   --font-display: 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --content-width: 70rem;
+  --measure-copy: 65ch;
+  --space-section: clamp(2.75rem, 5vw, 4.5rem);
 }
 
 :root[data-theme='dark'] {
