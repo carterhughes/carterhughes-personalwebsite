@@ -20,11 +20,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   .sort();
 ---
 
-<BaseLayout title="Presentations | Carter Hughes" description="Conference presentations and talks on geospatial data, data engineering, and public-sector technology.">
+<BaseLayout title="Presentations | Carter Hughes" description="Conference presentations and workshops on GIS, data engineering, and public-sector technology.">
   <section class="section shell presentations-page">
-    <p class="eyebrow">Presentations</p>
-    <h1 class="section-heading">Sharing practical lessons across GIS and data engineering.</h1>
-    <p class="section-intro">Conference presentations, workshops, and technical talks about making spatial data work better.</p>
+    <h1 class="section-heading">Conference talks and workshops.</h1>
+    <p class="section-intro">Presentations on automation, data engineering, GIS, and public-sector systems.</p>
 
     <div class="presentations-layout">
       <CollectionFilters
@@ -88,6 +87,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
                   tags={presentation.data.tags}
                   tagHrefBase="/presentations"
                   featured={presentation.data.featured}
+                  actionLabel="View presentation"
                 />
               </div>
             ))

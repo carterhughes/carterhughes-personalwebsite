@@ -17,11 +17,10 @@ const years = [...new Set(projects.map(({ data }) => data.date.getUTCFullYear())
 const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 ---
 
-<BaseLayout title="Projects | Carter Hughes" description="Selected data engineering and geospatial architecture projects.">
+<BaseLayout title="Projects | Carter Hughes" description="Data engineering and geospatial projects for public-sector systems, trails, and community work.">
   <section class="section shell">
-    <p class="eyebrow">Projects</p>
-    <h1 class="section-heading">Projects built to make spatial data useful.</h1>
-    <p class="section-intro">Case studies in lakehouse architecture, public-sector GIS, and responsible data product design.</p>
+    <h1 class="section-heading">Data and mapping projects.</h1>
+    <p class="section-intro">Project work in data platforms, public-sector GIS, and trail stewardship.</p>
     <div class="projects-layout">
       <CollectionFilters
         label="Filter projects"
@@ -73,6 +72,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                   tags={project.data.tags}
                   tagHrefBase="/projects"
                   featured={project.data.featured}
+                  actionLabel="View project"
                 />
               </div>
             ))
