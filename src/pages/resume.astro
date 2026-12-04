@@ -112,7 +112,13 @@ const { Content } = await render(resume);
 
   window.addEventListener('beforeprint', expandResumeForPrint);
   window.addEventListener('afterprint', restoreResumeAfterPrint);
-  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => window.print());
+  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => {
+    const tracked = navigator.sendBeacon('/go/resume');
+    if (!tracked) {
+      void fetch('/go/resume', { method: 'POST', keepalive: true });
+    }
+    window.print();
+  });
 </script>
 
 <style>

@@ -17,7 +17,16 @@ async function incrementClickCount(key: string): Promise<void> {
 }
 
 export const GET: APIRoute = async ({ params }) => {
-  const slug = params.slug;
+  return handleTrackedLink(params.slug);
+};
+
+export const POST: APIRoute = async ({ params }) => {
+  const response = await handleTrackedLink(params.slug, false);
+  if (response.status === 404) return response;
+  return new Response(null, { status: 204 });
+};
+
+async function handleTrackedLink(slug: string | undefined, redirect = true): Promise<Response> {
   if (!slug || !isTrackedLinkSlug(slug)) {
     return new Response('Not found.', { status: 404 });
   }
@@ -32,5 +41,7 @@ export const GET: APIRoute = async ({ params }) => {
     console.error(`Failed to record tracked link click for "${slug}":`, error);
   }
 
-  return Response.redirect(new URL(trackedLinks[slug], site.url), 302);
-};
+  return redirect
+    ? Response.redirect(new URL(trackedLinks[slug], site.url), 302)
+    : new Response(null, { status: 204 });
+}

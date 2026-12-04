@@ -57,6 +57,9 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     console.error(`Brevo subscription failed with status ${response.status}.`);
+    if (response.status === 401 || response.status === 403) {
+      return json({ error: 'Newsletter signups are temporarily unavailable.' }, 503);
+    }
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   } catch (error) {
     console.error('Brevo subscription request failed:', error);

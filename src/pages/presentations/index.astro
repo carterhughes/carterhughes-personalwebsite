@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
+import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection } from 'astro:content';
 
@@ -109,6 +110,7 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
       </div>
     </div>
   </section>
+  <SubscribeForm />
 </BaseLayout>
 
 <script>

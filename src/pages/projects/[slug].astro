@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
 import '@/styles/content-detail.css';
@@ -64,6 +65,7 @@ const { Content } = await render(project);
     </div>
     <div class="prose"><Content /></div>
   </article>
+  <SubscribeForm />
 </BaseLayout>
 
 <script>
