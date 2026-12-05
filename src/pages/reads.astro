@@ -23,8 +23,8 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
       <p class="sync-meta">
         {
           lastSynced
-            ? `Synced ${lastSynced} · ${reads.counts.read} highlights`
-            : `${reads.counts.read} highlights · Goodreads sync pending`
+            ? `Synced ${lastSynced}`
+            : 'Goodreads sync pending'
         }
       </p>
     </header>
@@ -87,7 +87,6 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
         <div>
           <h2 id="highlighted-reads-heading">Bookshelf highlights</h2>
         </div>
-        <span class="section-count">{reads.read.length}</span>
       </div>
 
       {

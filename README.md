@@ -162,8 +162,7 @@ an explicit unavailable state rather than exposing an error to the client bundle
 `/reads` is generated from `src/data/reads.json`. `npm run build` runs `npm run sync:reads` first
 and refreshes the file from the currently-reading and featured bookshelf sections of the public
 Goodreads profile. The public Goodreads user ID and profile URL are defined once in
-`src/config/site.ts`. Goodreads does not reliably expose the `currently-reading` and `read` shelf
-RSS endpoints without a private feed key, so the public profile is used instead.
+`src/config/site.ts`. Goodreads retired its RSS feeds, so the public profile is used instead.
 
 Run a refresh locally with:
 
