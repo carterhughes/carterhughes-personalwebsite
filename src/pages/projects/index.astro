@@ -11,7 +11,7 @@ export const prerender = true;
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const roles = [...new Set(projects.map(({ data }) => data.role))].sort();
+const organizations = [...new Set(projects.map(({ data }) => data.org))].sort();
 const years = [...new Set(projects.map(({ data }) => data.date.getUTCFullYear()))].sort(
   (a, b) => b - a,
 );
@@ -28,10 +28,10 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
         featuredLabel="Featured projects only"
         fields={[
           {
-            name: 'role',
-            label: 'Role',
-            allLabel: 'All roles',
-            options: roles.map((role) => ({ label: role, value: role })),
+            name: 'org',
+            label: 'Organization',
+            allLabel: 'All organizations',
+            options: organizations.map((org) => ({ label: org, value: org })),
           },
           {
             name: 'year',
@@ -50,7 +50,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
               <div
                 class="project-item"
                 data-project
-                data-role={project.data.role}
+                data-org={project.data.org}
                 data-year={project.data.date.getUTCFullYear()}
                 data-tags={project.data.tags.join('|')}
                 data-featured={project.data.featured ? 'true' : 'false'}
@@ -61,8 +61,8 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                   description={project.data.description}
                   meta={[
                     {
-                      label: project.data.role,
-                      href: `/projects/?role=${encodeURIComponent(project.data.role)}`,
+                      label: project.data.org,
+                      href: `/projects/?org=${encodeURIComponent(project.data.org)}`,
                     },
                     {
                       label: formatDate(project.data.date),
@@ -95,11 +95,11 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
   const updateProjects = () => {
     if (!filters || !summary) return;
     const state = getCollectionFilterState(filters);
-    const role = state.values.role ?? '';
+    const org = state.values.org ?? '';
     const year = state.values.year ?? '';
     const matches = projects.filter(
       (project) =>
-        (!role || project.dataset.role === role) &&
+        (!org || project.dataset.org === org) &&
         (!year || project.dataset.year === year) &&
         (state.tags.length === 0 ||
           state.tags.some((tag) => project.dataset.tags?.split('|').includes(tag))) &&

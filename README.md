@@ -98,7 +98,7 @@ require `event` and `location`. The authoritative schemas are in `src/content.co
 Collection pages support URL filters such as:
 
 - `/blog/?year=2026`
-- `/projects/?role=Data%20Services%20Director`
+- `/projects/?org=Trail%20%26%20Town%20Alliance`
 - `/presentations/?event=Esri%20User%20Conference`
 - `/blog/?tag=gis`
 
