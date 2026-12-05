@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    # Both UTC hours cover 1:00 AM America/New_York across daylight-saving changes.
+    - cron: '0 5 * * 1'
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -23,18 +27,34 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v6
 
+      - name: Check scheduled deployment time
+        id: schedule-guard
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" != "schedule" ]] || [[ "$(TZ=America/New_York date +%H)" == "01" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Node.js
+        if: steps.schedule-guard.outputs.run == 'true'
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies and build
+        if: steps.schedule-guard.outputs.run == 'true'
+        env:
+          GOODREADS_USER_ID: ${{ secrets.GOODREADS_USER_ID }}
+          GOODREADS_RSS_KEY: ${{ secrets.GOODREADS_RSS_KEY }}
         run: |
           npm ci
           npm run build
 
       - name: Deploy to Cloudflare Workers
+        if: steps.schedule-guard.outputs.run == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

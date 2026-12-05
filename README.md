@@ -5,7 +5,8 @@ printable resume, and live podcast listening page.
 
 The production site is an Astro application deployed to a Cloudflare Worker. Authored content is
 stored as Git-backed Markdown/MDX in `src/content/`; all content pages and RSS are prerendered.
-Only `/listens` renders on demand to retrieve current Spotify podcast data.
+The `/reads` page is prerendered from a Goodreads dataset refreshed during builds, while only
+`/listens` renders on demand to retrieve current Spotify podcast data.
 
 ## Tech stack
 
@@ -32,6 +33,7 @@ Useful commands:
 npm run dev       # Start Astro in development mode
 npm run build     # Run astro check, then build
 npm run preview   # Preview the production output
+npm run sync:reads # Refresh Goodreads data into src/data/reads.json
 npm run og:generate # Regenerate the 1200x630 default social card
 npm run astro -- --help
 ```
@@ -72,6 +74,7 @@ Architecture and contribution rules live in `AGENTS.md`. Delivery status and fut
 | `/presentations/:slug` | Static | Presentation details and resources |
 | `/resume` | Static | Printable resume rendered from one Markdown entry |
 | `/rss.xml` | Static | RSS feed for published blog posts |
+| `/reads` | Static | Currently reading and recently finished books |
 | `/listens` | Server-rendered | Current podcast, recent episodes, and saved shows |
 
 ## Authoring content
@@ -154,16 +157,37 @@ Spotify responses are normalized server-side. The catalog cache is 10 minutes; o
 history is merged, deduplicated, and cached for seven days. Missing or failed credentials produce
 an explicit unavailable state rather than exposing an error to the client bundle.
 
+## Goodreads configuration
+
+`/reads` is generated from `src/data/reads.json`. `npm run build` runs `npm run sync:reads` first
+and refreshes the file from the public Goodreads `currently-reading` and `read` shelf RSS feeds.
+Set these GitHub Actions secrets:
+
+- `GOODREADS_USER_ID`
+- `GOODREADS_RSS_KEY` (only when the Goodreads shelf feed requires a key)
+
+For local synchronization, add the same values to an ignored `.env`, then run:
+
+```powershell
+node --env-file=.env .\tools\sync-goodreads.mjs
+```
+
+Without `GOODREADS_USER_ID`, the sync exits successfully and preserves the committed fallback
+dataset. If Goodreads cannot be reached, an existing valid `reads.json` is retained so builds can
+continue using the last synchronized data.
+
 ## Deploy to Cloudflare
 
-The workflow in `.github/workflows/deploy.yml` runs on pushes to `main` and supports manual runs.
-It installs dependencies with `npm ci`, runs `npm run build`, and deploys the Worker with
-`cloudflare/wrangler-action`.
+The workflow in `.github/workflows/deploy.yml` runs on pushes to `main`, supports manual runs, and
+rebuilds weekly at 1:00 AM America/New_York. It installs dependencies with `npm ci`, runs
+`npm run build`, and deploys the Worker with `cloudflare/wrangler-action`.
 
 Configure these GitHub Actions secrets:
 
 - `CLOUDFLARE_API_TOKEN` — API token with Worker edit access
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account that owns the Worker
+- `GOODREADS_USER_ID` — Goodreads user ID used during the static reads sync
+- `GOODREADS_RSS_KEY` — optional key for Goodreads shelf RSS feeds
 
 Configure runtime Worker secrets in Cloudflare rather than GitHub Actions. They are required at
 runtime, not during the build:

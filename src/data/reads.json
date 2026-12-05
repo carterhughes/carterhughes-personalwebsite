@@ -1,0 +1,10 @@
+{
+  "updatedAt": null,
+  "source": "goodreads-rss",
+  "counts": {
+    "currentlyReading": 0,
+    "read": 0
+  },
+  "currentlyReading": [],
+  "read": []
+}
