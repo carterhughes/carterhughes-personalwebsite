@@ -46,9 +46,6 @@ jobs:
 
       - name: Install dependencies and build
         if: steps.schedule-guard.outputs.run == 'true'
-        env:
-          GOODREADS_USER_ID: ${{ secrets.GOODREADS_USER_ID }}
-          GOODREADS_RSS_KEY: ${{ secrets.GOODREADS_RSS_KEY }}
         run: |
           npm ci
           npm run build

@@ -161,20 +161,16 @@ an explicit unavailable state rather than exposing an error to the client bundle
 
 `/reads` is generated from `src/data/reads.json`. `npm run build` runs `npm run sync:reads` first
 and refreshes the file from the public Goodreads `currently-reading` and `read` shelf RSS feeds.
-Set these GitHub Actions secrets:
+The public Goodreads user ID and profile URL are defined once in `src/config/site.ts`.
 
-- `GOODREADS_USER_ID`
-- `GOODREADS_RSS_KEY` (only when the Goodreads shelf feed requires a key)
-
-For local synchronization, add the same values to an ignored `.env`, then run:
+Run a refresh locally with:
 
 ```powershell
-node --env-file=.env .\tools\sync-goodreads.mjs
+npm run sync:reads
 ```
 
-Without `GOODREADS_USER_ID`, the sync exits successfully and preserves the committed fallback
-dataset. If Goodreads cannot be reached, an existing valid `reads.json` is retained so builds can
-continue using the last synchronized data.
+If Goodreads cannot be reached, an existing valid `reads.json` is retained so builds can continue
+using the last synchronized data.
 
 ## Deploy to Cloudflare
 
@@ -186,8 +182,6 @@ Configure these GitHub Actions secrets:
 
 - `CLOUDFLARE_API_TOKEN` — API token with Worker edit access
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account that owns the Worker
-- `GOODREADS_USER_ID` — Goodreads user ID used during the static reads sync
-- `GOODREADS_RSS_KEY` — optional key for Goodreads shelf RSS feeds
 
 Configure runtime Worker secrets in Cloudflare rather than GitHub Actions. They are required at
 runtime, not during the build:

@@ -1,11 +1,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { site } from '../src/config/site.ts';
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const OUTPUT_PATH = resolve(dirname(SCRIPT_PATH), '../src/data/reads.json');
-const USER_ID = process.env.GOODREADS_USER_ID?.trim();
-const RSS_KEY = process.env.GOODREADS_RSS_KEY?.trim();
+const USER_ID = site.goodreads.userId;
 
 const NAMED_ENTITIES = {
   amp: '&',
@@ -117,7 +117,6 @@ async function fetchShelf(shelf) {
   url.searchParams.set('shelf', shelf);
   url.searchParams.set('sort', shelf === 'read' ? 'date_read' : 'date_updated');
   url.searchParams.set('order', 'd');
-  if (RSS_KEY) url.searchParams.set('key', RSS_KEY);
 
   const response = await fetch(url, {
     headers: {
@@ -149,13 +148,6 @@ async function hasValidFallback() {
 }
 
 export async function syncReads() {
-  if (!USER_ID) {
-    console.warn(
-      'GOODREADS_USER_ID is not set; skipping remote sync and keeping the existing reads.json.'
-    );
-    return;
-  }
-
   try {
     const [currentlyReading, read] = await Promise.all([
       fetchShelf('currently-reading'),
