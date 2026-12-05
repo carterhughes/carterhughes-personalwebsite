@@ -88,14 +88,6 @@ const baseSvg = `
     ${headline}
     ${lede}
 
-    <g font-family="${escapeXml(ogConfig.theme.fontSans)}" font-size="19" font-weight="700">
-      <rect x="72" y="421" width="216" height="54" rx="27" fill="${ogConfig.theme.primary}"/>
-      <text x="180" y="455" fill="${ogConfig.theme.surface}" text-anchor="middle">${escapeXml(ogConfig.copy.actions[0])}</text>
-      <rect x="300" y="421" width="142" height="54" rx="27" fill="${ogConfig.theme.surface}" stroke="${ogConfig.theme.border}"/>
-      <text x="371" y="455" fill="${ogConfig.theme.text}" text-anchor="middle">${escapeXml(ogConfig.copy.actions[1])}</text>
-      <text x="478" y="455" fill="${ogConfig.theme.secondary}" text-decoration="underline">${escapeXml(ogConfig.copy.actions[2])}</text>
-    </g>
-
     <text x="72" y="571" fill="${ogConfig.theme.primary}" font-family="${escapeXml(ogConfig.theme.fontMono)}" font-size="18" font-weight="700" letter-spacing="1.2">${escapeXml(ogConfig.copy.domain)}</text>
 
     <g filter="url(#portraitShadow)">
@@ -104,9 +96,8 @@ const baseSvg = `
     <image href="${asDataUri(portrait, 'image/png')}" x="${portraitX}" y="${portraitY}" width="${portraitWidth}" height="${portraitHeight}"/>
     <path d="M${portraitX + 162} ${portraitY}C${portraitX + 251.5} ${portraitY} ${portraitX + portraitWidth} ${portraitY + 72.5} ${portraitX + portraitWidth} ${portraitY + 162}V${portraitY + 386}Q${portraitX + portraitWidth} ${portraitY + portraitHeight} ${portraitX + 296} ${portraitY + portraitHeight}H${portraitX + 28}Q${portraitX} ${portraitY + portraitHeight} ${portraitX} ${portraitY + 386}V${portraitY + 162}C${portraitX} ${portraitY + 72.5} ${portraitX + 72.5} ${portraitY} ${portraitX + 162} ${portraitY}Z" fill="none" stroke="${ogConfig.theme.border}" stroke-width="1.5"/>
 
-    <path d="M824 526H1124" stroke="${ogConfig.theme.border}" stroke-width="1"/>
-    <text x="974" y="553" fill="${ogConfig.theme.textMuted}" font-family="${escapeXml(ogConfig.theme.fontMono)}" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle">${escapeXml(ogConfig.copy.portraitCaption.toUpperCase())}</text>
-    <text x="974" y="578" fill="${ogConfig.theme.primary}" font-family="${escapeXml(ogConfig.theme.fontMono)}" font-size="12" font-weight="500" letter-spacing=".8" text-anchor="middle">${escapeXml(ogConfig.copy.coordinates)}</text>
+    <text x="${portraitX}" y="522" fill="${ogConfig.theme.textMuted}" font-family="${escapeXml(ogConfig.theme.fontMono)}" font-size="12" font-weight="500" letter-spacing=".6">${escapeXml(ogConfig.copy.portraitCaption.toUpperCase())}</text>
+    <text x="${portraitX + portraitWidth}" y="522" fill="${ogConfig.theme.textMuted}" font-family="${escapeXml(ogConfig.theme.fontMono)}" font-size="12" font-weight="500" letter-spacing=".6" text-anchor="end">${escapeXml(ogConfig.copy.coordinates)}</text>
   </svg>
 `;
 

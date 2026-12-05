@@ -7,10 +7,10 @@ export const ogConfig = Object.freeze({
     domain: 'carterhughes.dev',
     headline: ['Data and mapping', 'for parks and trails'],
     lede: [
-      'I’m Carter Hughes. I build data and mapping tools for Montgomery Parks',
-      'and the Trail & Town Alliance of Harpers Ferry & Bolivar.',
+      'I’m Carter Hughes. I build data and mapping tools',
+      'for Montgomery Parks and the Trail & Town Alliance',
+      'of Harpers Ferry & Bolivar.',
     ],
-    actions: ['Explore my work', 'Connect', 'View resume'],
     portraitCaption: 'Harpers Ferry, WV',
     coordinates: '38.91° N · 77.73° W',
   },
