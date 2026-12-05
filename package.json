@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "og:generate": "node tools/generate-og-image.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "latest",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "latest",
+    "sharp": "0.35.5",
     "typescript": "latest",
     "wrangler": "4.169.0"
   }

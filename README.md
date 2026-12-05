@@ -32,10 +32,16 @@ Useful commands:
 npm run dev       # Start Astro in development mode
 npm run build     # Run astro check, then build
 npm run preview   # Preview the production output
+npm run og:generate # Regenerate the 1200x630 default social card
 npm run astro -- --help
 ```
 
 `npm run build` is the required verification command; it includes Astro/TypeScript/schema checks.
+
+`public/og-default.png` is committed and generated locally. Run `npm run og:generate` after
+changing the home hero in `src/components/Hero.astro`, home-level copy in `src/pages/index.astro`, or
+the brand tokens in `src/styles/tokens.css`, and commit the regenerated PNG. Generation is
+intentionally not part of the Cloudflare deployment workflow.
 
 ## Project structure
 

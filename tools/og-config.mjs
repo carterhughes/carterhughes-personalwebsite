@@ -1,0 +1,46 @@
+export const ogConfig = Object.freeze({
+  width: 1200,
+  height: 630,
+  outputPath: 'public/og-default.png',
+  copy: {
+    brand: 'Carter Hughes',
+    domain: 'carterhughes.dev',
+    headline: ['Data and mapping', 'for parks and trails'],
+    lede: [
+      'I’m Carter Hughes. I build data and mapping tools for Montgomery Parks',
+      'and the Trail & Town Alliance of Harpers Ferry & Bolivar.',
+    ],
+    actions: ['Explore my work', 'Connect', 'View resume'],
+    portraitCaption: 'Harpers Ferry, WV',
+    coordinates: '38.91° N · 77.73° W',
+  },
+  assets: {
+    portrait: 'public/images/carter-hughes-headshot.jpg',
+    portraitFit: 'cover',
+    portraitPosition: 'north',
+    brandMark: 'public/favicon.png',
+  },
+  theme: {
+    background: '#f7f8f6',
+    surface: '#ffffff',
+    surfaceRaised: '#eef1ee',
+    text: '#1a211d',
+    textMuted: '#5b655f',
+    border: '#d9dfdb',
+    primary: '#2b593f',
+    primaryStrong: '#214932',
+    secondary: '#25639a',
+    fontDisplay: '"Plus Jakarta Sans", Inter, Arial, sans-serif',
+    fontSans: 'Inter, Arial, sans-serif',
+    fontMono: '"JetBrains Mono", Consolas, monospace',
+  },
+  composition: {
+    safeMargin: 64,
+    portrait: {
+      x: 812,
+      y: 78,
+      width: 324,
+      height: 414,
+    },
+  },
+});
