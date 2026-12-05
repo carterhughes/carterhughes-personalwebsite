@@ -96,7 +96,7 @@ const reasons = [
   <div class="connect-page">
     <section class="section shell connect-hero" aria-labelledby="connect-title">
       <div class="hero-copy">
-        <h1 id="connect-title">Get in touch.</h1>
+        <h1 id="connect-title">Get in touch</h1>
         <div class="reason-list">
           {
             reasons.map((reason) => (
@@ -110,7 +110,7 @@ const reasons = [
         <div class="hero-actions">
           <a class="button" href={`mailto:${site.email}`}>Contact me</a>
           <a class="button button--secondary" href="#socials-title">Follow me</a>
-          <a class="button button--secondary" href="/resume">View my resume</a>
+          <a class="button button--tertiary" href="/resume">View my resume</a>
         </div>
       </div>
     </section>
@@ -171,6 +171,10 @@ const reasons = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+
+  .section-copy .section-intro {
+    max-width: none;
   }
 
   .profile-handle {
