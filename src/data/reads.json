@@ -1,0 +1,239 @@
+{
+  "updatedAt": "2026-12-05T21:59:18.891Z",
+  "source": "goodreads-profile",
+  "counts": {
+    "currentlyReading": 1,
+    "read": 11
+  },
+  "currentlyReading": [
+    {
+      "bookId": "23528852",
+      "title": "How Propaganda Works",
+      "author": "Jason F. Stanley",
+      "link": "https://www.goodreads.com/book/show/23528852-how-propaganda-works",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1416178254l/23528852.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "currently-reading"
+      ],
+      "review": null
+    }
+  ],
+  "read": [
+    {
+      "bookId": "9791",
+      "title": "A Walk in the Woods",
+      "author": "Bill Bryson",
+      "link": "https://www.goodreads.com/book/show/9791.A_Walk_in_the_Woods",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388189974l/9791.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "32191706",
+      "title": "The Color of Law",
+      "author": "Richard Rothstein",
+      "link": "https://www.goodreads.com/book/show/32191706-the-color-of-law",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1493422076l/32191706.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "38255329",
+      "title": "How Fascism Works",
+      "author": "Jason F. Stanley",
+      "link": "https://www.goodreads.com/book/show/38255329-how-fascism-works",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1774287529l/38255329.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "41881472",
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
+      "link": "https://www.goodreads.com/book/show/41881472-the-psychology-of-money",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1581527774l/41881472.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "44033935",
+      "title": "Socialism 101",
+      "author": "Kathleen Sears",
+      "link": "https://www.goodreads.com/book/show/44033935-socialism-101",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1565526116l/44033935.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "210943364",
+      "title": "The Message",
+      "author": "Ta-Nehisi Coates",
+      "link": "https://www.goodreads.com/book/show/210943364-the-message",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1717094243l/210943364.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "214175076",
+      "title": "Why Nothing Works",
+      "author": "Marc J. Dunkelman",
+      "link": "https://www.goodreads.com/book/show/214175076-why-nothing-works",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1738615507l/214175076.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "219551344",
+      "title": "Who Is Government? The Untold Story of Public Service",
+      "author": "Michael Lewis",
+      "link": "https://www.goodreads.com/book/show/219551344-who-is-government-the-untold-story-of-public-service",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1730953221l/219551344.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "222376640",
+      "title": "Enshittification",
+      "author": "Cory Doctorow",
+      "link": "https://www.goodreads.com/book/show/222376640-enshittification",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1745430964l/222376640.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "223853543",
+      "title": "Life After Cars",
+      "author": "Sarah Goodyear",
+      "link": "https://www.goodreads.com/book/show/223853543-life-after-cars",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1738210469l/223853543.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    },
+    {
+      "bookId": "238178776",
+      "title": "The Time Tax",
+      "author": "Annie Lowrey",
+      "link": "https://www.goodreads.com/book/show/238178776-the-time-tax",
+      "isbn": null,
+      "coverUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1751898286l/238178776.jpg",
+      "userRating": 0,
+      "averageRating": null,
+      "publishedYear": null,
+      "pages": null,
+      "readAt": null,
+      "addedAt": null,
+      "shelves": [
+        "read",
+        "favorites"
+      ],
+      "review": null
+    }
+  ]
+}

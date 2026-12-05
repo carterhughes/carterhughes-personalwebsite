@@ -36,6 +36,13 @@
       "problemMatcher": []
     },
     {
+      "type": "npm",
+      "script": "sync:reads",
+      "label": "npm: sync:reads",
+      "detail": "Sync Goodreads shelves into src/data/reads.json",
+      "problemMatcher": []
+    },
+    {
       "type": "shell",
       "label": "tools: Spotify refresh token",
       "detail": "Run the repository Spotify refresh-token helper",

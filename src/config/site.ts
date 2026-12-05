@@ -1,3 +1,7 @@
+const goodreadsUserId = '196791379';
+const goodreadsProfileUrl =
+  `https://www.goodreads.com/user/show/${goodreadsUserId}-carter-hughes`;
+
 export const site = {
   name: 'Carter Hughes',
   title: 'Carter Hughes | Data Engineer & Spatial Data Architect',
@@ -6,6 +10,10 @@ export const site = {
   url: 'https://carterhughes.dev',
   location: 'Harpers Ferry, West Virginia',
   email: 'hello@carterhughes.dev',
+  goodreads: {
+    userId: goodreadsUserId,
+    profileUrl: goodreadsProfileUrl,
+  },
   social: {
     linkedin: 'https://www.linkedin.com/in/carterhughes',
     github: 'https://github.com/carterhughes',
@@ -14,5 +22,6 @@ export const site = {
     youtube: 'https://www.youtube.com/@carter.hughes',
     alltrails: 'https://www.alltrails.com/members/carter-hughes-1',
     inaturalist: 'https://www.inaturalist.org/people/carterhughes286',
+    goodreads: goodreadsProfileUrl,
   },
 } as const;

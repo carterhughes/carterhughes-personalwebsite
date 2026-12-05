@@ -28,7 +28,7 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
         <div>
           <h2 class="section-heading">Recent work</h2>
           <p class="section-intro">
-            Writing, projects, and presentations about data, parks, and mapping.
+            Writing, projects, and presentations about civic tech, data engineering, and spatial analytics.
           </p>
         </div>
       </div>
@@ -96,6 +96,14 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
     align-items: end;
     justify-content: space-between;
     gap: 2rem;
+  }
+
+  .section-header > div {
+    width: 100%;
+  }
+
+  .section-header .section-intro {
+    max-width: none;
   }
 
   .section-header > a {
