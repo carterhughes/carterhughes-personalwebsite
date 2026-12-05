@@ -27,7 +27,8 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: true });
   }
 
-  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const email =
+    typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     return json({ error: 'Please provide a valid email address.' }, 400);
   }
@@ -62,7 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   } catch (error) {
-    console.error('Brevo subscription request failed:', error);
+    console.error('Brevo subscription request failed.', error);
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   }
 };

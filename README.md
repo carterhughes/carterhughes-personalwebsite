@@ -32,10 +32,16 @@ Useful commands:
 npm run dev       # Start Astro in development mode
 npm run build     # Run astro check, then build
 npm run preview   # Preview the production output
+npm run og:generate # Regenerate the 1200x630 default social card
 npm run astro -- --help
 ```
 
 `npm run build` is the required verification command; it includes Astro/TypeScript/schema checks.
+
+`public/og-default.png` is committed and generated locally. Run `npm run og:generate` after
+changing the home hero in `src/components/Hero.astro`, home-level copy in `src/pages/index.astro`, or
+the brand tokens in `src/styles/tokens.css`, and commit the regenerated PNG. Generation is
+intentionally not part of the Cloudflare deployment workflow.
 
 ## Project structure
 
@@ -92,11 +98,32 @@ require `event` and `location`. The authoritative schemas are in `src/content.co
 Collection pages support URL filters such as:
 
 - `/blog/?year=2026`
-- `/projects/?role=Data%20Services%20Director`
+- `/projects/?org=Trail%20%26%20Town%20Alliance`
 - `/presentations/?event=Esri%20User%20Conference`
 - `/blog/?tag=gis`
 
 The resume is authored only in `src/content/resume/resume.md`.
+
+## Newsletter and Brevo configuration
+
+`/newsletter.xml` is a prerendered RSS feed for Brevo RSS campaigns. Only entries with
+`notify: true` and `draft: false` are included, with a 10-item maximum. Configure the RSS campaign,
+template field mapping, target list, and schedule in Brevo's web UI; use a manual/draft campaign
+first.
+
+`/api/subscribe` expects these Cloudflare Worker secrets:
+
+- `BREVO_API_KEY`
+- `BREVO_LIST_ID`
+
+For local development, copy `.env.example` to `.env` and fill in only the values you need. The
+deployed Worker should receive the runtime values as Cloudflare secrets, not environment files.
+
+For Brevo MCP in GitHub Copilot, set `BREVO_MCP_KEY` in the environment where VS Code starts. The
+root `.mcp.json` references that variable, while `.vscode/mcp.json` remains as a compatibility
+format that prompts for the key. Cline has a separate global `cline_mcp_settings.json`; add the
+Brevo server there with `type: "streamableHttp"` and do not assume root MCP changes are inherited.
+The key grants full Brevo account read/write access.
 
 ## Spotify configuration
 

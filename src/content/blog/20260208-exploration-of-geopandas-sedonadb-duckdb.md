@@ -10,6 +10,7 @@ links:
 tags: ["spatial", "data engineering", "geopandas", "sedonadb", "duckdb"]
 draft: false
 featured: true
+notify: true
 ---
 
 I had been itching to try [SedonaDB](https://sedona.apache.org/latest/blog/2025/09/24/introducing-sedonadb-a-single-node-analytical-database-engine-with-geospatial-as-a-first-class-citizen/) from [Apache Sedona](https://sedona.apache.org/) since its release last year. SedonaDB is a single-node analytical database engine. In other words, it is a database you can spin up on an individual computer, such as a laptop, for data analysis and much more.

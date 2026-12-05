@@ -25,7 +25,7 @@ const socialProfiles = [
   {
     name: 'Facebook',
     icon: 'facebook',
-    href: site.social.facebook,
+    href: '/go/facebook',
     description:
       'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
   },
@@ -33,7 +33,7 @@ const socialProfiles = [
     name: 'Instagram',
     icon: 'instagram',
     handle: '@cart3rhugh3s',
-    href: site.social.instagram,
+    href: '/go/instagram',
     description:
       'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
   },
@@ -41,14 +41,14 @@ const socialProfiles = [
     name: 'YouTube',
     icon: 'youtube',
     handle: '@carter.hughes',
-    href: site.social.youtube,
+    href: '/go/youtube',
     description:
       'Conference talks, technical presentations, and occasional outdoor videos.',
   },
   {
     name: 'AllTrails',
     icon: 'alltrails',
-    href: site.social.alltrails,
+    href: '/go/alltrails',
     description:
       'Recorded hikes and saved routes around Harpers Ferry, Bolivar, and nearby parks.',
   },
@@ -56,7 +56,7 @@ const socialProfiles = [
     name: 'iNaturalist',
     icon: 'inaturalist',
     handle: '@carterhughes286',
-    href: site.social.inaturalist,
+    href: '/go/inaturalist',
     description:
       'Plant and wildlife observations recorded in the field.',
   },
@@ -96,7 +96,7 @@ const reasons = [
   <div class="connect-page">
     <section class="section shell connect-hero" aria-labelledby="connect-title">
       <div class="hero-copy">
-        <h1 id="connect-title">Get in touch.</h1>
+        <h1 id="connect-title">Get in touch</h1>
         <div class="reason-list">
           {
             reasons.map((reason) => (
@@ -110,7 +110,7 @@ const reasons = [
         <div class="hero-actions">
           <a class="button" href={`mailto:${site.email}`}>Contact me</a>
           <a class="button button--secondary" href="#socials-title">Follow me</a>
-          <a class="button button--secondary" href="/resume">View my resume</a>
+          <a class="button button--tertiary" href="/resume">View my resume</a>
         </div>
       </div>
     </section>
@@ -171,6 +171,10 @@ const reasons = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+
+  .section-copy .section-intro {
+    max-width: none;
   }
 
   .profile-handle {

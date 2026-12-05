@@ -24,9 +24,9 @@ const { Content } = await render(project);
     <header class="detail-header">
       <a class="back-link" href="/projects">← All projects</a>
       <p class="eyebrow">
-        <a href={`/projects/?role=${encodeURIComponent(project.data.role)}`}>{project.data.role}</a>
-        <span aria-hidden="true"> · </span>
         <a href={`/projects/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={`/projects/?org=${encodeURIComponent(project.data.org)}`}>{project.data.org}</a>
       </p>
       <h1>{project.data.title}</h1>
       <p class="dek">{project.data.description}</p>

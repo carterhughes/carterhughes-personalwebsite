@@ -251,17 +251,6 @@ function proxiedPhotoUrl(photoUrl: string): string {
             to family and friends.
           </p>
         </div>
-        {
-          SHARED_PET_ALBUM_URL && (
-            <a
-              href={SHARED_PET_ALBUM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View full album on Google Photos <span aria-hidden="true">→</span>
-            </a>
-          )
-        }
       </div>
 
       {
@@ -330,7 +319,11 @@ function proxiedPhotoUrl(photoUrl: string): string {
 
 <style>
   .pets-intro {
-    max-width: var(--measure-copy);
+    max-width: none;
+  }
+
+  .pets-intro .section-intro {
+    max-width: none;
   }
 
   .pet-section,
@@ -491,13 +484,8 @@ function proxiedPhotoUrl(photoUrl: string): string {
     gap: 1.5rem;
   }
 
-  .gallery-header > a {
-    flex: 0 0 auto;
-    font-weight: 700;
-  }
-
   .gallery-note {
-    max-width: 40rem;
+    max-width: none;
     margin-top: 0.65rem;
     color: var(--color-text-muted);
     font-size: 0.95rem;

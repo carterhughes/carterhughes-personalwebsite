@@ -9,6 +9,7 @@ location: "San Diego, California"
 tags: ["azure", "gis", "arcgis", "arcgis data pipelines", "data engineering", "public sector", "montgomery parks"]
 draft: false
 featured: true
+notify: true
 links:
   - label: "Presentation slides"
     url: "https://docs.google.com/presentation/d/1B3W0lqd8k3kIKgfSIyjDV5FJd1rGMWWj/edit?usp=sharing&ouid=100919643098179983960&rtpof=true&sd=true"
