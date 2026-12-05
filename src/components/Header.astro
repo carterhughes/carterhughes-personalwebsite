@@ -1,4 +1,6 @@
 ---
+import SiteSearch from '@/components/SiteSearch.astro';
+
 const links = [
   { href: '/connect', label: 'Connect' },
   { href: '/projects', label: 'Projects' },
@@ -32,6 +34,9 @@ const isActive = (href: string) =>
     </a>
     <nav class="primary-nav" aria-label="Primary navigation">
       <ul>
+        <li class="search-nav-item">
+          <SiteSearch id="desktop-site-search" />
+        </li>
         {
           links.map((link) => (
             <li>
@@ -84,6 +89,9 @@ const isActive = (href: string) =>
         </summary>
         <nav aria-label="Mobile navigation">
           <ul>
+            <li class="mobile-search-nav-item">
+              <SiteSearch id="mobile-site-search" />
+            </li>
             {
               links.map((link) => (
                 <li>

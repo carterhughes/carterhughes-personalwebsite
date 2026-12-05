@@ -1,0 +1,350 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="site-search" role="search" data-site-search>
+  <label class="sr-only" for={id}>Search the website</label>
+  <div class="search-control">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m16 16 4 4"></path>
+    </svg>
+    <input
+      id={id}
+      type="search"
+      name="site-search"
+      placeholder="Search"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls={`${id}-results`}
+      aria-expanded="false"
+      role="combobox"
+    />
+  </div>
+  <div class="search-results-panel" hidden>
+    <p class="search-summary" role="status" aria-live="polite"></p>
+    <ul class="search-results" id={`${id}-results`} role="listbox"></ul>
+  </div>
+</div>
+
+<script>
+  interface SearchItem {
+    title: string;
+    description: string;
+    href: string;
+    category: string;
+    searchText: string;
+  }
+
+  let searchItemsPromise: Promise<SearchItem[]> | null = null;
+
+  const loadSearchItems = () => {
+    searchItemsPromise ??= fetch('/search.json').then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`Search index request failed with status ${response.status}`);
+      }
+
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) {
+        throw new Error('Search index response was not an array');
+      }
+      return data as SearchItem[];
+    });
+    return searchItemsPromise;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-site-search]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('input[type="search"]');
+    const panel = root.querySelector<HTMLElement>('.search-results-panel');
+    const results = root.querySelector<HTMLUListElement>('.search-results');
+    const summary = root.querySelector<HTMLElement>('.search-summary');
+    if (!input || !panel || !results || !summary) return;
+
+    let items: SearchItem[] = [];
+    let visibleItems: SearchItem[] = [];
+    let activeIndex = -1;
+    let renderVersion = 0;
+
+    const setActiveItem = (index: number) => {
+      const links = [...results.querySelectorAll<HTMLAnchorElement>('a')];
+      links.forEach((link, linkIndex) => {
+        const isActive = linkIndex === index;
+        link.classList.toggle('is-active', isActive);
+        link.setAttribute('aria-selected', String(isActive));
+      });
+      activeIndex = index;
+    };
+
+    const closeResults = () => {
+      panel.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      setActiveItem(-1);
+    };
+
+    const openResults = () => {
+      panel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+
+    const scoreItem = (item: SearchItem, query: string, terms: string[]) => {
+      if (!terms.every((term) => item.searchText.includes(term))) return 0;
+
+      const title = item.title.toLocaleLowerCase();
+      let score = 1;
+      if (title === query) score += 100;
+      if (title.startsWith(query)) score += 60;
+      if (title.includes(query)) score += 35;
+      if (item.description.toLocaleLowerCase().includes(query)) score += 10;
+      if (item.category.toLocaleLowerCase().includes(query)) score += 5;
+      return score;
+    };
+
+    const renderResults = async () => {
+      const version = ++renderVersion;
+      const query = input.value.trim().toLocaleLowerCase();
+      if (query.length === 0) {
+        closeResults();
+        results.replaceChildren();
+        summary.textContent = '';
+        visibleItems = [];
+        return;
+      }
+
+      if (items.length === 0) {
+        results.replaceChildren();
+        summary.textContent = 'Searching...';
+        openResults();
+        try {
+          items = await loadSearchItems();
+        } catch (error) {
+          searchItemsPromise = null;
+          console.error('Unable to load the site search index.', error);
+          if (version !== renderVersion) return;
+          visibleItems = [];
+          summary.textContent = 'Search is unavailable. Please try again.';
+          openResults();
+          return;
+        }
+        if (version !== renderVersion) return;
+      }
+
+      const terms = query.split(/\s+/).filter(Boolean);
+      visibleItems = items
+        .map((item) => ({ item, score: scoreItem(item, query, terms) }))
+        .filter(({ score }) => score > 0)
+        .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
+        .slice(0, 8)
+        .map(({ item }) => item);
+
+      results.replaceChildren(
+        ...visibleItems.map((item, index) => {
+          const listItem = document.createElement('li');
+          listItem.setAttribute('role', 'presentation');
+
+          const link = document.createElement('a');
+          link.id = `${input.id}-result-${index}`;
+          link.href = item.href;
+          link.setAttribute('role', 'option');
+          link.setAttribute('aria-selected', 'false');
+
+          const text = document.createElement('span');
+          text.className = 'result-title';
+          text.textContent = item.title;
+
+          const meta = document.createElement('span');
+          meta.className = 'result-meta';
+          meta.textContent = item.category;
+
+          const description = document.createElement('span');
+          description.className = 'result-description';
+          description.textContent = item.description;
+
+          link.append(text, meta, description);
+          listItem.append(link);
+          return listItem;
+        }),
+      );
+
+      summary.textContent =
+        visibleItems.length === 0
+          ? 'No results found.'
+          : `${visibleItems.length} ${visibleItems.length === 1 ? 'result' : 'results'}`;
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      openResults();
+    };
+
+    input.addEventListener('input', renderResults);
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) renderResults();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeResults();
+        input.blur();
+        return;
+      }
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (visibleItems.length === 0) return;
+        event.preventDefault();
+        const offset = event.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex = (activeIndex + offset + visibleItems.length) % visibleItems.length;
+        setActiveItem(nextIndex);
+        input.setAttribute('aria-activedescendant', `${input.id}-result-${nextIndex}`);
+        return;
+      }
+
+      if (event.key === 'Enter' && activeIndex >= 0) {
+        event.preventDefault();
+        window.location.assign(visibleItems[activeIndex].href);
+      }
+    });
+    results.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof HTMLAnchorElement) event.preventDefault();
+    });
+    results.addEventListener('click', (event) => {
+      if (event.target instanceof Element) {
+        const link = event.target.closest<HTMLAnchorElement>('a');
+        if (link) window.location.assign(link.href);
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !root.contains(event.target)) closeResults();
+    });
+  });
+</script>
+
+<style>
+  .site-search {
+    position: relative;
+    width: clamp(8.5rem, 13vw, 11.5rem);
+  }
+
+  .search-control {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+
+  .search-control:focus-within {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 20%, transparent);
+  }
+
+  .search-control svg {
+    width: 1rem;
+    margin-left: 0.75rem;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-linecap: round;
+    stroke-width: 1.75;
+  }
+
+  .search-control input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 0.48rem 0.75rem 0.48rem 0.45rem;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 0.85rem;
+  }
+
+  .search-control input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .search-results-panel {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 50%;
+    z-index: 30;
+    width: min(24rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+    border: 1px solid var(--color-border);
+    border-radius: 0.9rem;
+    padding: 0.5rem;
+    background: var(--color-surface);
+    box-shadow: 0 1rem 3rem -1.25rem var(--color-shadow);
+  }
+
+  .search-summary {
+    padding: 0.25rem 0.65rem 0.45rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .search-results {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .search-results a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.75rem;
+    border-radius: 0.6rem;
+    padding: 0.65rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .search-results a:hover,
+  .search-results a.is-active {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-text);
+  }
+
+  .result-title {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .result-meta {
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .result-description {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    margin-top: 0.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  @media (max-width: 760px) {
+    .site-search {
+      width: 100%;
+      margin-bottom: 0.35rem;
+    }
+
+    .search-results-panel {
+      top: calc(100% + 0.35rem);
+      left: 0;
+      width: min(22rem, calc(100vw - 3rem));
+      transform: none;
+    }
+  }
+</style>
