@@ -2,8 +2,7 @@ import { site } from '@/config/site';
 
 export const trackedLinks = {
   resume: '/resume',
-  github: site.social.github,
-  linkedin: site.social.linkedin,
+  ...site.social,
 } as const;
 
 export type TrackedLinkSlug = keyof typeof trackedLinks;
