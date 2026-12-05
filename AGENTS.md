@@ -224,6 +224,14 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Add official Astro integrations with npm and Astro's `astro add` command, for example
   `npm exec -- astro add @astrojs/cloudflare`; do not install official integrations with ad hoc
   package commands.
+- Keep `tools/og-config.mjs` as the authored inputs for the default Open Graph image. When home
+  hero copy, identity assets, or brand tokens change, update that config and run the
+  `npm run og:generate` task. Commit the generated `public/og-default.png`; do not add image
+  generation to deployment CI.
+- Expose project npm scripts and repository-developed command-line tools through
+  `.vscode/tasks.json`. When adding or renaming an npm script or tool under `tools/`, add or update
+  its VS Code task in the same change and keep the task's label/action aligned with the documented
+  command.
 - Inspect `wrangler.jsonc` before changing runtime behavior. It currently defines only the Worker
   name and compatibility date: there are no configured bindings and `nodejs_compat` is not enabled.
   Avoid Node.js-only APIs in Worker code unless a deliberate compatibility change is made and

@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "dev",
+      "label": "npm: dev",
+      "detail": "Start the Astro development server",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "build",
+      "label": "npm: build",
+      "detail": "Run Astro checks and create a production build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "preview",
+      "label": "npm: preview",
+      "detail": "Preview the production build",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "og:generate",
+      "label": "npm: og:generate",
+      "detail": "Regenerate public/og-default.png from tools/og-config.mjs",
+      "problemMatcher": []
+    },
+    {
+      "type": "shell",
+      "label": "tools: Spotify refresh token",
+      "detail": "Run the repository Spotify refresh-token helper",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\get_spotify_refresh_token.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
