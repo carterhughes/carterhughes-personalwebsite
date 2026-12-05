@@ -10,21 +10,21 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
 
 <BaseLayout
   title="Reads | Carter Hughes"
-  description="Books Carter Hughes is currently reading and recently finished, synced from Goodreads."
+  description="Books Carter Hughes is currently reading and highlighting on Goodreads."
 >
   <section class="section shell reads-page">
     <header class="reads-header">
       <div>
         <h1 class="section-heading">What I’m reading</h1>
         <p class="section-intro">
-          Books I am currently reading and recent reads from Goodreads.
+          Books I am currently reading and highlighting on Goodreads.
         </p>
       </div>
       <p class="sync-meta">
         {
           lastSynced
-            ? `Synced ${lastSynced} · ${reads.counts.read} finished`
-            : `${reads.counts.read} finished · Goodreads sync pending`
+            ? `Synced ${lastSynced} · ${reads.counts.read} highlights`
+            : `${reads.counts.read} highlights · Goodreads sync pending`
         }
       </p>
     </header>
@@ -82,10 +82,10 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
       }
     </section>
 
-    <section class="reads-section" aria-labelledby="finished-reads-heading">
+    <section class="reads-section" aria-labelledby="highlighted-reads-heading">
       <div class="section-row">
         <div>
-          <h2 id="finished-reads-heading">Recently finished</h2>
+          <h2 id="highlighted-reads-heading">Bookshelf highlights</h2>
         </div>
         <span class="section-count">{reads.read.length}</span>
       </div>
@@ -146,7 +146,7 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
             })}
           </div>
         ) : (
-          <p class="empty-state">No finished books have been synced yet.</p>
+          <p class="empty-state">No bookshelf highlights have been synced yet.</p>
         )
       }
     </section>

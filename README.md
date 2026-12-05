@@ -5,8 +5,8 @@ printable resume, and live podcast listening page.
 
 The production site is an Astro application deployed to a Cloudflare Worker. Authored content is
 stored as Git-backed Markdown/MDX in `src/content/`; all content pages and RSS are prerendered.
-The `/reads` page is prerendered from a Goodreads dataset refreshed during builds, while only
-`/listens` renders on demand to retrieve current Spotify podcast data.
+The `/reads` page is prerendered from public Goodreads profile data refreshed during builds, while
+only `/listens` renders on demand to retrieve current Spotify podcast data.
 
 ## Tech stack
 
@@ -74,7 +74,7 @@ Architecture and contribution rules live in `AGENTS.md`. Delivery status and fut
 | `/presentations/:slug` | Static | Presentation details and resources |
 | `/resume` | Static | Printable resume rendered from one Markdown entry |
 | `/rss.xml` | Static | RSS feed for published blog posts |
-| `/reads` | Static | Currently reading and recently finished books |
+| `/reads` | Static | Currently reading and bookshelf highlights |
 | `/listens` | Server-rendered | Current podcast, recent episodes, and saved shows |
 
 ## Authoring content
@@ -160,8 +160,10 @@ an explicit unavailable state rather than exposing an error to the client bundle
 ## Goodreads configuration
 
 `/reads` is generated from `src/data/reads.json`. `npm run build` runs `npm run sync:reads` first
-and refreshes the file from the public Goodreads `currently-reading` and `read` shelf RSS feeds.
-The public Goodreads user ID and profile URL are defined once in `src/config/site.ts`.
+and refreshes the file from the currently-reading and featured bookshelf sections of the public
+Goodreads profile. The public Goodreads user ID and profile URL are defined once in
+`src/config/site.ts`. Goodreads does not reliably expose the `currently-reading` and `read` shelf
+RSS endpoints without a private feed key, so the public profile is used instead.
 
 Run a refresh locally with:
 

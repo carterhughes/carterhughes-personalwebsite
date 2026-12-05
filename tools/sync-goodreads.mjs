@@ -5,7 +5,6 @@ import { site } from '../src/config/site.ts';
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const OUTPUT_PATH = resolve(dirname(SCRIPT_PATH), '../src/data/reads.json');
-const USER_ID = site.goodreads.userId;
 
 const NAMED_ENTITIES = {
   amp: '&',
@@ -79,6 +78,84 @@ function stripQueryParams(url) {
   }
 }
 
+function absoluteGoodreadsUrl(url) {
+  if (!url) return '';
+  return new URL(url, site.goodreads.profileUrl).href.split('?')[0];
+}
+
+function splitBookLabel(label) {
+  const separator = label.lastIndexOf(' by ');
+  if (separator === -1) return { title: label, author: '' };
+
+  return {
+    title: label.slice(0, separator).trim(),
+    author: label.slice(separator + 4).replace(/\s+/g, ' ').trim(),
+  };
+}
+
+function createProfileBook({ href, title, author, coverUrl, shelves }) {
+  const link = absoluteGoodreadsUrl(href);
+  const bookId = link.match(/\/book\/show\/(\d+)/)?.[1] ?? '';
+
+  return {
+    bookId,
+    title: title.replace(/\s+/g, ' ').trim(),
+    author,
+    link,
+    isbn: null,
+    coverUrl: upscaleCoverUrl(absoluteGoodreadsUrl(coverUrl)),
+    userRating: 0,
+    averageRating: null,
+    publishedYear: null,
+    pages: null,
+    readAt: null,
+    addedAt: null,
+    shelves,
+    review: null,
+  };
+}
+
+export function parseProfileHtml(html) {
+  const currentSection =
+    html.match(
+      /id="currentlyReadingReviews"[\s\S]*?<div class="Updates no_border">([\s\S]*?)<div class="bigBoxBottom">/i
+    )?.[1] ?? '';
+  const currentMatches = [
+    ...currentSection.matchAll(
+      /class="firstcol"[\s\S]*?href="([^"]+)"[^>]*><img[^>]+src="([^"]+)"[\s\S]*?class="bookTitle"[^>]*>([^<]+)<\/a>[\s\S]*?class="authorName"[^>]*>([^<]+)<\/a>/gi
+    ),
+  ];
+  const currentlyReading = currentMatches.map((match) =>
+    createProfileBook({
+      href: match[1],
+      coverUrl: match[2],
+      title: decodeEntities(match[3]),
+      author: decodeEntities(match[4]).replace(/\s+/g, ' ').trim(),
+      shelves: ['currently-reading'],
+    })
+  );
+
+  const featuredSection =
+    html.match(/id="featured_shelf"([\s\S]*?)<div class="bigBoxBottom"/i)?.[1] ?? '';
+  const highlightMatches = [
+    ...featuredSection.matchAll(
+      /<a href="([^"]+)"><img[^>]+alt="([^"]+)"[^>]+src="([^"]+)"/gi
+    ),
+  ];
+  const read = highlightMatches.map((match) => {
+    const { title, author } = splitBookLabel(decodeEntities(match[2]));
+    return createProfileBook({
+      href: match[1],
+      coverUrl: match[3],
+      title,
+      author,
+      shelves: ['read', 'favorites'],
+    });
+  });
+
+  return { currentlyReading, read };
+}
+
 export function parseShelfXml(xml, fallbackShelf) {
   const items = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) ?? [];
 
@@ -112,30 +189,25 @@ export function parseShelfXml(xml, fallbackShelf) {
   });
 }
 
-async function fetchShelf(shelf) {
-  const url = new URL(`https://www.goodreads.com/review/list_rss/${USER_ID}`);
-  url.searchParams.set('shelf', shelf);
-  url.searchParams.set('sort', shelf === 'read' ? 'date_read' : 'date_updated');
-  url.searchParams.set('order', 'd');
-
-  const response = await fetch(url, {
+async function fetchPublicProfile() {
+  const response = await fetch(site.goodreads.profileUrl, {
     headers: {
-      Accept: 'application/rss+xml, application/xml, text/xml',
+      Accept: 'text/html',
       'User-Agent': 'carterhughes.dev-reads-sync/1.0 (+https://carterhughes.dev)',
     },
     signal: AbortSignal.timeout(20_000),
   });
 
   if (!response.ok) {
-    throw new Error(`Goodreads RSS request failed for shelf "${shelf}": HTTP ${response.status}`);
+    throw new Error(`Goodreads profile request failed: HTTP ${response.status}`);
   }
 
-  const xml = await response.text();
-  if (!/<rss(?:\s[^>]*)?>/i.test(xml)) {
-    throw new Error(`Goodreads returned an invalid RSS response for shelf "${shelf}"`);
+  const html = await response.text();
+  if (!html.includes('currentlyReadingReviews') && !html.includes('featured_shelf')) {
+    throw new Error('Goodreads returned an unrecognized public profile response');
   }
 
-  return parseShelfXml(xml, shelf);
+  return parseProfileHtml(html);
 }
 
 async function hasValidFallback() {
@@ -149,13 +221,10 @@ async function hasValidFallback() {
 
 export async function syncReads() {
   try {
-    const [currentlyReading, read] = await Promise.all([
-      fetchShelf('currently-reading'),
-      fetchShelf('read'),
-    ]);
+    const { currentlyReading, read } = await fetchPublicProfile();
     const payload = {
       updatedAt: new Date().toISOString(),
-      source: 'goodreads-rss',
+      source: 'goodreads-profile',
       counts: {
         currentlyReading: currentlyReading.length,
         read: read.length,
@@ -167,7 +236,7 @@ export async function syncReads() {
     await mkdir(dirname(OUTPUT_PATH), { recursive: true });
     await writeFile(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
     console.log(
-      `Synced Goodreads shelves to ${OUTPUT_PATH} (${currentlyReading.length} currently reading, ${read.length} read).`
+      `Synced the public Goodreads profile to ${OUTPUT_PATH} (${currentlyReading.length} currently reading, ${read.length} bookshelf highlights).`
     );
   } catch (error) {
     console.error('Goodreads sync failed:', error instanceof Error ? error.message : error);

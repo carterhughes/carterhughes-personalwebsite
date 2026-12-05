@@ -1,5 +1,6 @@
-const goodreadsUserId = '196791379-carter-hughes';
-const goodreadsProfileUrl = `https://www.goodreads.com/user/show/${goodreadsUserId}`;
+const goodreadsUserId = '196791379';
+const goodreadsProfileUrl =
+  `https://www.goodreads.com/user/show/${goodreadsUserId}-carter-hughes`;
 
 export const site = {
   name: 'Carter Hughes',
