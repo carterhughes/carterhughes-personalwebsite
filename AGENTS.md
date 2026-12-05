@@ -24,10 +24,12 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 - Deploy through `@astrojs/cloudflare` to a Cloudflare Worker with Wrangler.
 - The Astro output mode is `server`. Individual content routes must explicitly opt into static
   prerendering.
-- Prerender `/`, `/blog/**`, `/projects/**`, `/presentations/**`, `/resume`, and `/rss.xml`.
-- `/listens` is the only server-rendered page. There is currently no public JSON API endpoint.
-- Keep runtime secrets available only to the Worker. Never expose Spotify credentials in HTML,
-  client scripts, imported client modules, or repository files.
+- Prerender `/`, `/blog/**`, `/projects/**`, `/presentations/**`, `/resume`, `/rss.xml`, and
+  `/newsletter.xml`.
+- `/listens` and `/api/subscribe` are server-rendered. The subscription endpoint is the only
+  public JSON mutation endpoint.
+- Keep runtime secrets available only to the Worker. Never expose Spotify or Brevo credentials in
+  HTML, client scripts, imported client modules, or repository files.
 - Do not introduce a database or Supabase into this website without an explicit request for a
   stateful feature. Project content may describe databases used by other projects; that is not
   an instruction to add them here.
@@ -67,8 +69,10 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │   │   ├── presentations/
 │   │   ├── index.astro
 │   │   ├── listens.astro
+│   │   ├── newsletter.xml.ts
 │   │   ├── resume.astro
-│   │   └── rss.xml.ts
+│   │   ├── rss.xml.ts
+│   │   └── api/subscribe.ts
 │   └── styles/
 │       ├── tokens.css
 │       ├── global.css
@@ -100,6 +104,7 @@ Shared fields for blog, project, and presentation entries:
 - `tags`: string array, defaulting to `[]`
 - `draft`: boolean, defaulting to `false`
 - `featured`: boolean, defaulting to `false`
+- `notify`: boolean, defaulting to `false`
 
 Collection-specific fields:
 
@@ -175,6 +180,17 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Detail routes use `render()`, shared `content-detail.css`, tags, and labeled external links.
 - On mobile, place the prose before supporting tags and links via
   `syncContentDetailOrder.ts`; preserve the content's accessible reading order and heading structure.
+- `/newsletter.xml` includes only non-draft entries with `notify: true`, newest first, capped at 10
+  items. Each item has a stable absolute URL/GUID, title, description, publication date, and tags.
+
+### Newsletter subscriptions
+
+- `SubscribeForm.astro` submits JSON to `/api/subscribe`; Brevo API credentials and list targeting
+  remain server-side.
+- `BREVO_API_KEY` and `BREVO_LIST_ID` are Worker secrets. `BREVO_MCP_KEY` is a local MCP credential
+  only and must never be referenced by browser or Worker application code.
+- Keep explicit unavailable and failure states. Never present Brevo failures as successful
+  subscriptions or expose provider responses to the browser.
 
 ### Resume
 
@@ -232,10 +248,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   `.vscode/tasks.json`. When adding or renaming an npm script or tool under `tools/`, add or update
   its VS Code task in the same change and keep the task's label/action aligned with the documented
   command.
-- Inspect `wrangler.jsonc` before changing runtime behavior. It currently defines only the Worker
-  name and compatibility date: there are no configured bindings and `nodejs_compat` is not enabled.
-  Avoid Node.js-only APIs in Worker code unless a deliberate compatibility change is made and
-  validated.
+- Inspect `wrangler.jsonc` before changing runtime behavior. It defines the Worker deployment,
+  compatibility date, and `LINK_CLICKS` KV binding; `nodejs_compat` is not enabled. Avoid Node.js-only
+  APIs in Worker code unless a deliberate compatibility change is made and validated.
 - The GitHub Actions workflow deploys `main` with Wrangler and requires
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Spotify runtime values are `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and
@@ -244,36 +259,27 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - `tools/get_spotify_refresh_token.ps1` reads client values from an ignored `.env`; its redirect
   URI must be registered in the Spotify application.
 
-## 10. Agent MCP Setup
+## 10. Agent MCP Setup and Newsletter Safety
 
-VS Code GitHub Copilot reads the repository-scoped servers in `.vscode/mcp.json`. That file uses
-the top-level `servers` schema and contains the Astro and Cloudflare documentation servers.
+Keep shared engineering and newsletter behavior in this file and `.agents/skills/`. Do not duplicate
+behavioral instructions across client-specific MCP configuration.
 
-Cline does not read `.vscode/mcp.json`; it reads the global `cline_mcp_settings.json` file and
-expects the top-level `mcpServers` schema. Cline contributors can add the same repository-relevant
-documentation servers to their local Cline configuration with:
+GitHub Copilot in VS Code reads the current root `.mcp.json` format with a top-level `mcpServers`
+key. `.vscode/mcp.json` is maintained as the legacy `servers` compatibility format. Both may define
+Brevo at `https://mcp.brevo.com/v1/brevo/mcp`; headers must reference `BREVO_MCP_KEY` through a
+client-supported environment/input reference, never a committed value.
 
-```bash
-cline mcp add astro-docs https://mcp.docs.astro.build/mcp --transport http --yes
-cline mcp add cloudflare-docs https://docs.mcp.cloudflare.com/mcp --transport http --yes
-```
+Cline reads a separate global `cline_mcp_settings.json` and uses a top-level `mcpServers` key.
+Configure its Brevo entry with `type: "streamableHttp"` and the same URL. Updating repository MCP
+files does not update Cline, so Cline configuration must be maintained independently.
 
-Equivalent JSON entries for `cline_mcp_settings.json` are:
+The Brevo RSS campaign integration itself is configured in the Brevo web UI. Publish an item at
+least one hour before a scheduled RSS check, configure the target list and field mapping there,
+and verify a manual/draft campaign before enabling automatic sending.
 
-```json
-{
-  "mcpServers": {
-    "astro-docs": {
-      "type": "http",
-      "url": "https://mcp.docs.astro.build/mcp"
-    },
-    "cloudflare-docs": {
-      "type": "http",
-      "url": "https://docs.mcp.cloudflare.com/mcp"
-    }
-  }
-}
-```
+Brevo MCP reads of lists, contacts, templates, drafts, and campaigns are allowed. Always obtain
+explicit human confirmation before sending or scheduling a live email, changing a live schedule,
+or creating, updating, or deleting a contact.
 
-Keep these settings in each Cline user's local configuration unless the team deliberately adopts
-a shared Cline configuration mechanism. Do not copy or commit credentials into either MCP file.
+Keep `BREVO_MCP_KEY` in an ignored `.env` or the client process environment. Do not copy or commit
+the key into either repository MCP file or Cline's global settings.

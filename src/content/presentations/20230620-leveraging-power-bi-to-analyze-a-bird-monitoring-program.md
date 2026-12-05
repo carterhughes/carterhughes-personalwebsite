@@ -9,6 +9,7 @@ location: "Online"
 tags: ["power bi", "bird monitoring", "arcgis online", "public sector", "montgomery parks"]
 draft: false
 featured: true
+notify: true
 links:
   - label: "Presentation recording"
     url: "https://youtu.be/-MILM8AO4Dc?si=8LSAnasDoi7B25rH"

@@ -104,6 +104,27 @@ Collection pages support URL filters such as:
 
 The resume is authored only in `src/content/resume/resume.md`.
 
+## Newsletter and Brevo configuration
+
+`/newsletter.xml` is a prerendered RSS feed for Brevo RSS campaigns. Only entries with
+`notify: true` and `draft: false` are included, with a 10-item maximum. Configure the RSS campaign,
+template field mapping, target list, and schedule in Brevo's web UI; use a manual/draft campaign
+first.
+
+`/api/subscribe` expects these Cloudflare Worker secrets:
+
+- `BREVO_API_KEY`
+- `BREVO_LIST_ID`
+
+For local development, copy `.env.example` to `.env` and fill in only the values you need. The
+deployed Worker should receive the runtime values as Cloudflare secrets, not environment files.
+
+For Brevo MCP in GitHub Copilot, set `BREVO_MCP_KEY` in the environment where VS Code starts. The
+root `.mcp.json` references that variable, while `.vscode/mcp.json` remains as a compatibility
+format that prompts for the key. Cline has a separate global `cline_mcp_settings.json`; add the
+Brevo server there with `type: "streamableHttp"` and do not assume root MCP changes are inherited.
+The key grants full Brevo account read/write access.
+
 ## Spotify configuration
 
 `/listens` expects these Worker variables:

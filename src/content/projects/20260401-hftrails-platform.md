@@ -9,6 +9,7 @@ links:
     url: "https://hftrails.com/"
 featured: true
 draft: false
+notify: true
 tags: ["gis", "community mapping", "arcgis sdk for javascript", "astro", "supabase", "cloudflare", "volunteer stewardship", "trail management"]
 ---
 

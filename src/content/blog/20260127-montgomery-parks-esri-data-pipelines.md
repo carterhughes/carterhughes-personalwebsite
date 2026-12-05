@@ -12,6 +12,7 @@ links:
 tags: ["gis", "arcgis", "data engineering", "azure", "public sector"]
 draft: false
 featured: true
+notify: true
 ---
 
 My work at [Montgomery Parks](https://montgomeryparks.org/) was featured in an [Esri case study](https://www.esri.com/en-us/lg/product/stories/montgomery-county-parks-department-case-study) and shared in the January 2026 issue of ArcWatch.
