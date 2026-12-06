@@ -9,9 +9,6 @@ export const prerender = true;
   <section class="section shell search-page">
     <div class="search-heading">
       <h1>Search</h1>
-      <p class="section-intro">
-        Search writing, projects, presentations, resume content, etc.
-      </p>
     </div>
 
     <form class="site-search-form" role="search" data-search-page-form>
@@ -24,7 +21,7 @@ export const prerender = true;
           id="site-search-query"
           name="q"
           type="search"
-          placeholder="Search the website"
+          placeholder="Search writing, projects, presentations, resume content, etc."
           autocomplete="off"
           data-search-page-input
         />
@@ -50,6 +47,7 @@ export const prerender = true;
   if (form && input && summary && results) {
     let items: SearchItem[] = [];
     let loadPromise: Promise<SearchItem[]> | null = null;
+    let renderVersion = 0;
 
     const loadItems = () => {
       loadPromise ??= fetch('/search.json', { cache: 'no-cache' }).then(async (response) => {
@@ -65,7 +63,8 @@ export const prerender = true;
       return loadPromise;
     };
 
-    const render = async (updateHistory = false) => {
+    const render = async (historyMode?: 'push' | 'replace') => {
+      const version = ++renderVersion;
       const query = input.value.trim();
       const url = new URL(window.location.href);
       if (query) {
@@ -75,7 +74,11 @@ export const prerender = true;
         url.searchParams.delete('q');
         document.title = 'Search | Carter Hughes';
       }
-      if (updateHistory) window.history.pushState({}, '', url);
+      if (historyMode === 'push') {
+        window.history.pushState({}, '', url);
+      } else if (historyMode === 'replace') {
+        window.history.replaceState({}, '', url);
+      }
 
       if (!query) {
         summary.textContent = 'Enter a search term to see results.';
@@ -90,9 +93,11 @@ export const prerender = true;
       } catch (error) {
         loadPromise = null;
         console.error('Unable to load the site search index.', error);
+        if (version !== renderVersion) return;
         summary.textContent = 'Search is unavailable. Please try again.';
         return;
       }
+      if (version !== renderVersion) return;
 
       const matches = searchSiteItems(items, query);
       summary.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”`;
@@ -125,8 +130,9 @@ export const prerender = true;
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      render(true);
+      render('push');
     });
+    input.addEventListener('input', () => render('replace'));
     window.addEventListener('popstate', () => {
       input.value = new URL(window.location.href).searchParams.get('q') ?? '';
       render();

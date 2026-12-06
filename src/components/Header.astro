@@ -11,6 +11,7 @@ const personalLinks = Object.values(sitePages).filter(
 
 const isActive = (href: string) =>
   Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`);
+const showSiteSearch = Astro.url.pathname !== '/search' && Astro.url.pathname !== '/search/';
 ---
 
 <header class="site-header">
@@ -28,9 +29,13 @@ const isActive = (href: string) =>
     </a>
     <nav class="primary-nav" aria-label="Primary navigation">
       <ul>
-        <li class="search-nav-item">
-          <SiteSearch id="desktop-site-search" />
-        </li>
+        {
+          showSiteSearch && (
+            <li class="search-nav-item">
+              <SiteSearch id="desktop-site-search" />
+            </li>
+          )
+        }
         {
           links.map((link) => (
             <li>
@@ -83,9 +88,13 @@ const isActive = (href: string) =>
         </summary>
         <nav aria-label="Mobile navigation">
           <ul>
-            <li class="mobile-search-nav-item">
-              <SiteSearch id="mobile-site-search" />
-            </li>
+            {
+              showSiteSearch && (
+                <li class="mobile-search-nav-item">
+                  <SiteSearch id="mobile-site-search" />
+                </li>
+              )
+            }
             {
               links.map((link) => (
                 <li>
