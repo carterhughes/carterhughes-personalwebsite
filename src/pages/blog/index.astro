@@ -4,6 +4,7 @@ import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate, readingTime } from '@/lib/content';
+import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
@@ -19,7 +20,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
   .sort();
 ---
 
-<BaseLayout title="Writing | Carter Hughes" description="Technical notes and case studies on data engineering, GIS, lakehouse architecture, and public-sector systems.">
+<BaseLayout title={sitePages.writing.title} description={sitePages.writing.description}>
   <section class="section shell">
     <h1 class="section-heading">Writing</h1>
     <p class="section-intro">Technical notes and case studies in civic tech, data engineering, and spatial analytics.</p>

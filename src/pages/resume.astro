@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { getEntry, render } from 'astro:content';
+import { sitePages } from '@/config/site';
 import '@/styles/print.css';
 
 export const prerender = true;
@@ -13,7 +14,7 @@ if (!resume) {
 const { Content } = await render(resume);
 ---
 
-<BaseLayout title="Resume | Carter Hughes" description="Resume for Carter Hughes, Principal Data Engineer and Spatial Data Architect.">
+<BaseLayout title={sitePages.resume.title} description={sitePages.resume.description}>
   <section class="section shell resume-page">
     <div class="resume-actions no-print">
       <a href="/" class="back-link">← Back home</a>

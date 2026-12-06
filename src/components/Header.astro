@@ -1,19 +1,13 @@
 ---
 import SiteSearch from '@/components/SiteSearch.astro';
+import { sitePages } from '@/config/site';
 
-const links = [
-  { href: '/connect', label: 'Connect' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/blog', label: 'Writing' },
-  { href: '/presentations', label: 'Presentations' },
-  { href: '/resume', label: 'Resume' },
-];
-
-const personalLinks = [
-  { href: '/listens', label: 'Listens' },
-  { href: '/reads', label: 'Reads' },
-  { href: '/pets', label: 'Pets' },
-];
+const links = Object.values(sitePages).filter(
+  (page) => 'navigation' in page && page.navigation === 'primary',
+);
+const personalLinks = Object.values(sitePages).filter(
+  (page) => 'navigation' in page && page.navigation === 'personal',
+);
 
 const isActive = (href: string) =>
   Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`);

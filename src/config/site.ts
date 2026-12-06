@@ -25,3 +25,88 @@ export const site = {
     goodreads: goodreadsProfileUrl,
   },
 } as const;
+
+export const sitePages = {
+  home: {
+    href: '/',
+    label: 'Home',
+    title: 'Carter Hughes | Data Engineer & Spatial Data Architect',
+    description:
+      'Carter Hughes is a principal data engineer and spatial data architect working at the intersection of public lands, lakehouse platforms, GIS, and community stewardship.',
+    searchCategory: 'Page',
+  },
+  connect: {
+    href: '/connect',
+    label: 'Connect',
+    title: 'Connect | Carter Hughes',
+    description:
+      'Contact Carter Hughes about data and spatial engineering, speaking opportunities, trail stewardship, and civic technology.',
+    searchCategory: 'Page',
+    navigation: 'primary',
+  },
+  projects: {
+    href: '/projects',
+    label: 'Projects',
+    title: 'Projects | Carter Hughes',
+    description:
+      'Data engineering and geospatial projects for public-sector systems, trails, and community work.',
+    searchCategory: 'Page',
+    navigation: 'primary',
+  },
+  writing: {
+    href: '/blog',
+    label: 'Writing',
+    title: 'Writing | Carter Hughes',
+    description:
+      'Technical notes and case studies on data engineering, GIS, lakehouse architecture, and public-sector systems.',
+    searchCategory: 'Page',
+    navigation: 'primary',
+  },
+  presentations: {
+    href: '/presentations',
+    label: 'Presentations',
+    title: 'Presentations | Carter Hughes',
+    description:
+      'Conference presentations and workshops on GIS, data engineering, and public-sector technology.',
+    searchCategory: 'Page',
+    navigation: 'primary',
+  },
+  resume: {
+    href: '/resume',
+    label: 'Resume',
+    title: 'Resume | Carter Hughes',
+    description:
+      'Resume for Carter Hughes, Principal Data Engineer and Spatial Data Architect.',
+    searchCategory: 'Page',
+    navigation: 'primary',
+  },
+  listens: {
+    href: '/listens',
+    label: 'Listens',
+    title: 'Podcast Listens | Carter Hughes',
+    description:
+      'Podcast episodes and shows Carter Hughes has been listening to, powered by Spotify.',
+    searchCategory: 'Personal',
+    navigation: 'personal',
+  },
+  reads: {
+    href: '/reads',
+    label: 'Reads',
+    title: 'Reads | Carter Hughes',
+    description:
+      'Books Carter Hughes is currently reading and highlighting on Goodreads.',
+    searchCategory: 'Personal',
+    navigation: 'personal',
+  },
+  pets: {
+    href: '/pets',
+    label: 'Pets',
+    title: 'Pets | Carter Hughes',
+    description:
+      'Meet Atlas, Esri, and Lily, remember Ozark, and browse the latest photos from our shared family pets Google Photos album.',
+    searchCategory: 'Personal',
+    navigation: 'personal',
+  },
+} as const;
+
+export type SitePage = (typeof sitePages)[keyof typeof sitePages];

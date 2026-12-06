@@ -4,6 +4,7 @@ import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
+import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
@@ -18,7 +19,7 @@ const years = [...new Set(projects.map(({ data }) => data.date.getUTCFullYear())
 const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
 ---
 
-<BaseLayout title="Projects | Carter Hughes" description="Data engineering and geospatial projects for public-sector systems, trails, and community work.">
+<BaseLayout title={sitePages.projects.title} description={sitePages.projects.description}>
   <section class="section shell">
     <h1 class="section-heading">Projects</h1>
     <p class="section-intro">Project work in civic tech, data engineering, and spatial analytics.</p>

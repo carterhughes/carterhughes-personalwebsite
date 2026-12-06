@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { sitePages, type SitePage } from '@/config/site';
 
 export interface SiteSearchItem {
   title: string;
@@ -8,63 +9,6 @@ export interface SiteSearchItem {
   searchText: string;
 }
 
-const staticPages: Omit<SiteSearchItem, 'searchText'>[] = [
-  {
-    title: 'Home',
-    description: 'Data engineering, spatial analytics, and community work.',
-    href: '/',
-    category: 'Page',
-  },
-  {
-    title: 'Writing',
-    description: 'Technical notes and case studies in civic tech, data engineering, and spatial analytics.',
-    href: '/blog',
-    category: 'Page',
-  },
-  {
-    title: 'Projects',
-    description: 'Project work in civic tech, data engineering, and spatial analytics.',
-    href: '/projects',
-    category: 'Page',
-  },
-  {
-    title: 'Presentations',
-    description: 'Conference talks and workshops on civic tech, data engineering, and spatial analytics.',
-    href: '/presentations',
-    category: 'Page',
-  },
-  {
-    title: 'Resume',
-    description: 'Professional experience, education, and community involvement.',
-    href: '/resume',
-    category: 'Page',
-  },
-  {
-    title: 'Connect',
-    description: 'Contact details and social links for Carter Hughes.',
-    href: '/connect',
-    category: 'Page',
-  },
-  {
-    title: 'Listens',
-    description: 'Recently played podcasts and saved shows.',
-    href: '/listens',
-    category: 'Personal',
-  },
-  {
-    title: 'Reads',
-    description: 'Reading activity and recently finished books.',
-    href: '/reads',
-    category: 'Personal',
-  },
-  {
-    title: 'Pets',
-    description: "Atlas and Esri, Carter's black-and-white dogs.",
-    href: '/pets',
-    category: 'Personal',
-  },
-];
-
 const searchableText = (value: string): string =>
   value
     .replace(/\[(.*?)\]\([^)]*\)/g, '$1')
@@ -73,12 +17,13 @@ const searchableText = (value: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const withSearchText = (
-  item: Omit<SiteSearchItem, 'searchText'>,
-): SiteSearchItem => ({
-  ...item,
+const pageSearchItem = (page: SitePage): SiteSearchItem => ({
+  title: page.label,
+  description: page.description,
+  href: page.href,
+  category: page.searchCategory,
   searchText: searchableText(
-    [item.title, item.description, item.category].join(' '),
+    [page.label, page.title, page.description, page.searchCategory].join(' '),
   ).toLocaleLowerCase(),
 });
 
@@ -121,7 +66,7 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
   ].sort((a, b) => a.title.localeCompare(b.title));
 
   return [
-    ...staticPages.map(withSearchText),
+    ...Object.values(sitePages).map(pageSearchItem),
     ...authoredItems.map(({ detailText, ...item }) => ({
       ...item,
       searchText: searchableText(

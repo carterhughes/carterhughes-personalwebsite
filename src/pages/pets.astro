@@ -6,6 +6,7 @@ import {
   getSharedAlbumPhotos,
   type SharedAlbumPhoto,
 } from '@/lib/googlePhotos';
+import { sitePages } from '@/config/site';
 
 export const prerender = false;
 
@@ -72,8 +73,8 @@ function proxiedPhotoUrl(photoUrl: string): string {
 ---
 
 <BaseLayout
-  title="Pets | Carter Hughes"
-  description="Meet Atlas, Esri, and Lily, remember Ozark, and browse the latest photos from our shared family pets Google Photos album."
+  title={sitePages.pets.title}
+  description={sitePages.pets.description}
 >
   <div class="section shell">
     <section class="pets-intro" aria-labelledby="pets-title">

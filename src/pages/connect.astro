@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
-import { site } from '@/config/site';
+import { site, sitePages } from '@/config/site';
 
 export const prerender = true;
 
@@ -97,8 +97,8 @@ const reasons = [
 ---
 
 <BaseLayout
-  title="Connect | Carter Hughes"
-  description="Contact Carter Hughes about data and spatial engineering, speaking opportunities, trail stewardship, and civic technology."
+  title={sitePages.connect.title}
+  description={sitePages.connect.description}
 >
   <div class="connect-page">
     <section class="section shell connect-hero" aria-labelledby="connect-title">

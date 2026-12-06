@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatReadDate, formatStars, formatSyncedAt, getReadsData } from '@/lib/goodreads';
+import { sitePages } from '@/config/site';
 
 export const prerender = true;
 
@@ -9,8 +10,8 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
 ---
 
 <BaseLayout
-  title="Reads | Carter Hughes"
-  description="Books Carter Hughes is currently reading and highlighting on Goodreads."
+  title={sitePages.reads.title}
+  description={sitePages.reads.description}
 >
   <section class="section shell reads-page">
     <header class="reads-header">
