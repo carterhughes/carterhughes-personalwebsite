@@ -110,3 +110,92 @@ export const sitePages = {
 } as const;
 
 export type SitePage = (typeof sitePages)[keyof typeof sitePages];
+
+export const connectProfiles = [
+  {
+    name: 'LinkedIn',
+    icon: 'linkedin',
+    href: '/go/linkedin',
+    description:
+      'Professional updates, presentations, and notes on data engineering, GIS, and public-sector systems.',
+  },
+  {
+    name: 'GitHub',
+    icon: 'github',
+    handle: '@carterhughes',
+    href: '/go/github',
+    description:
+      'Web development, spatial data experiments, automation tools, and the code behind this site.',
+  },
+  {
+    name: 'Facebook',
+    icon: 'facebook',
+    href: '/go/facebook',
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'Instagram',
+    icon: 'instagram',
+    handle: '@cart3rhugh3s',
+    href: '/go/instagram',
+    description:
+      'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
+  },
+  {
+    name: 'YouTube',
+    icon: 'youtube',
+    handle: '@carter.hughes',
+    href: '/go/youtube',
+    description:
+      'Conference talks, technical presentations, and occasional outdoor videos.',
+  },
+  {
+    name: 'AllTrails',
+    icon: 'alltrails',
+    href: '/go/alltrails',
+    description:
+      'Recorded hikes and saved routes around Harpers Ferry, Bolivar, and nearby parks.',
+  },
+  {
+    name: 'iNaturalist',
+    icon: 'inaturalist',
+    handle: '@carterhughes286',
+    href: '/go/inaturalist',
+    description:
+      'Plant and wildlife observations recorded in the field.',
+  },
+  {
+    name: 'Goodreads',
+    icon: 'goodreads',
+    href: '/go/goodreads',
+    description:
+      'Books currently on my nightstand, recent finishes, ratings, and reading notes.',
+  },
+  {
+    name: 'Website writing',
+    icon: 'rss',
+    handle: '/rss.xml',
+    href: '/rss.xml',
+    description:
+      'New writing from carterhughes.dev, delivered through your RSS reader.',
+  },
+] as const;
+
+export const connectReasons = [
+  {
+    title: 'Data & spatial engineering',
+    description:
+      'Discuss data architecture, spatial analytics, public-sector systems, automation, or consulting.',
+  },
+  {
+    title: 'Speaking & workshops',
+    description:
+      'Invite me to speak, lead a practical workshop, or collaborate on a conference session.',
+  },
+  {
+    title: 'Civic tech & public service',
+    description:
+      'Connect about civic technology, community stewardship, or public-service projects.',
+  },
+] as const;

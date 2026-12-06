@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
-import { sitePages, type SitePage } from '@/config/site';
+import { connectProfiles, connectReasons, sitePages, type SitePage } from '@/config/site';
+import { PET_PROFILES } from '@/data/pets';
 
 export interface SiteSearchItem {
   title: string;
@@ -17,22 +18,44 @@ const searchableText = (value: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const pageSearchItem = (page: SitePage): SiteSearchItem => ({
+const pageSearchItem = (page: SitePage, detailText = ''): SiteSearchItem => ({
   title: page.label,
   description: page.description,
   href: page.href,
   category: page.searchCategory,
   searchText: searchableText(
-    [page.label, page.title, page.description, page.searchCategory].join(' '),
+    [page.label, page.title, page.description, page.searchCategory, detailText].join(' '),
   ).toLocaleLowerCase(),
 });
 
 export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
-  const [posts, projects, presentations] = await Promise.all([
+  const [posts, projects, presentations, resume] = await Promise.all([
     getCollection('blog', ({ data }) => !data.draft),
     getCollection('projects', ({ data }) => !data.draft),
     getCollection('presentations', ({ data }) => !data.draft),
+    getCollection('resume'),
   ]);
+
+  const staticPageDetails = {
+    connect: [
+      ...connectReasons.flatMap((reason) => [reason.title, reason.description]),
+      ...connectProfiles.flatMap((profile) => [
+        profile.name,
+        'handle' in profile ? profile.handle : '',
+        profile.description,
+      ]),
+    ].join(' '),
+    resume: resume.map(({ data, body }) =>
+      [data.name, data.title, data.location, body ?? ''].join(' '),
+    ).join(' '),
+    pets: PET_PROFILES.flatMap((pet) => [
+      pet.name,
+      pet.species,
+      pet.breed,
+      pet.bio,
+      pet.inMemoriam ? 'in memoriam' : '',
+    ]).join(' '),
+  } as const;
 
   const authoredItems = [
     ...posts.map(({ id, data, body }) => ({
@@ -66,7 +89,14 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
   ].sort((a, b) => a.title.localeCompare(b.title));
 
   return [
-    ...Object.values(sitePages).map(pageSearchItem),
+    ...Object.entries(sitePages).map(([key, page]) =>
+      pageSearchItem(
+        page,
+        key in staticPageDetails
+          ? staticPageDetails[key as keyof typeof staticPageDetails]
+          : '',
+      ),
+    ),
     ...authoredItems.map(({ detailText, ...item }) => ({
       ...item,
       searchText: searchableText(
