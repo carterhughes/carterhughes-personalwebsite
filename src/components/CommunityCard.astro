@@ -1,4 +1,6 @@
 ---
+import { homePageCopy } from '@/config/site';
+
 interface Props {
   personalImage?: string;
   personalImageAlt?: string;
@@ -16,10 +18,8 @@ const {
 
 <section class="shell community-section" aria-labelledby="community-section-heading">
   <div class="community-intro">
-    <h2 id="community-section-heading" class="section-heading">Life in Harpers Ferry</h2>
-    <p class="section-intro">
-      Personal interests and volunteer work outside my professional role.
-    </p>
+    <h2 id="community-section-heading" class="section-heading">{homePageCopy.communityHeading}</h2>
+    <p class="section-intro">{homePageCopy.communityIntroduction}</p>
   </div>
 
   <div class="community-grid">
@@ -36,18 +36,13 @@ const {
         }
       </div>
       <div class="community-copy">
-        <h3>Life outside work</h3>
+        <h3>{homePageCopy.personalHeading}</h3>
         <p>
-          I live in Harpers Ferry with my wife and our&nbsp;
+          I live in Harpers Ferry with my wife and our
           <a href="/pets" target="_blank" rel="noopener noreferrer">two dogs and cat</a>.
-          Every day includes a walk with Atlas and Esri on the local trails or
-          through one of the town’s historic neighborhoods.
+          Every day includes a walk with Atlas and Esri on the local trails or through one of the town’s historic neighborhoods.
         </p>
-        <p>
-          I also like to bake and test new variations of familiar recipes. A
-          weekend trip to a bakery, brewery, cafe, restaurant, or winery is
-          usually even better.
-        </p>
+        <p>{homePageCopy.personalParagraphs[1]}</p>
         <p>
           Books and podcasts about politics, history, and technology keep me company
           through everyday projects. You can see what I’m&nbsp;
@@ -70,7 +65,7 @@ const {
         }
       </div>
       <div class="community-copy">
-        <h3>Trail and community volunteering</h3>
+        <h3>{homePageCopy.volunteerHeading}</h3>
         <p>
           As Chair of the&nbsp;
           <a href="https://historicharpersferry.org/trail-town-alliance/" target="_blank" rel="noopener noreferrer">Trail &amp; Town Alliance of Harpers Ferry &amp; Bolivar</a>,
@@ -83,7 +78,7 @@ const {
           <li><strong>Data services:</strong> Mapping applications through HF Trails support trail inventory, ecology, stewardship reports, and volunteer work.</li>
         </ul>
         <a class="button button--secondary" href="/projects/20260401-hftrails-platform/">
-          Explore HF Trails
+          {homePageCopy.exploreTrails}
         </a>
       </div>
     </article>

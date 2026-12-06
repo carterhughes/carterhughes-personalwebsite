@@ -4,7 +4,7 @@ import ContentCard from '@/components/ContentCard.astro';
 import Hero from '@/components/Hero.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { sitePages } from '@/config/site';
+import { homePageCopy, sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
@@ -27,10 +27,8 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
     <div class="shell">
       <div class="section-header">
         <div>
-          <h2 class="section-heading">Recent work</h2>
-          <p class="section-intro">
-            Writing, projects, and presentations about civic tech, data engineering, and spatial analytics.
-          </p>
+          <h2 class="section-heading">{homePageCopy.recentWork}</h2>
+          <p class="section-intro">{homePageCopy.recentWorkIntroduction}</p>
         </div>
       </div>
       <div class="card-grid">

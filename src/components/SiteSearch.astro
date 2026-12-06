@@ -26,19 +26,16 @@ const { id } = Astro.props;
     />
   </div>
   <div class="search-results-panel" hidden>
-    <p class="search-summary" role="status" aria-live="polite"></p>
+    <div class="search-panel-header">
+      <p class="search-summary" role="status" aria-live="polite"></p>
+      <a class="search-view-all" href="/search" hidden>View all</a>
+    </div>
     <ul class="search-results" id={`${id}-results`} role="listbox"></ul>
   </div>
 </div>
 
 <script>
-  interface SearchItem {
-    title: string;
-    description: string;
-    href: string;
-    category: string;
-    searchText: string;
-  }
+  import { normalizeSearchText, searchSiteItems, type SearchItem } from '@/lib/siteSearchClient';
 
   let searchItemsPromise: Promise<SearchItem[]> | null = null;
 
@@ -62,7 +59,8 @@ const { id } = Astro.props;
     const panel = root.querySelector<HTMLElement>('.search-results-panel');
     const results = root.querySelector<HTMLUListElement>('.search-results');
     const summary = root.querySelector<HTMLElement>('.search-summary');
-    if (!input || !panel || !results || !summary) return;
+    const viewAll = root.querySelector<HTMLAnchorElement>('.search-view-all');
+    if (!input || !panel || !results || !summary || !viewAll) return;
 
     let items: SearchItem[] = [];
     let visibleItems: SearchItem[] = [];
@@ -91,52 +89,22 @@ const { id } = Astro.props;
       input.setAttribute('aria-expanded', 'true');
     };
 
-    const scoreItem = (item: SearchItem, query: string, terms: string[]) => {
-      if (!terms.every((term) => item.searchText.includes(term))) return 0;
-
-      const title = item.title
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^\p{L}\p{N}]+/gu, ' ')
-        .trim()
-        .toLocaleLowerCase();
-      let score = 1;
-      if (title === query) score += 100;
-      if (title.startsWith(query)) score += 60;
-      if (title.includes(query)) score += 35;
-      const description = item.description
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^\p{L}\p{N}]+/gu, ' ')
-        .trim()
-        .toLocaleLowerCase();
-      if (description.includes(query)) score += 25;
-      if (item.searchText.includes(query)) {
-        score += 45;
-        if (item.category === 'Page' || item.category === 'Personal') score += 25;
-      }
-      return score;
-    };
-
     const renderResults = async () => {
       const version = ++renderVersion;
-      const query = input.value
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^\p{L}\p{N}]+/gu, ' ')
-        .trim()
-        .toLocaleLowerCase();
+      const query = normalizeSearchText(input.value);
       if (query.length === 0) {
         closeResults();
         results.replaceChildren();
         summary.textContent = '';
         visibleItems = [];
+        viewAll.hidden = true;
         return;
       }
 
       if (items.length === 0) {
         results.replaceChildren();
         summary.textContent = 'Searching...';
+        viewAll.hidden = true;
         openResults();
         try {
           items = await loadSearchItems();
@@ -146,19 +114,15 @@ const { id } = Astro.props;
           if (version !== renderVersion) return;
           visibleItems = [];
           summary.textContent = 'Search is unavailable. Please try again.';
+          viewAll.hidden = true;
           openResults();
           return;
         }
         if (version !== renderVersion) return;
       }
 
-      const terms = query.split(/\s+/).filter(Boolean);
-      visibleItems = items
-        .map((item) => ({ item, score: scoreItem(item, query, terms) }))
-        .filter(({ score }) => score > 0)
-        .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
-        .slice(0, 5)
-        .map(({ item }) => item);
+      const matchingItems = searchSiteItems(items, input.value);
+      visibleItems = matchingItems.slice(0, 5);
 
       results.replaceChildren(
         ...visibleItems.map((item, index) => {
@@ -190,9 +154,13 @@ const { id } = Astro.props;
       );
 
       summary.textContent =
-        visibleItems.length === 0
+        matchingItems.length === 0
           ? 'No results found.'
-          : `${visibleItems.length} ${visibleItems.length === 1 ? 'result' : 'results'}`;
+          : visibleItems.length < matchingItems.length
+            ? `Showing ${visibleItems.length} of ${matchingItems.length} results`
+            : `${matchingItems.length} ${matchingItems.length === 1 ? 'result' : 'results'}`;
+      viewAll.hidden = matchingItems.length === 0;
+      viewAll.href = `/search?q=${encodeURIComponent(input.value.trim())}`;
       activeIndex = -1;
       input.removeAttribute('aria-activedescendant');
       openResults();
@@ -222,6 +190,9 @@ const { id } = Astro.props;
       if (event.key === 'Enter' && activeIndex >= 0) {
         event.preventDefault();
         window.location.assign(visibleItems[activeIndex].href);
+      } else if (event.key === 'Enter' && input.value.trim()) {
+        event.preventDefault();
+        window.location.assign(viewAll.href);
       }
     });
     results.addEventListener('pointerdown', (event) => {
@@ -301,12 +272,35 @@ const { id } = Astro.props;
       0 0 0 1px color-mix(in srgb, var(--color-primary) 8%, transparent);
   }
 
-  .search-summary {
+  .search-panel-header {
+    display: flex;
+    min-height: 2.15rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     border-bottom: 1px solid var(--color-border);
-    padding: 0.25rem 0.65rem 0.55rem;
+    padding: 0.25rem 0.65rem 0.4rem;
+  }
+
+  .search-summary {
+    margin: 0;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 0.7rem;
+  }
+
+  .search-view-all {
+    flex: none;
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .search-view-all:hover {
+    color: var(--color-primary-strong);
+    text-decoration: underline;
   }
 
   .search-results {

@@ -35,6 +35,13 @@ export const sitePages = {
       'Carter Hughes is a principal data engineer and spatial data architect working at the intersection of public lands, lakehouse platforms, GIS, and community stewardship.',
     searchCategory: 'Page',
   },
+  search: {
+    href: '/search',
+    label: 'Search',
+    title: 'Search | Carter Hughes',
+    description: 'Search writing, projects, presentations, resume content, and pages across carterhughes.dev.',
+    searchCategory: 'Page',
+  },
   connect: {
     href: '/connect',
     label: 'Connect',
@@ -219,4 +226,37 @@ export const resumePageCopy = {
   showResponsibilities: 'Show responsibilities',
   linkedin: 'LinkedIn',
   github: 'GitHub',
+} as const;
+
+export const homePageCopy = {
+  heroHeading: ['Data and mapping', 'for parks and trails'],
+  heroLede:
+    'I’m Carter Hughes. I build data and mapping tools for Montgomery Parks and the Trail & Town Alliance of Harpers Ferry & Bolivar.',
+  exploreWork: 'Explore my work',
+  connect: 'Connect',
+  viewResume: 'View resume',
+  location: 'Harpers Ferry, WV',
+  coordinates: '38.91° N · 77.73° W',
+  portraitAlt: 'Professional headshot of Carter Hughes',
+  recentWork: 'Recent work',
+  recentWorkIntroduction:
+    'Writing, projects, and presentations about civic tech, data engineering, and spatial analytics.',
+  communityHeading: 'Life in Harpers Ferry',
+  communityIntroduction:
+    'Personal interests and volunteer work outside my professional role.',
+  personalHeading: 'Life outside work',
+  personalParagraphs: [
+    'I live in Harpers Ferry with my wife and our two dogs and cat. Every day includes a walk with Atlas and Esri on the local trails or through one of the town’s historic neighborhoods.',
+    'I also like to bake and test new variations of familiar recipes. A weekend trip to a bakery, brewery, cafe, restaurant, or winery is usually even better.',
+    'Books and podcasts about politics, history, and technology keep me company through everyday projects. You can see what I’m listening to now or reading now.',
+  ],
+  volunteerHeading: 'Trail and community volunteering',
+  volunteerIntroduction:
+    'As Chair of the Trail & Town Alliance of Harpers Ferry & Bolivar, I connect residents, volunteers, visitors, and partner organizations working on trails, access, recreation, and community life.',
+  volunteerItems: [
+    'Adopt-a-Trail: Coordinating maintenance crews, welcoming new volunteers, and addressing larger trail problems such as downed trees.',
+    'Communications: I lead monthly meetings, write the alliance newsletter, and manage its social media channels.',
+    'Data services: Mapping applications through HF Trails support trail inventory, ecology, stewardship reports, and volunteer work.',
+  ],
+  exploreTrails: 'Explore HF Trails',
 } as const;
