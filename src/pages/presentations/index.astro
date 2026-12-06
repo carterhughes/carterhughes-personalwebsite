@@ -267,6 +267,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   .page-size-control select {
     width: auto;
     min-height: 2.5rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 0.55rem;
+    background: var(--color-surface);
+    color: var(--color-text);
   }
 
   .page-buttons {
@@ -275,10 +279,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     gap: 0.4rem;
   }
 
-  .page-buttons button {
+  .page-buttons :global(button) {
     min-width: 2.4rem;
     min-height: 2.4rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control-border);
     border-radius: 0.55rem;
     padding: 0.4rem 0.65rem;
     background: var(--color-surface);
@@ -287,14 +291,14 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     font-weight: 700;
   }
 
-  .page-buttons button:hover:not(:disabled),
-  .page-buttons button[aria-current='page'] {
+  .page-buttons :global(button:hover:not(:disabled)),
+  .page-buttons :global(button[aria-current='page']) {
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-surface);
   }
 
-  .page-buttons button:disabled {
+  .page-buttons :global(button:disabled) {
     cursor: not-allowed;
     opacity: 0.5;
   }

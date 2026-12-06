@@ -28,7 +28,9 @@ const { id } = Astro.props;
   <div class="search-results-panel" hidden>
     <div class="search-panel-header">
       <p class="search-summary" role="status" aria-live="polite"></p>
-      <a class="search-view-all" href="/search" hidden>View all</a>
+      <a class="search-view-all" href="/search" hidden>
+        View all<span class="sr-only"> search results</span>
+      </a>
     </div>
     <ul class="search-results" id={`${id}-results`} role="listbox"></ul>
   </div>
@@ -224,14 +226,14 @@ const { id } = Astro.props;
   .search-control {
     display: flex;
     align-items: center;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control-border);
     border-radius: 999px;
     background: var(--color-surface);
   }
 
   .search-control:focus-within {
-    border-color: var(--color-secondary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 20%, transparent);
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 2px var(--color-focus);
   }
 
   .search-control svg {

@@ -213,16 +213,72 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Do not silently consume Spotify errors as empty successful data. Log the failure and return an
   explicit unavailable state.
 
-## 8. Accessibility and Quality
+## 8. Digital Accessibility (WCAG 2.2 AA)
 
-- Preserve semantic landmarks (`header`, `main`, `nav`, `article`, `aside`, `footer`), logical
-  heading order, visible focus, meaningful image alt text, reduced-motion support, and WCAG AA
-  contrast in both themes.
-- Client-side filter result counts must remain announced through accessible live regions.
-- URL filters must initialize controls and clear the default featured-only state when a deep link
-  is supplied.
+### Link names
+
+- Keep visible calls to action concise, for example `Read post →`, `View project →`,
+  `View presentation →`, and `All writing →`.
+- Give repeated concise links unique accessible names by appending target-specific context in a
+  `<span class="sr-only">` inside the `<a>` element. Do not replace visible copy or use an
+  `aria-label` to override it when visually hidden text can express the same label.
+- Keep the shared `.sr-only` utility in `src/styles/global.css` and use it for screen-reader-only
+  link context and control labels.
+
+### Landmarks and navigation
+
+- Use semantic landmarks (`header`, `nav`, `main`, `article`, `aside`, `footer`) and preserve
+  the `Skip to content` link in `src/layouts/BaseLayout.astro` with a valid target.
+- When a page has multiple `<nav>` landmarks, give each a distinct `aria-label`, including nested
+  menus. In `src/components/Header.astro`, identify primary navigation and the `Personal`
+  sub-navigation separately.
+- Preserve logical heading order and meaningful reading order across desktop and mobile
+  layouts.
+
+### Color and focus
+
+- Define colors in `src/styles/tokens.css`; consume the tokens in `src/styles/global.css` and
+  components rather than introducing hardcoded brand colors.
+- Verify every foreground/background pairing in both light and dark themes. Normal text must meet
+  at least 4.5:1, while large text and non-text UI boundaries/focus indicators must meet at least
+  3:1 under WCAG 2.2 AA.
+- Keep links, muted metadata, buttons, form controls, validation messages, and `:focus-visible`
+  outlines visible and contrast-safe. Never remove focus indicators without an equivalent
+  replacement.
+- Respect `prefers-reduced-motion` and ensure focused elements are not obscured by authored
+  overlays or sticky UI.
+
+### Forms, search, and interactive controls
+
+- Inputs in `SiteSearch.astro`, `SubscribeForm.astro`, `CollectionFilters.astro`, and
+  `src/pages/search.astro` must have programmatic `<label>` associations, keyboard-operable
+  controls, and clear `:focus-visible` treatment.
+- Expose dynamic status and errors with `role="status"`, `role="alert"`, or an appropriate
+  `aria-live` region. Set `aria-invalid` and associate explanatory error text when validation
+  fails.
+- Toggle buttons must expose their current state with `aria-pressed` when applicable. Menus,
+  dropdowns, and expandable content must remain keyboard operable and must return focus safely
+  when closed.
+- Client-side filter result counts must remain announced through accessible live regions. URL
+  filters must initialize controls and clear the default featured-only state when a deep link is
+  supplied.
+
+### Images and media
+
+- Informative images, including the headshot, volunteer and personal photos, and
+  `src/data/pets.ts` entries, require meaningful `alt` text.
+- Decorative icons, including icons rendered by `src/components/SocialIcon.astro`, must use
+  `alt=""` where an image is present and `aria-hidden="true"` for icon-only SVGs.
+
+### Verification and audit scope
+
 - Test mobile and desktop behavior for navigation, filtering, pagination, tag expansion, detail
-  ordering, and printing.
+  ordering, searching, subscribing, and printing. Automated checks supplement, but do not
+  replace, keyboard and semantic review.
+- Audit and remediate only first-party routes, layouts, components, styles, and content in this
+  repository. Explicitly ignore external websites and external map applications, including
+  `hftrails.com`, Spotify, Goodreads, Brevo, social platforms, third-party embeds, and outbound
+  destinations when auditing or proposing accessibility fixes.
 - Make surgical changes. Do not replace the content architecture or add dependencies without a
   concrete requirement.
 

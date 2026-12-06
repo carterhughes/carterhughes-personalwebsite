@@ -59,7 +59,8 @@ const visibleTags = tags
   }
   <div class="card-actions">
     <a class="button card-link" href={href}>
-      {primaryActionLabel} <span aria-hidden="true">→</span>
+      {primaryActionLabel}<span class="sr-only">: {title}</span>
+      <span aria-hidden="true">→</span>
     </a>
     {
       secondaryActionHref && secondaryActionLabel && (
