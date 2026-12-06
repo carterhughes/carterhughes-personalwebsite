@@ -1,6 +1,13 @@
 import { getCollection } from 'astro:content';
-import { connectProfiles, connectReasons, sitePages, type SitePage } from '@/config/site';
-import { PET_PROFILES } from '@/data/pets';
+import {
+  connectPageCopy,
+  connectProfiles,
+  connectReasons,
+  resumePageCopy,
+  sitePages,
+  type SitePage,
+} from '@/config/site';
+import { PET_PROFILES, petPageCopy } from '@/data/pets';
 
 export interface SiteSearchItem {
   title: string;
@@ -14,9 +21,12 @@ const searchableText = (value: string): string =>
   value
     .replace(/\[(.*?)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/[#*_`~>|{}[\]]/g, ' ')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .toLocaleLowerCase();
 
 const pageSearchItem = (page: SitePage, detailText = ''): SiteSearchItem => ({
   title: page.label,
@@ -25,7 +35,7 @@ const pageSearchItem = (page: SitePage, detailText = ''): SiteSearchItem => ({
   category: page.searchCategory,
   searchText: searchableText(
     [page.label, page.title, page.description, page.searchCategory, detailText].join(' '),
-  ).toLocaleLowerCase(),
+  ),
 });
 
 export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
@@ -38,6 +48,7 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
 
   const staticPageDetails = {
     connect: [
+      ...Object.values(connectPageCopy),
       ...connectReasons.flatMap((reason) => [reason.title, reason.description]),
       ...connectProfiles.flatMap((profile) => [
         profile.name,
@@ -45,13 +56,28 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
         profile.description,
       ]),
     ].join(' '),
-    resume: resume.map(({ data, body }) =>
-      [data.name, data.title, data.location, body ?? ''].join(' '),
-    ).join(' '),
+    resume: [
+      ...Object.values(resumePageCopy),
+      ...resume.map(({ data, body }) =>
+        [
+          data.name,
+          data.title,
+          data.location,
+          data.email,
+          data.website,
+          body ?? '',
+        ].join(' '),
+      ),
+    ].join(' '),
     pets: PET_PROFILES.flatMap((pet) => [
+      ...Object.values(petPageCopy),
       pet.name,
       pet.species,
       pet.breed,
+      pet.born,
+      pet.adopted ?? '',
+      pet.passed ?? '',
+      pet.weight ?? '',
       pet.bio,
       pet.inMemoriam ? 'in memoriam' : '',
     ]).join(' '),
@@ -101,7 +127,7 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
       ...item,
       searchText: searchableText(
         [item.title, item.description, item.category, detailText].join(' '),
-      ).toLocaleLowerCase(),
+      ),
     })),
   ];
 }

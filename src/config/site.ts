@@ -199,3 +199,24 @@ export const connectReasons = [
       'Connect about civic technology, community stewardship, or public-service projects.',
   },
 ] as const;
+
+export const connectPageCopy = {
+  heading: 'Get in touch',
+  contact: 'Contact me',
+  follow: 'Follow me',
+  resume: 'View my resume',
+  socialsHeading: 'Find me online',
+  socialsIntroduction:
+    'LinkedIn is the best place for regular professional updates. The other channels cover code, community work, trails, and my dogs.',
+  visitProfile: 'Visit profile',
+  subscribe: 'Subscribe',
+} as const;
+
+export const resumePageCopy = {
+  backHome: 'Back home',
+  print: 'Download / Print PDF',
+  showEarlier: 'Show 3 earlier positions',
+  showResponsibilities: 'Show responsibilities',
+  linkedin: 'LinkedIn',
+  github: 'GitHub',
+} as const;

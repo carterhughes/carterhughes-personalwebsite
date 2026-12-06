@@ -2,7 +2,13 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
-import { connectProfiles, connectReasons, site, sitePages } from '@/config/site';
+import {
+  connectPageCopy,
+  connectProfiles,
+  connectReasons,
+  site,
+  sitePages,
+} from '@/config/site';
 
 export const prerender = true;
 
@@ -15,7 +21,7 @@ export const prerender = true;
   <div class="connect-page">
     <section class="section shell connect-hero" aria-labelledby="connect-title">
       <div class="hero-copy">
-        <h1 id="connect-title">Get in touch</h1>
+        <h1 id="connect-title">{connectPageCopy.heading}</h1>
         <div class="reason-list">
           {
             connectReasons.map((reason) => (
@@ -27,9 +33,9 @@ export const prerender = true;
           }
         </div>
         <div class="hero-actions">
-          <a class="button" href={`mailto:${site.email}`}>Contact me</a>
-          <a class="button button--secondary" href="#socials-title">Follow me</a>
-          <a class="button button--tertiary" href="/resume">View my resume</a>
+          <a class="button" href={`mailto:${site.email}`}>{connectPageCopy.contact}</a>
+          <a class="button button--secondary" href="#socials-title">{connectPageCopy.follow}</a>
+          <a class="button button--tertiary" href="/resume">{connectPageCopy.resume}</a>
         </div>
       </div>
     </section>
@@ -38,11 +44,8 @@ export const prerender = true;
 
     <section class="section shell" aria-labelledby="socials-title">
       <div class="section-copy">
-        <h2 id="socials-title" class="section-heading">Find me online</h2>
-        <p class="section-intro">
-          LinkedIn is the best place for regular professional updates. The other
-          channels cover code, community work, trails, and my dogs.
-        </p>
+        <h2 id="socials-title" class="section-heading">{connectPageCopy.socialsHeading}</h2>
+        <p class="section-intro">{connectPageCopy.socialsIntroduction}</p>
       </div>
       <div class="social-grid" id="socials">
         {
@@ -60,7 +63,9 @@ export const prerender = true;
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {profile.name === 'Website writing' ? 'Subscribe' : 'Visit profile'}
+                  {profile.name === 'Website writing'
+                    ? connectPageCopy.subscribe
+                    : connectPageCopy.visitProfile}
                   <svg aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M5 12h14m-6-6 6 6-6 6" />
                   </svg>

@@ -43,7 +43,7 @@ const { id } = Astro.props;
   let searchItemsPromise: Promise<SearchItem[]> | null = null;
 
   const loadSearchItems = () => {
-    searchItemsPromise ??= fetch('/search.json').then(async (response) => {
+    searchItemsPromise ??= fetch('/search.json', { cache: 'no-cache' }).then(async (response) => {
       if (!response.ok) {
         throw new Error(`Search index request failed with status ${response.status}`);
       }
@@ -94,19 +94,38 @@ const { id } = Astro.props;
     const scoreItem = (item: SearchItem, query: string, terms: string[]) => {
       if (!terms.every((term) => item.searchText.includes(term))) return 0;
 
-      const title = item.title.toLocaleLowerCase();
+      const title = item.title
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .toLocaleLowerCase();
       let score = 1;
       if (title === query) score += 100;
       if (title.startsWith(query)) score += 60;
       if (title.includes(query)) score += 35;
-      if (item.description.toLocaleLowerCase().includes(query)) score += 10;
-      if (item.category.toLocaleLowerCase().includes(query)) score += 5;
+      const description = item.description
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .toLocaleLowerCase();
+      if (description.includes(query)) score += 25;
+      if (item.searchText.includes(query)) {
+        score += 45;
+        if (item.category === 'Page' || item.category === 'Personal') score += 25;
+      }
       return score;
     };
 
     const renderResults = async () => {
       const version = ++renderVersion;
-      const query = input.value.trim().toLocaleLowerCase();
+      const query = input.value
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .toLocaleLowerCase();
       if (query.length === 0) {
         closeResults();
         results.replaceChildren();

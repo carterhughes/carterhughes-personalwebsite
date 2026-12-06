@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { getEntry, render } from 'astro:content';
-import { sitePages } from '@/config/site';
+import { resumePageCopy, sitePages } from '@/config/site';
 import '@/styles/print.css';
 
 export const prerender = true;
@@ -15,10 +15,14 @@ const { Content } = await render(resume);
 ---
 
 <BaseLayout title={sitePages.resume.title} description={sitePages.resume.description}>
-  <section class="section shell resume-page">
+  <section
+    class="section shell resume-page"
+    data-show-earlier={resumePageCopy.showEarlier}
+    data-show-responsibilities={resumePageCopy.showResponsibilities}
+  >
     <div class="resume-actions no-print">
-      <a href="/" class="back-link">← Back home</a>
-      <button class="button" type="button" data-print>Download / Print PDF</button>
+      <a href="/" class="back-link">← {resumePageCopy.backHome}</a>
+      <button class="button" type="button" data-print>{resumePageCopy.print}</button>
     </div>
     <article class="resume">
       <header>
@@ -36,11 +40,11 @@ const { Content } = await render(resume);
           </a>
           <a class="contact-link" href="/go/linkedin">
             <SocialIcon name="linkedin" />
-            <span class="contact-label">LinkedIn</span>
+            <span class="contact-label">{resumePageCopy.linkedin}</span>
           </a>
           <a class="contact-link" href="/go/github">
             <SocialIcon name="github" />
-            <span class="contact-label">GitHub</span>
+            <span class="contact-label">{resumePageCopy.github}</span>
           </a>
         </address>
       </header>
@@ -50,6 +54,7 @@ const { Content } = await render(resume);
 </BaseLayout>
 
 <script>
+  const resumePage = document.querySelector<HTMLElement>('.resume-page');
   const earlierExperience = document.querySelector<HTMLElement>('#senior-data-analyst');
   if (earlierExperience) {
     const details = document.createElement('details');
@@ -57,7 +62,7 @@ const { Content } = await render(resume);
     const content: Element[] = [earlierExperience];
 
     details.className = 'resume-history';
-    summary.textContent = 'Show 3 earlier positions';
+    summary.textContent = resumePage?.dataset.showEarlier ?? '';
 
     let next = earlierExperience.nextElementSibling;
     while (next && next.tagName !== 'H2') {
@@ -80,7 +85,7 @@ const { Content } = await render(resume);
     const content: Element[] = [volunteerResponsibilities];
 
     details.className = 'resume-responsibilities';
-    summary.textContent = 'Show responsibilities';
+    summary.textContent = resumePage?.dataset.showResponsibilities ?? '';
 
     let next = volunteerResponsibilities.nextElementSibling;
     while (next && next.tagName !== 'H2') {
