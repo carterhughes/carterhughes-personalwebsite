@@ -35,7 +35,12 @@ const { id } = Astro.props;
 </div>
 
 <script>
-  import { normalizeSearchText, searchSiteItems, type SearchItem } from '@/lib/siteSearchClient';
+  import {
+    getSearchResultHref,
+    normalizeSearchText,
+    searchSiteItems,
+    type SearchItem,
+  } from '@/lib/siteSearchClient';
 
   let searchItemsPromise: Promise<SearchItem[]> | null = null;
 
@@ -131,7 +136,7 @@ const { id } = Astro.props;
 
           const link = document.createElement('a');
           link.id = `${input.id}-result-${index}`;
-          link.href = item.href;
+          link.href = getSearchResultHref(item.href, input.value);
           link.setAttribute('role', 'option');
           link.setAttribute('aria-selected', 'false');
 
@@ -189,7 +194,7 @@ const { id } = Astro.props;
 
       if (event.key === 'Enter' && activeIndex >= 0) {
         event.preventDefault();
-        window.location.assign(visibleItems[activeIndex].href);
+        window.location.assign(getSearchResultHref(visibleItems[activeIndex].href, input.value));
       } else if (event.key === 'Enter' && input.value.trim()) {
         event.preventDefault();
         window.location.assign(viewAll.href);

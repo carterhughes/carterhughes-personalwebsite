@@ -37,7 +37,7 @@ export const prerender = true;
 </BaseLayout>
 
 <script>
-  import { searchSiteItems, type SearchItem } from '@/lib/siteSearchClient';
+  import { getSearchResultHref, searchSiteItems, type SearchItem } from '@/lib/siteSearchClient';
 
   const form = document.querySelector<HTMLFormElement>('[data-search-page-form]');
   const input = document.querySelector<HTMLInputElement>('[data-search-page-input]');
@@ -111,7 +111,7 @@ export const prerender = true;
           const description = document.createElement('p');
           const position = document.createElement('span');
 
-          link.href = item.href;
+          link.href = getSearchResultHref(item.href, query);
           heading.className = 'search-result-heading';
           title.textContent = item.title;
           category.className = 'search-result-category';

@@ -45,3 +45,9 @@ export const searchSiteItems = (
     .filter((item): item is SearchItem & { score: number } => item !== null)
     .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 };
+
+export const getSearchResultHref = (href: string, query: string): string => {
+  const url = new URL(href, window.location.origin);
+  url.searchParams.set('search', query.trim());
+  return `${url.pathname}${url.search}${url.hash}`;
+};
