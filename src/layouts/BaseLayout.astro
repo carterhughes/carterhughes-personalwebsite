@@ -106,20 +106,54 @@ const imageUrl = new URL(image, site.url);
     );
     if (leafMatches.length === 0) return;
 
-    leafMatches.forEach((match, index) => {
+    leafMatches.forEach((match) => {
       let ancestor = match.parentElement;
       while (ancestor && ancestor !== main) {
         if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
         ancestor = ancestor.parentElement;
       }
-      match.classList.add('site-search-match');
-      if (index === 0) match.classList.add('site-search-first-match');
+
+      const walker = document.createTreeWalker(match, NodeFilter.SHOW_TEXT);
+      const textNodes: Text[] = [];
+      while (walker.nextNode()) {
+        textNodes.push(walker.currentNode as Text);
+      }
+
+      textNodes.forEach((textNode) => {
+        const text = textNode.data;
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+
+        for (const tokenMatch of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+          const token = tokenMatch[0];
+          const start = tokenMatch.index;
+          if (start > lastIndex) {
+            fragment.append(text.slice(lastIndex, start));
+          }
+
+          const normalizedToken = normalizeSearchText(token);
+          if (terms.some((term) => normalizedToken.startsWith(term))) {
+            const mark = document.createElement('mark');
+            mark.className = 'site-search-highlight';
+            mark.textContent = token;
+            fragment.append(mark);
+          } else {
+            fragment.append(token);
+          }
+          lastIndex = start + token.length;
+        }
+
+        if (lastIndex < text.length) fragment.append(text.slice(lastIndex));
+        textNode.replaceWith(fragment);
+      });
     });
 
-    const firstMatch = leafMatches[0];
-    firstMatch.tabIndex = -1;
-    firstMatch.focus({ preventScroll: true });
-    firstMatch.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const firstHighlight = main.querySelector<HTMLElement>('.site-search-highlight');
+    if (!firstHighlight) return;
+    firstHighlight.classList.add('site-search-first-highlight');
+    firstHighlight.tabIndex = -1;
+    firstHighlight.focus({ preventScroll: true });
+    firstHighlight.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
   window.addEventListener('load', () => {

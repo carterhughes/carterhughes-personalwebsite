@@ -93,19 +93,18 @@ main {
   min-height: 70vh;
 }
 
-.site-search-match {
-  border-radius: 0.35rem;
-  background: color-mix(in srgb, var(--color-focus) 12%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 22%, transparent);
-  transition:
-    background 200ms ease,
-    box-shadow 200ms ease;
+.site-search-highlight {
+  border-radius: 0.18rem;
+  padding: 0.03em 0.08em;
+  background: color-mix(in srgb, var(--color-focus) 22%, transparent);
+  color: inherit;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-focus) 28%, transparent);
 }
 
-.site-search-first-match {
+.site-search-first-highlight {
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-focus) 35%, transparent),
-    0 0.7rem 1.5rem -1rem var(--color-shadow);
+    0 0 0 2px color-mix(in srgb, var(--color-focus) 48%, transparent),
+    0 0.35rem 1rem -0.65rem var(--color-shadow);
 }
 
 .shell {
