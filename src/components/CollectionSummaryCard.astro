@@ -74,13 +74,15 @@ const visibleTags = tags
             data-expand-tags
             hidden
           >
-            View more tags
+            <span data-expand-tags-label>View more tags</span>
+            <span class="sr-only"> for {title}</span>
           </button>
         </div>
       )
     }
     <a class="button button--secondary summary-link" href={href}>
-      {actionLabel} <span aria-hidden="true">→</span>
+      {actionLabel}<span class="sr-only">: {title}</span>
+      <span aria-hidden="true">→</span>
     </a>
   </div>
 </article>
@@ -92,7 +94,8 @@ const visibleTags = tags
     const region = card.querySelector<HTMLElement>('[data-summary-tags-region]');
     const tags = card.querySelector<HTMLElement>('[data-summary-tags]');
     const button = card.querySelector<HTMLButtonElement>('[data-expand-tags]');
-    if (!region || !tags || !button) return;
+    const buttonLabel = card.querySelector<HTMLElement>('[data-expand-tags-label]');
+    if (!region || !tags || !button || !buttonLabel) return;
 
     const updateExpansionButton = () => {
       const expanded = button.getAttribute('aria-expanded') === 'true';
@@ -103,7 +106,7 @@ const visibleTags = tags
       const expanded = button.getAttribute('aria-expanded') === 'true';
       region.classList.toggle('is-expanded', !expanded);
       button.setAttribute('aria-expanded', String(!expanded));
-      button.textContent = expanded ? 'View more tags' : 'View less tags';
+      buttonLabel.textContent = expanded ? 'View more tags' : 'View less tags';
       requestAnimationFrame(updateExpansionButton);
     });
 
