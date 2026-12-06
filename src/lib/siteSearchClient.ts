@@ -24,7 +24,10 @@ export const searchSiteItems = (
 
   return items
     .map((item) => {
-      if (!terms.every((term) => item.searchText.includes(term))) return null;
+      const searchTokens = [...new Set(item.searchText.split(/\s+/).filter(Boolean))];
+      if (!terms.every((term) => searchTokens.some((token) => token.startsWith(term)))) {
+        return null;
+      }
 
       const title = normalizeSearchText(item.title);
       const description = normalizeSearchText(item.description);
