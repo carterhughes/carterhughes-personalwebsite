@@ -1,6 +1,5 @@
 const goodreadsUserId = '196791379';
-const goodreadsProfileUrl =
-  `https://www.goodreads.com/user/show/${goodreadsUserId}-carter-hughes`;
+const goodreadsProfileUrl = `https://www.goodreads.com/user/show/${goodreadsUserId}-carter-hughes`;
 
 export const site = {
   name: 'Carter Hughes',
@@ -39,7 +38,8 @@ export const sitePages = {
     href: '/search',
     label: 'Search',
     title: 'Search | Carter Hughes',
-    description: 'Search writing, projects, presentations, resume content, and pages across carterhughes.dev.',
+    description:
+      'Search writing, projects, presentations, resume content, and pages across carterhughes.dev.',
     searchCategory: 'Page',
   },
   connect: {
@@ -51,24 +51,6 @@ export const sitePages = {
     searchCategory: 'Page',
     navigation: 'primary',
   },
-  projects: {
-    href: '/projects',
-    label: 'Projects',
-    title: 'Projects | Carter Hughes',
-    description:
-      'Data engineering and geospatial projects for public-sector systems, trails, and community work.',
-    searchCategory: 'Page',
-    navigation: 'primary',
-  },
-  writing: {
-    href: '/blog',
-    label: 'Writing',
-    title: 'Writing | Carter Hughes',
-    description:
-      'Technical notes and case studies on data engineering, GIS, lakehouse architecture, and public-sector systems.',
-    searchCategory: 'Page',
-    navigation: 'primary',
-  },
   presentations: {
     href: '/presentations',
     label: 'Presentations',
@@ -76,7 +58,16 @@ export const sitePages = {
     description:
       'Conference presentations and workshops on GIS, data engineering, and public-sector technology.',
     searchCategory: 'Page',
-    navigation: 'primary',
+    navigation: 'work',
+  },
+  projects: {
+    href: '/projects',
+    label: 'Projects',
+    title: 'Projects | Carter Hughes',
+    description:
+      'Data engineering and geospatial projects for public-sector systems, trails, and community work.',
+    searchCategory: 'Page',
+    navigation: 'work',
   },
   resume: {
     href: '/resume',
@@ -85,7 +76,7 @@ export const sitePages = {
     description:
       'Resume for Carter Hughes, Principal Data Engineer and Spatial Data Architect.',
     searchCategory: 'Page',
-    navigation: 'primary',
+    navigation: 'work',
   },
   listens: {
     href: '/listens',
@@ -95,6 +86,15 @@ export const sitePages = {
       'Podcast episodes and shows Carter Hughes has been listening to, powered by Spotify.',
     searchCategory: 'Personal',
     navigation: 'personal',
+  },
+  writing: {
+    href: '/blog',
+    label: 'Writing',
+    title: 'Writing | Carter Hughes',
+    description:
+      'Technical notes and case studies on data engineering, GIS, lakehouse architecture, and public-sector systems.',
+    searchCategory: 'Page',
+    navigation: 'work',
   },
   reads: {
     href: '/reads',
@@ -169,8 +169,7 @@ export const connectProfiles = [
     icon: 'inaturalist',
     handle: '@carterhughes286',
     href: '/go/inaturalist',
-    description:
-      'Plant and wildlife observations recorded in the field.',
+    description: 'Plant and wildlife observations recorded in the field.',
   },
   {
     name: 'Goodreads',
