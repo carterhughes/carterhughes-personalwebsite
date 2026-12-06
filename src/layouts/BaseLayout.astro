@@ -81,6 +81,86 @@ const imageUrl = new URL(image, site.url);
   </body>
 </html>
 
+<script>
+  import { normalizeSearchText } from '@/lib/siteSearchClient';
+
+  const highlightSearchMatches = () => {
+    const query = new URLSearchParams(window.location.search).get('search')?.trim() ?? '';
+    if (!query) return;
+
+    const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return;
+
+    const main = document.querySelector<HTMLElement>('main');
+    if (!main) return;
+
+    const blocks = [
+      ...main.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, li, address, figcaption'),
+    ];
+    const matches = blocks.filter((block) => {
+      const tokens = normalizeSearchText(block.textContent ?? '').split(/\s+/).filter(Boolean);
+      return terms.every((term) => tokens.some((token) => token.startsWith(term)));
+    });
+    const leafMatches = matches.filter(
+      (block) => !matches.some((candidate) => candidate !== block && block.contains(candidate)),
+    );
+    if (leafMatches.length === 0) return;
+
+    leafMatches.forEach((match) => {
+      let ancestor = match.parentElement;
+      while (ancestor && ancestor !== main) {
+        if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+        ancestor = ancestor.parentElement;
+      }
+
+      const walker = document.createTreeWalker(match, NodeFilter.SHOW_TEXT);
+      const textNodes: Text[] = [];
+      while (walker.nextNode()) {
+        textNodes.push(walker.currentNode as Text);
+      }
+
+      textNodes.forEach((textNode) => {
+        const text = textNode.data;
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+
+        for (const tokenMatch of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+          const token = tokenMatch[0];
+          const start = tokenMatch.index;
+          if (start > lastIndex) {
+            fragment.append(text.slice(lastIndex, start));
+          }
+
+          const normalizedToken = normalizeSearchText(token);
+          if (terms.some((term) => normalizedToken.startsWith(term))) {
+            const mark = document.createElement('mark');
+            mark.className = 'site-search-highlight';
+            mark.textContent = token;
+            fragment.append(mark);
+          } else {
+            fragment.append(token);
+          }
+          lastIndex = start + token.length;
+        }
+
+        if (lastIndex < text.length) fragment.append(text.slice(lastIndex));
+        textNode.replaceWith(fragment);
+      });
+    });
+
+    const firstHighlight = main.querySelector<HTMLElement>('.site-search-highlight');
+    if (!firstHighlight) return;
+    firstHighlight.classList.add('site-search-first-highlight');
+    firstHighlight.tabIndex = -1;
+    firstHighlight.focus({ preventScroll: true });
+    firstHighlight.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  window.addEventListener('load', () => {
+    window.setTimeout(highlightSearchMatches, 0);
+  });
+</script>
+
 <style>
   .skip-link {
     position: fixed;

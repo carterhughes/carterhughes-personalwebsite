@@ -1,20 +1,20 @@
 ---
-const links = [
-  { href: '/connect', label: 'Connect' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/blog', label: 'Writing' },
-  { href: '/presentations', label: 'Presentations' },
-  { href: '/resume', label: 'Resume' },
-];
+import SiteSearch from '@/components/SiteSearch.astro';
+import { sitePages } from '@/config/site';
 
-const personalLinks = [
-  { href: '/listens', label: 'Listens' },
-  { href: '/reads', label: 'Reads' },
-  { href: '/pets', label: 'Pets' },
-];
+const links = Object.values(sitePages).filter(
+  (page) => 'navigation' in page && page.navigation === 'primary',
+);
+const workLinks = Object.values(sitePages).filter(
+  (page) => 'navigation' in page && page.navigation === 'work',
+);
+const personalLinks = Object.values(sitePages).filter(
+  (page) => 'navigation' in page && page.navigation === 'personal',
+);
 
 const isActive = (href: string) =>
   Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`);
+const showSiteSearch = Astro.url.pathname !== '/search' && Astro.url.pathname !== '/search/';
 ---
 
 <header class="site-header">
@@ -33,6 +33,13 @@ const isActive = (href: string) =>
     <nav class="primary-nav" aria-label="Primary navigation">
       <ul>
         {
+          showSiteSearch && (
+            <li class="search-nav-item">
+              <SiteSearch id="desktop-site-search" />
+            </li>
+          )
+        }
+        {
           links.map((link) => (
             <li>
               <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
@@ -41,6 +48,27 @@ const isActive = (href: string) =>
             </li>
           ))
         }
+        <li class="nav-dropdown">
+          <details>
+            <summary>
+              Work
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 6 4 4 4-4"></path>
+              </svg>
+            </summary>
+            <ul class="nav-dropdown-menu">
+              {
+                workLinks.map((link) => (
+                  <li>
+                    <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+        </li>
         <li class="nav-dropdown">
           <details>
             <summary>
@@ -85,6 +113,13 @@ const isActive = (href: string) =>
         <nav aria-label="Mobile navigation">
           <ul>
             {
+              showSiteSearch && (
+                <li class="mobile-search-nav-item">
+                  <SiteSearch id="mobile-site-search" />
+                </li>
+              )
+            }
+            {
               links.map((link) => (
                 <li>
                   <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
@@ -94,7 +129,28 @@ const isActive = (href: string) =>
               ))
             }
             <li>
-              <details class="mobile-personal-navigation">
+              <details class="mobile-work-navigation mobile-navigation-dropdown">
+                <summary>
+                  Work
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4"></path>
+                  </svg>
+                </summary>
+                <ul>
+                  {
+                    workLinks.map((link) => (
+                      <li>
+                        <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+                          {link.label}
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details class="mobile-personal-navigation mobile-navigation-dropdown">
                 <summary>
                   Personal
                   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -139,7 +195,7 @@ const isActive = (href: string) =>
 
   const mobileNavigation = document.querySelector<HTMLDetailsElement>('.mobile-navigation');
   const navigationDropdowns = document.querySelectorAll<HTMLDetailsElement>(
-    '.nav-dropdown details, .mobile-personal-navigation'
+    '.nav-dropdown details, .mobile-navigation-dropdown'
   );
 
   mobileNavigation?.querySelectorAll('a').forEach((link) => {
@@ -401,7 +457,7 @@ const isActive = (href: string) =>
     }
 
     .mobile-navigation a,
-    .mobile-personal-navigation > summary {
+    .mobile-navigation-dropdown > summary {
       display: block;
       border-radius: 0.55rem;
       padding: 0.7rem 0.8rem;
@@ -413,13 +469,13 @@ const isActive = (href: string) =>
 
     .mobile-navigation a:hover,
     .mobile-navigation a[aria-current='page'],
-    .mobile-personal-navigation > summary:hover,
-    .mobile-personal-navigation[open] > summary {
+    .mobile-navigation-dropdown > summary:hover,
+    .mobile-navigation-dropdown[open] > summary {
       background: color-mix(in srgb, var(--color-primary) 10%, transparent);
       color: var(--color-primary);
     }
 
-    .mobile-personal-navigation > summary {
+    .mobile-navigation-dropdown > summary {
       display: flex;
       width: auto;
       height: auto;
@@ -435,11 +491,11 @@ const isActive = (href: string) =>
       list-style: none;
     }
 
-    .mobile-personal-navigation > summary::-webkit-details-marker {
+    .mobile-navigation-dropdown > summary::-webkit-details-marker {
       display: none;
     }
 
-    .mobile-personal-navigation > summary svg {
+    .mobile-navigation-dropdown > summary svg {
       width: 0.85rem;
       fill: none;
       stroke: currentColor;
@@ -448,11 +504,11 @@ const isActive = (href: string) =>
       stroke-width: 1.75;
     }
 
-    .mobile-personal-navigation[open] > summary svg {
+    .mobile-navigation-dropdown[open] > summary svg {
       transform: rotate(180deg);
     }
 
-    .mobile-personal-navigation > ul {
+    .mobile-navigation-dropdown > ul {
       margin: 0.15rem 0 0.15rem 0.75rem;
       border-left: 1px solid var(--color-border);
     }

@@ -93,6 +93,20 @@ main {
   min-height: 70vh;
 }
 
+.site-search-highlight {
+  border-radius: 0.18rem;
+  padding: 0.03em 0.08em;
+  background: color-mix(in srgb, var(--color-focus) 22%, transparent);
+  color: inherit;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-focus) 28%, transparent);
+}
+
+.site-search-first-highlight {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-focus) 48%, transparent),
+    0 0.35rem 1rem -0.65rem var(--color-shadow);
+}
+
 .shell {
   width: min(var(--content-width), calc(100% - 2rem));
   margin-inline: auto;

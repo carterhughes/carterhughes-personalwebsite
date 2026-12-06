@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getSpotifyPodcasts } from '@/lib/spotify';
 import { env } from 'cloudflare:workers';
+import { sitePages } from '@/config/site';
 
 export const prerender = false;
 
@@ -20,7 +21,7 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
 }
 ---
 
-<BaseLayout title="Podcast Listens | Carter Hughes" description="Podcast episodes and shows Carter Hughes has been listening to, powered by Spotify.">
+<BaseLayout title={sitePages.listens.title} description={sitePages.listens.description}>
   <section class="section shell">
     <h1 class="section-heading">What I’m listening to.</h1>
     <p class="section-intro">Recent podcast episodes and saved shows from Spotify.</p>

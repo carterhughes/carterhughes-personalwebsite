@@ -15,6 +15,22 @@ export interface PetProfile {
 export const SHARED_PET_ALBUM_URL =
   'https://photos.app.goo.gl/nksBKGGmRbuPaMp26';
 
+export const petPageCopy = {
+  heading: 'Meet the pet family.',
+  introduction:
+    'Atlas, Esri, and Lily keep the house lively, while Ozark remains a cherished part of the family.',
+  currentHeading: 'Current pets',
+  memorialHeading: 'In memory',
+  noPhoto: 'No photo set yet',
+  breed: 'Breed:',
+  born: 'Born:',
+  adopted: 'Adopted:',
+  passed: 'Passed:',
+  weight: 'Weight:',
+  previousPhoto: 'Previous photo',
+  nextPhoto: 'Next photo',
+} as const;
+
 export const PET_PROFILES: PetProfile[] = [
   {
     slug: 'atlas',

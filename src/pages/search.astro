@@ -1,0 +1,297 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { sitePages } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout title={sitePages.search.title} description={sitePages.search.description}>
+  <section class="section shell search-page">
+    <div class="search-heading">
+      <h1>Search</h1>
+    </div>
+
+    <form class="site-search-form" role="search" data-search-page-form>
+      <div class="search-input-group">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m16 16 4 4"></path>
+        </svg>
+        <input
+          id="site-search-query"
+          name="q"
+          type="search"
+          placeholder="Search writing, projects, presentations, resume content, etc."
+          autocomplete="off"
+          data-search-page-input
+        />
+        <button class="button" type="submit">Search</button>
+      </div>
+    </form>
+
+    <p class="search-page-summary" role="status" aria-live="polite" data-search-page-summary>
+      Enter a search term to see results.
+    </p>
+    <ol class="search-page-results" data-search-page-results></ol>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getSearchResultHref, searchSiteItems, type SearchItem } from '@/lib/siteSearchClient';
+
+  const form = document.querySelector<HTMLFormElement>('[data-search-page-form]');
+  const input = document.querySelector<HTMLInputElement>('[data-search-page-input]');
+  const summary = document.querySelector<HTMLElement>('[data-search-page-summary]');
+  const results = document.querySelector<HTMLOListElement>('[data-search-page-results]');
+
+  if (form && input && summary && results) {
+    let items: SearchItem[] = [];
+    let loadPromise: Promise<SearchItem[]> | null = null;
+    let renderVersion = 0;
+
+    const loadItems = () => {
+      loadPromise ??= fetch('/search.json', { cache: 'no-cache' }).then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Search index request failed with status ${response.status}`);
+        }
+        const data: unknown = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Search index response was not an array');
+        }
+        return data as SearchItem[];
+      });
+      return loadPromise;
+    };
+
+    const render = async (historyMode?: 'push' | 'replace') => {
+      const version = ++renderVersion;
+      const query = input.value.trim();
+      const url = new URL(window.location.href);
+      if (query) {
+        url.searchParams.set('q', query);
+        document.title = `${query} | Search | Carter Hughes`;
+      } else {
+        url.searchParams.delete('q');
+        document.title = 'Search | Carter Hughes';
+      }
+      if (historyMode === 'push') {
+        window.history.pushState({}, '', url);
+      } else if (historyMode === 'replace') {
+        window.history.replaceState({}, '', url);
+      }
+
+      if (!query) {
+        summary.textContent = 'Enter a search term to see results.';
+        results.replaceChildren();
+        return;
+      }
+
+      summary.textContent = 'Searching...';
+      results.replaceChildren();
+      try {
+        items = items.length > 0 ? items : await loadItems();
+      } catch (error) {
+        loadPromise = null;
+        console.error('Unable to load the site search index.', error);
+        if (version !== renderVersion) return;
+        summary.textContent = 'Search is unavailable. Please try again.';
+        return;
+      }
+      if (version !== renderVersion) return;
+
+      const matches = searchSiteItems(items, query);
+      summary.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${query}”`;
+      results.replaceChildren(
+        ...matches.map((item, index) => {
+          const listItem = document.createElement('li');
+          const link = document.createElement('a');
+          const heading = document.createElement('div');
+          const title = document.createElement('h2');
+          const category = document.createElement('span');
+          const description = document.createElement('p');
+          const position = document.createElement('span');
+
+          link.href = getSearchResultHref(item.href, query);
+          heading.className = 'search-result-heading';
+          title.textContent = item.title;
+          category.className = 'search-result-category';
+          category.textContent = item.category;
+          description.textContent = item.description;
+          position.className = 'search-result-position';
+          position.textContent = String(index + 1).padStart(2, '0');
+
+          heading.append(title, category);
+          link.append(position, heading, description);
+          listItem.append(link);
+          return listItem;
+        }),
+      );
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      render('push');
+    });
+    input.addEventListener('input', () => render('replace'));
+    window.addEventListener('popstate', () => {
+      input.value = new URL(window.location.href).searchParams.get('q') ?? '';
+      render();
+    });
+
+    input.value = new URL(window.location.href).searchParams.get('q') ?? '';
+    render();
+  }
+</script>
+
+<style>
+  .search-page {
+    max-width: 52rem;
+  }
+
+  .search-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .search-heading .section-intro {
+    max-width: 48rem;
+  }
+
+  .site-search-form {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .site-search-form > label {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .search-input-group {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding-left: 1rem;
+    background: var(--color-surface);
+  }
+
+  .search-input-group:focus-within {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
+  }
+
+  .search-input-group svg {
+    width: 1.15rem;
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-linecap: round;
+    stroke-width: 1.75;
+  }
+
+  .search-input-group input {
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 0.85rem 0.75rem;
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  .search-input-group .button {
+    margin: 0.3rem;
+    padding-inline: 1.25rem;
+  }
+
+  .search-page-summary {
+    margin-top: 1.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .search-page-results {
+    display: grid;
+    gap: 0;
+    margin: 0.5rem 0 0;
+    border-top: 1px solid var(--color-border);
+    padding: 0;
+    list-style: none;
+  }
+
+  .search-page-results :global(li) {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .search-page-results :global(a) {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.35rem 0.9rem;
+    padding: 1.35rem 0.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .search-page-results :global(a:hover) {
+    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  .search-page-results :global(.search-result-position) {
+    grid-row: 1 / 3;
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .search-page-results :global(.search-result-heading) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .search-page-results :global(h2) {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .search-page-results :global(.search-result-category) {
+    flex: none;
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .search-page-results :global(p) {
+    grid-column: 2;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 520px) {
+    .search-input-group {
+      grid-template-columns: auto 1fr;
+      border-radius: 0.9rem;
+      padding: 0.2rem 0 0.2rem 0.9rem;
+    }
+
+    .search-input-group .button {
+      grid-column: 1 / -1;
+      margin: 0;
+      border-radius: 0 0 0.8rem 0.8rem;
+    }
+
+    .search-page-results :global(.search-result-heading) {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+  }
+</style>

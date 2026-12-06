@@ -4,6 +4,7 @@ import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
+import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
 
 export const prerender = true;
@@ -21,7 +22,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
   .sort();
 ---
 
-<BaseLayout title="Presentations | Carter Hughes" description="Conference presentations and workshops on GIS, data engineering, and public-sector technology.">
+<BaseLayout
+  title={sitePages.presentations.title}
+  description={sitePages.presentations.description}
+>
   <section class="section shell presentations-page">
     <h1 class="section-heading">Presentations</h1>
     <p class="section-intro">Conference talks and workshops on civic tech, data engineering, and spatial analytics.</p>

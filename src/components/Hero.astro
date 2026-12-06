@@ -1,33 +1,33 @@
+---
+import { homePageCopy } from '@/config/site';
+---
+
 <section class="hero">
   <div class="shell hero-grid">
     <div class="hero-copy">
       <h1>
-        <span>Data and mapping</span>
-        <span>for parks and trails</span>
+        <span>{homePageCopy.heroHeading[0]}</span>
+        <span>{homePageCopy.heroHeading[1]}</span>
       </h1>
-      <p class="hero-lede">
-        I’m Carter Hughes. I build data and mapping tools for Montgomery Parks
-        and the Trail &amp; Town Alliance of
-        Harpers Ferry &amp; Bolivar.
-      </p>
+      <p class="hero-lede">{homePageCopy.heroLede}</p>
       <div class="hero-actions">
-        <a class="button" href="#recent-work">Explore my work</a>
-        <a class="button button--secondary" href="/connect">Connect</a>
-        <a class="button button--tertiary" href="/resume">View resume</a>
+        <a class="button" href="#recent-work">{homePageCopy.exploreWork}</a>
+        <a class="button button--secondary" href="/connect">{homePageCopy.connect}</a>
+        <a class="button button--tertiary" href="/resume">{homePageCopy.viewResume}</a>
       </div>
     </div>
     <figure class="portrait">
       <div class="portrait-frame">
         <img
           src="/images/carter-hughes-headshot.jpg"
-          alt="Professional headshot of Carter Hughes"
+          alt={homePageCopy.portraitAlt}
           width="720"
           height="880"
         />
       </div>
       <figcaption>
-        <span>Harpers Ferry, WV</span>
-        <span aria-hidden="true">38.91° N · 77.73° W</span>
+        <span>{homePageCopy.location}</span>
+        <span aria-hidden="true">{homePageCopy.coordinates}</span>
       </figcaption>
     </figure>
   </div>
