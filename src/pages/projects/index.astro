@@ -57,7 +57,7 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
                 data-featured={project.data.featured ? 'true' : 'false'}
               >
                 <CollectionSummaryCard
-                  href={`/projects/${project.id}`}
+                  href={`/projects/${project.id}/`}
                   title={project.data.title}
                   description={project.data.description}
                   meta={[

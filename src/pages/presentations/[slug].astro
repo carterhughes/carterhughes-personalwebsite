@@ -23,7 +23,7 @@ const tags = [...presentation.data.tags].sort((a, b) => a.localeCompare(b));
 <BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
   <article class="section shell presentation content-detail">
     <header class="detail-header">
-      <a class="back-link" href="/presentations">← All presentations</a>
+      <a class="back-link" href="/presentations/">← All presentations</a>
       <p class="eyebrow">
         {formatDate(presentation.data.date)}
         <span aria-hidden="true"> · </span>

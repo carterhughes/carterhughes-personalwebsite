@@ -113,21 +113,21 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
     ...posts.map(({ id, data, body }) => ({
       title: data.title,
       description: data.description,
-      href: `/blog/${id}`,
+      href: `/blog/${id}/`,
       category: 'Writing',
       detailText: [data.role, data.org, ...data.tags, body ?? ''].join(' '),
     })),
     ...projects.map(({ id, data, body }) => ({
       title: data.title,
       description: data.description,
-      href: `/projects/${id}`,
+      href: `/projects/${id}/`,
       category: 'Project',
       detailText: [data.role, data.org, ...data.tags, body ?? ''].join(' '),
     })),
     ...presentations.map(({ id, data, body }) => ({
       title: data.title,
       description: data.description,
-      href: `/presentations/${id}`,
+      href: `/presentations/${id}/`,
       category: 'Presentation',
       detailText: [
         data.role,

@@ -36,12 +36,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
           posts[0] && (
             <div class="preview">
               <ContentCard
-                href={`/blog/${posts[0].id}`}
+                href={`/blog/${posts[0].id}/`}
                 eyebrow="Writing"
                 title={posts[0].data.title}
                 description={posts[0].data.description}
                 primaryActionLabel="Read post"
-                secondaryActionHref="/blog"
+                secondaryActionHref="/blog/"
                 secondaryActionLabel="All writing"
               />
             </div>
@@ -51,12 +51,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
           featuredProject && (
             <div class="preview">
               <ContentCard
-                href={`/projects/${featuredProject.id}`}
+                href={`/projects/${featuredProject.id}/`}
                 eyebrow="Projects"
                 title={featuredProject.data.title}
                 description={featuredProject.data.description}
                 primaryActionLabel="View project"
-                secondaryActionHref="/projects"
+                secondaryActionHref="/projects/"
                 secondaryActionLabel="All projects"
               />
             </div>
@@ -71,7 +71,7 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
                 title={presentations[0].data.title}
                 description={presentations[0].data.description}
                 primaryActionLabel="View presentation"
-                secondaryActionHref="/presentations"
+                secondaryActionHref="/presentations/"
                 secondaryActionLabel="All presentations"
               />
             </div>

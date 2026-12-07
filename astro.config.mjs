@@ -6,18 +6,9 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://carterhughes.dev',
   output: 'server',
+  trailingSlash: 'always',
   session: false,
   adapter: cloudflare(),
-  redirects: {
-    '/portfolio': {
-      status: 301,
-      destination: '/projects',
-    },
-    '/portfolio/[slug]': {
-      status: 301,
-      destination: '/projects/[slug]',
-    },
-  },
   integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],

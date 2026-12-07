@@ -22,7 +22,7 @@ const { Content } = await render(project);
 <BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
   <article class="section shell project content-detail">
     <header class="detail-header">
-      <a class="back-link" href="/projects">← All projects</a>
+      <a class="back-link" href="/projects/">← All projects</a>
       <p class="eyebrow">
         <a href={`/projects/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
         <span aria-hidden="true"> · </span>

@@ -51,7 +51,7 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
                 data-featured={post.data.featured ? 'true' : 'false'}
               >
                 <CollectionSummaryCard
-                  href={`/blog/${post.id}`}
+                  href={`/blog/${post.id}/`}
                   title={post.data.title}
                   description={post.data.description}
                   meta={[

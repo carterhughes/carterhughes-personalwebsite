@@ -18,7 +18,13 @@ const {
   article = false,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, site.url);
+const canonicalPath =
+  Astro.url.pathname === '/'
+    ? Astro.url.pathname
+    : Astro.url.pathname.endsWith('/')
+      ? Astro.url.pathname
+      : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(canonicalPath, site.url);
 const imageUrl = new URL(image, site.url);
 ---
 

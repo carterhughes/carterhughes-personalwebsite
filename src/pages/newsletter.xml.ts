@@ -16,9 +16,9 @@ export async function GET(context: APIContext) {
   ]);
 
   const items = [
-    ...posts.map((entry) => ({ entry, path: `/blog/${entry.id}` })),
-    ...projects.map((entry) => ({ entry, path: `/projects/${entry.id}` })),
-    ...presentations.map((entry) => ({ entry, path: `/presentations/${entry.id}` })),
+    ...posts.map((entry) => ({ entry, path: `/blog/${entry.id}/` })),
+    ...projects.map((entry) => ({ entry, path: `/projects/${entry.id}/` })),
+    ...presentations.map((entry) => ({ entry, path: `/presentations/${entry.id}/` })),
   ]
     .sort((a, b) => b.entry.data.date.valueOf() - a.entry.data.date.valueOf())
     .slice(0, 10);
@@ -28,7 +28,6 @@ export async function GET(context: APIContext) {
     description: `Curated updates from ${site.name}.`,
     site: context.site ?? site.url,
     customData: '<language>en-us</language>',
-    trailingSlash: false,
     items: items.map(({ entry, path }) => {
       const link = new URL(path, site.url).href;
 

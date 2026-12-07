@@ -1,0 +1,3 @@
+/portfolio /projects/ 301
+/portfolio/ /projects/ 301
+/portfolio/* /projects/:splat/ 301
