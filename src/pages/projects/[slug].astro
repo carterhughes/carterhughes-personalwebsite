@@ -3,6 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
+import { site } from '@/config/site';
+import { personStructuredData, projectStructuredData } from '@/lib/structuredData';
 import '@/styles/content-detail.css';
 
 export const prerender = true;
@@ -17,12 +19,32 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const pageUrl = new URL(`/projects/${project.id}/`, site.url).href;
 ---
 
-<BaseLayout title={`${project.data.title} | Carter Hughes`} description={project.data.description} article>
+<BaseLayout
+  title={`${project.data.title} | Carter Hughes`}
+  description={project.data.description}
+  imageAlt={`Preview image for ${project.data.title}`}
+  article
+  publishedTime={project.data.date}
+  modifiedTime={project.data.date}
+  structuredData={[
+    personStructuredData,
+    projectStructuredData({
+      title: project.data.title,
+      description: project.data.description,
+      url: pageUrl,
+      datePublished: project.data.date,
+      organization: project.data.org,
+      links: project.data.links.map(({ url }) => url),
+      tags: project.data.tags,
+    }),
+  ]}
+>
   <article class="section shell project content-detail">
     <header class="detail-header">
-      <a class="back-link" href="/projects">← All projects</a>
+      <a class="back-link" href="/projects/">← All projects</a>
       <p class="eyebrow">
         <a href={`/projects/?year=${project.data.date.getUTCFullYear()}`}>{formatDate(project.data.date)}</a>
         <span aria-hidden="true"> · </span>

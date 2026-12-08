@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /go/
+Disallow: /search.json
+
+Sitemap: https://carterhughes.dev/sitemap.xml

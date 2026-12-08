@@ -2,23 +2,40 @@
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import { site } from '@/config/site';
+import { serializeStructuredData } from '@/lib/structuredData';
 import '@/styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   article?: boolean;
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  robots?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title = site.title,
   description = site.description,
   image = '/og-default.png',
+  imageAlt = `${site.name} — data engineering and spatial data architecture`,
   article = false,
+  publishedTime,
+  modifiedTime,
+  robots = 'index,follow',
+  structuredData,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, site.url);
+const canonicalPath =
+  Astro.url.pathname === '/'
+    ? Astro.url.pathname
+    : Astro.url.pathname.endsWith('/')
+      ? Astro.url.pathname
+      : `${Astro.url.pathname}/`;
+const canonicalUrl = new URL(canonicalPath, site.url);
 const imageUrl = new URL(image, site.url);
 ---
 
@@ -28,14 +45,35 @@ const imageUrl = new URL(image, site.url);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      id="site-fonts"
+      rel="preload"
+      as="style"
+      crossorigin
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
     />
+    <script is:inline>
+      (() => {
+        const fontStylesheet = document.querySelector('#site-fonts');
+        if (!(fontStylesheet instanceof HTMLLinkElement)) return;
+        const activate = () => {
+          fontStylesheet.rel = 'stylesheet';
+        };
+        fontStylesheet.addEventListener('load', activate, { once: true });
+        if (fontStylesheet.sheet) activate();
+      })();
+    </script>
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <link rel="alternate" type="application/rss+xml" title={`${site.name} RSS Feed`} href="/rss.xml" />
     <link
       rel="alternate"
@@ -46,6 +84,8 @@ const imageUrl = new URL(image, site.url);
     <title>{title}</title>
 
     <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -53,10 +93,31 @@ const imageUrl = new URL(image, site.url);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {
+      article && publishedTime && (
+        <meta property="article:published_time" content={publishedTime.toISOString()} />
+      )
+    }
+    {
+      article && modifiedTime && (
+        <meta property="article:modified_time" content={modifiedTime.toISOString()} />
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {
+      structuredData && (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={serializeStructuredData(structuredData)}
+        />
+      )
+    }
 
     <script is:inline>
       (() => {

@@ -35,7 +35,7 @@ export const sitePages = {
     searchCategory: 'Page',
   },
   search: {
-    href: '/search',
+    href: '/search/',
     label: 'Search',
     title: 'Search | Carter Hughes',
     description:
@@ -43,7 +43,7 @@ export const sitePages = {
     searchCategory: 'Page',
   },
   connect: {
-    href: '/connect',
+    href: '/connect/',
     label: 'Connect',
     title: 'Connect | Carter Hughes',
     description:
@@ -52,7 +52,7 @@ export const sitePages = {
     navigation: 'primary',
   },
   presentations: {
-    href: '/presentations',
+    href: '/presentations/',
     label: 'Presentations',
     title: 'Presentations | Carter Hughes',
     description:
@@ -61,7 +61,7 @@ export const sitePages = {
     navigation: 'work',
   },
   projects: {
-    href: '/projects',
+    href: '/projects/',
     label: 'Projects',
     title: 'Projects | Carter Hughes',
     description:
@@ -70,7 +70,7 @@ export const sitePages = {
     navigation: 'work',
   },
   resume: {
-    href: '/resume',
+    href: '/resume/',
     label: 'Resume',
     title: 'Resume | Carter Hughes',
     description:
@@ -79,7 +79,7 @@ export const sitePages = {
     navigation: 'work',
   },
   listens: {
-    href: '/listens',
+    href: '/listens/',
     label: 'Listens',
     title: 'Podcast Listens | Carter Hughes',
     description:
@@ -88,7 +88,7 @@ export const sitePages = {
     navigation: 'personal',
   },
   writing: {
-    href: '/blog',
+    href: '/blog/',
     label: 'Writing',
     title: 'Writing | Carter Hughes',
     description:
@@ -97,7 +97,7 @@ export const sitePages = {
     navigation: 'work',
   },
   reads: {
-    href: '/reads',
+    href: '/reads/',
     label: 'Reads',
     title: 'Reads | Carter Hughes',
     description:
@@ -106,7 +106,7 @@ export const sitePages = {
     navigation: 'personal',
   },
   pets: {
-    href: '/pets',
+    href: '/pets/',
     label: 'Pets',
     title: 'Pets | Carter Hughes',
     description:
@@ -122,7 +122,7 @@ export const connectProfiles = [
   {
     name: 'LinkedIn',
     icon: 'linkedin',
-    href: '/go/linkedin',
+    href: '/go/linkedin/',
     description:
       'Professional updates, presentations, and notes on data engineering, GIS, and public-sector systems.',
   },
@@ -130,14 +130,14 @@ export const connectProfiles = [
     name: 'GitHub',
     icon: 'github',
     handle: '@carterhughes',
-    href: '/go/github',
+    href: '/go/github/',
     description:
       'Web development, spatial data experiments, automation tools, and the code behind this site.',
   },
   {
     name: 'Facebook',
     icon: 'facebook',
-    href: '/go/facebook',
+    href: '/go/facebook/',
     description:
       'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
   },
@@ -145,7 +145,7 @@ export const connectProfiles = [
     name: 'Instagram',
     icon: 'instagram',
     handle: '@cart3rhugh3s',
-    href: '/go/instagram',
+    href: '/go/instagram/',
     description:
       'Mostly my dogs, Trail & Town Alliance news, and personal updates.',
   },
@@ -153,14 +153,14 @@ export const connectProfiles = [
     name: 'YouTube',
     icon: 'youtube',
     handle: '@carter.hughes',
-    href: '/go/youtube',
+    href: '/go/youtube/',
     description:
       'Conference talks, technical presentations, and occasional outdoor videos.',
   },
   {
     name: 'AllTrails',
     icon: 'alltrails',
-    href: '/go/alltrails',
+    href: '/go/alltrails/',
     description:
       'Recorded hikes and saved routes around Harpers Ferry, Bolivar, and nearby parks.',
   },
@@ -168,13 +168,13 @@ export const connectProfiles = [
     name: 'iNaturalist',
     icon: 'inaturalist',
     handle: '@carterhughes286',
-    href: '/go/inaturalist',
+    href: '/go/inaturalist/',
     description: 'Plant and wildlife observations recorded in the field.',
   },
   {
     name: 'Goodreads',
     icon: 'goodreads',
-    href: '/go/goodreads',
+    href: '/go/goodreads/',
     description:
       'Books currently on my nightstand, recent finishes, ratings, and reading notes.',
   },

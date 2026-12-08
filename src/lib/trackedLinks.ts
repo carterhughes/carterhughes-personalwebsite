@@ -1,7 +1,7 @@
 import { site } from '@/config/site';
 
 export const trackedLinks = {
-  resume: '/resume',
+  resume: '/resume/',
   ...site.social,
 } as const;
 

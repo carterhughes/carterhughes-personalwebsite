@@ -3,6 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate, readingTime } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
+import { site } from '@/config/site';
+import { blogPostingStructuredData, personStructuredData } from '@/lib/structuredData';
 import '@/styles/content-detail.css';
 
 export const prerender = true;
@@ -17,12 +19,31 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const pageUrl = new URL(`/blog/${post.id}/`, site.url).href;
 ---
 
-<BaseLayout title={`${post.data.title} | Carter Hughes`} description={post.data.description} article>
+<BaseLayout
+  title={`${post.data.title} | Carter Hughes`}
+  description={post.data.description}
+  imageAlt={`Preview image for ${post.data.title}`}
+  article
+  publishedTime={post.data.date}
+  modifiedTime={post.data.updatedDate ?? post.data.date}
+  structuredData={[
+    personStructuredData,
+    blogPostingStructuredData({
+      title: post.data.title,
+      description: post.data.description,
+      url: pageUrl,
+      datePublished: post.data.date,
+      dateModified: post.data.updatedDate,
+      tags: post.data.tags,
+    }),
+  ]}
+>
   <article class="section shell article content-detail">
     <header class="detail-header">
-      <a class="back-link" href="/blog">← All writing</a>
+      <a class="back-link" href="/blog/">← All writing</a>
       <p class="eyebrow">
         <time datetime={post.data.date.toISOString()}>
           <a href={`/blog/?year=${post.data.date.getUTCFullYear()}`}>{formatDate(post.data.date)}</a>
