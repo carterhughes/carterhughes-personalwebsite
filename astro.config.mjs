@@ -7,6 +7,9 @@ export default defineConfig({
   site: 'https://carterhughes.dev',
   output: 'server',
   trailingSlash: 'always',
+  build: {
+    inlineStylesheets: 'always',
+  },
   session: false,
   adapter: cloudflare(),
   integrations: [mdx()],

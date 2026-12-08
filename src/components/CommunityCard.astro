@@ -27,14 +27,21 @@ const {
       <div class="community-image">
         {
           personalImage ? (
-            <img
-              src={personalImage}
-              alt={personalImageAlt}
-              width="3024"
-              height="3193"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/carter-hughes-personal-600.webp 600w, /images/carter-hughes-personal-700.webp 700w, /images/carter-hughes-personal-1200.webp 1200w"
+                sizes="(max-width: 760px) calc(100vw - 2rem), 50vw"
+              />
+              <img
+                src={personalImage}
+                alt={personalImageAlt}
+                width="3024"
+                height="3193"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           ) : (
             <div class="image-placeholder" role="img" aria-label={personalImageAlt}>
               <span>Personal photo</span>
@@ -63,14 +70,21 @@ const {
       <div class="community-image">
         {
           volunteerImage ? (
-            <img
-              src={volunteerImage}
-              alt={volunteerImageAlt}
-              width="736"
-              height="690"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset="/images/carter-hughes-volunteer-368.webp 368w, /images/carter-hughes-volunteer-700.webp 700w, /images/carter-hughes-volunteer-736.webp 736w"
+                sizes="(max-width: 760px) calc(100vw - 2rem), 50vw"
+              />
+              <img
+                src={volunteerImage}
+                alt={volunteerImageAlt}
+                width="736"
+                height="690"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           ) : (
             <div class="image-placeholder" role="img" aria-label={volunteerImageAlt}>
               <span>Volunteer photo</span>
@@ -131,9 +145,14 @@ const {
     background: var(--color-surface-raised);
   }
 
+  .community-image picture,
   .community-image img {
+    display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .community-image img {
     object-fit: cover;
   }
 

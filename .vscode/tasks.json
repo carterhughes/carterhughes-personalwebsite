@@ -37,6 +37,13 @@
     },
     {
       "type": "npm",
+      "script": "images:optimize",
+      "label": "npm: images:optimize",
+      "detail": "Generate responsive WebP variants for site identity images",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
       "script": "sync:reads",
       "label": "npm: sync:reads",
       "detail": "Sync Goodreads shelves into src/data/reads.json",
