@@ -88,6 +88,27 @@ Prefer shared components and helpers over copying collection-page logic. Reuse `
 shared design tokens, `CollectionFilters`, `CollectionSummaryCard`, `ContentCard`, and the detail
 page patterns already established in the repository.
 
+### External web-quality skills
+
+- The `accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo`, and
+  `web-quality-audit` skills are installed from `addyosmani/web-quality-skills` and pinned in
+  `skills-lock.json`. Treat their installed `SKILL.md` files as upstream-managed source; do not
+  edit or duplicate their guidance in project-specific skills.
+- These skills live in the universal project directory `.agents/skills/`, which is the
+  shared project skill source for both GitHub Copilot and Cline. Do not rely on
+  `.claude/skills/` links or agent-specific copies for project skill discovery.
+- Use `web-quality-audit` for a broad site audit, `seo` for search visibility and crawl/index work,
+  `core-web-vitals` or `performance` for measured speed and page-experience work, `accessibility`
+  for WCAG review, and `best-practices` for compatibility, security, and code-quality review.
+- Follow these skills' evidence-led workflows before making web-quality claims. Prefer rendered-page
+  measurements and focused browser/Lighthouse results when available; label source-only findings
+  as hypotheses and keep field-data verification separate from local lab results.
+- Keep local project rules in this file and the Astro/newsletter skills narrowly focused on this
+  repository's architecture, content, deployment, and safety boundaries. Do not copy external
+  skill guidance into `AGENTS.md`.
+- Restore tracked skills with `npx skills install --frozen-lockfile`. Update them intentionally
+  with the skills CLI rather than hand-editing installed upstream files.
+
 ## 4. Content Collections
 
 All authored content lives under `src/content/` and is validated by
