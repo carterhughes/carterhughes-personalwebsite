@@ -24,10 +24,13 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 - Deploy through `@astrojs/cloudflare` to a Cloudflare Worker with Wrangler.
 - The Astro output mode is `server`. Individual content routes must explicitly opt into static
   prerendering.
-- Prerender `/`, `/blog/**`, `/projects/**`, `/presentations/**`, `/resume`, `/rss.xml`, and
-  `/newsletter.xml`.
-- `/listens` and `/api/subscribe` are server-rendered. The subscription endpoint is the only
-  public JSON mutation endpoint.
+- Keep `trailingSlash: 'always'` and `build.inlineStylesheets: 'always'`. The former prevents mixed
+  canonical URL forms; the latter removes small route/global stylesheets from the critical
+  render path.
+- Prerender marketing and content routes plus the RSS, newsletter, search-index, and sitemap
+  endpoints. Treat `/listens`, `/pets`, `/go/[slug]`, and request-time `/api/*` routes as
+  server-rendered only when their current runtime behavior requires it.
+- The subscription endpoint is the only public JSON mutation endpoint.
 - Keep runtime secrets available only to the Worker. Never expose Spotify or Brevo credentials in
   HTML, client scripts, imported client modules, or repository files.
 - Do not introduce a database or Supabase into this website without an explicit request for a
@@ -40,6 +43,8 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 .
 ├── .github/workflows/deploy.yml
 ├── public/
+│   ├── _headers
+│   ├── _redirects
 │   └── images/
 ├── src/
 │   ├── components/
@@ -47,6 +52,7 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │   │   ├── Footer.astro
 │   │   ├── Hero.astro
 │   │   ├── CommunityCard.astro
+│   │   ├── SiteSearch.astro
 │   │   ├── CollectionFilters.astro
 │   │   ├── CollectionSummaryCard.astro
 │   │   ├── ContentCard.astro
@@ -58,10 +64,12 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │   │   ├── presentations/
 │   │   └── resume/
 │   ├── layouts/BaseLayout.astro
+│   ├── middleware.ts
 │   ├── lib/
 │   │   ├── collectionFilters.ts
 │   │   ├── content.ts
 │   │   ├── spotify.ts
+│   │   ├── structuredData.ts
 │   │   └── syncContentDetailOrder.ts
 │   ├── pages/
 │   │   ├── blog/
@@ -78,7 +86,10 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 │       ├── global.css
 │       ├── content-detail.css
 │       └── print.css
-├── tools/get_spotify_refresh_token.ps1
+├── tools/
+│   ├── get_spotify_refresh_token.ps1
+│   ├── generate-og-image.mjs
+│   └── optimize-site-images.mjs
 ├── astro.config.mjs
 ├── package.json
 └── wrangler.jsonc
@@ -166,6 +177,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 
 - `BaseLayout.astro` owns the document shell, Google font loading, canonical/OG/Twitter metadata,
   RSS discovery, skip link, theme initialization, and global styles.
+- Keep the Google Fonts stylesheet non-blocking. The layout loads it with a preload plus inline
+  activation and retains a `<noscript>` stylesheet fallback; do not regress it to a render-blocking
+  stylesheet link.
 - The synchronous inline head script must read `localStorage["theme"]`, accept only `"light"` or
   `"dark"`, and otherwise follow `prefers-color-scheme` to prevent a first-paint theme flash.
 - Theme controls update `data-theme` on `<html>` and persist the selection under the `theme` key.
@@ -288,6 +302,16 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 
 - Informative images, including the headshot, volunteer and personal photos, and
   `src/data/pets.ts` entries, require meaningful `alt` text.
+- Use explicit width/height or a stable aspect ratio for rendered images. Use `fetchpriority="high"`
+  only for a measured or clearly above-the-fold LCP candidate; lazy-load below-the-fold images.
+- Site-owned responsive photos use generated WebP candidates with a JPEG fallback and `sizes`
+  values matching the rendered layout. Do not bypass the `<picture>` patterns in `Hero.astro` and
+  `CommunityCard.astro` by adding the large source JPEG directly to another page.
+- `tools/optimize-site-images.mjs` is the authored generator for the favicon and responsive
+  headshot/personal/volunteer WebP variants. When the source images or target widths change, run
+  `npm run images:optimize` and commit the generated files in `public/`.
+- Keep the generated small `favicon-72.webp` for the displayed brand mark and optimized
+  `public/favicon.png` for browser/icon fallback metadata.
 - Decorative icons, including icons rendered by `src/components/SocialIcon.astro`, must use
   `alt=""` where an image is present and `aria-hidden="true"` for icon-only SVGs.
 
@@ -314,6 +338,10 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   runs `astro check && astro build`.
 - `npm run build` runs `astro check` and `astro build`; it must pass with no TypeScript, Astro, or
   schema errors.
+- For SEO-sensitive, routing, metadata, structured-data, sitemap, redirect, header, or image
+  changes, inspect the production output rather than relying on the build exit code alone. Use the
+  installed `web-quality-audit`, `seo`, `performance`/`core-web-vitals`, and `accessibility`
+  skills according to the routing guidance above.
 - Add official Astro integrations with npm and Astro's `astro add` command, for example
   `npm exec -- astro add @astrojs/cloudflare`; do not install official integrations with ad hoc
   package commands.
@@ -321,6 +349,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   hero copy, identity assets, or brand tokens change, update that config and run the
   `npm run og:generate` task. Commit the generated `public/og-default.png`; do not add image
   generation to deployment CI.
+- Keep `tools/optimize-site-images.mjs` as the authored responsive identity-image pipeline. Run it
+  with `npm run images:optimize` after changing its source photos, dimensions, formats, or
+  compression settings. Do not move that generation into deployment CI.
 - Expose project npm scripts and repository-developed command-line tools through
   `.vscode/tasks.json`. When adding or renaming an npm script or tool under `tools/`, add or update
   its VS Code task in the same change and keep the task's label/action aligned with the documented
@@ -328,6 +359,14 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Inspect `wrangler.jsonc` before changing runtime behavior. It defines the Worker deployment,
   compatibility date, and `LINK_CLICKS` KV binding; `nodejs_compat` is not enabled. Avoid Node.js-only
   APIs in Worker code unless a deliberate compatibility change is made and validated.
+- `public/_headers` controls static-asset responses, including the generated WebP/favicon cache
+  policy and baseline browser security headers. `src/middleware.ts` applies the equivalent
+  security-header set to Worker-served responses. Keep the two sets aligned when security policy
+  changes; do not assume Worker middleware runs before static asset serving.
+- The current CSP is intentionally limited to `base-uri`, `form-action`, and `object-src` because
+  the site contains inline scripts and third-party resources. Do not add a full restrictive
+  `script-src`, `style-src`, or `img-src` policy without a measured migration plan for those
+  dependencies.
 - The GitHub Actions workflow deploys `main` with Wrangler and requires
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Spotify runtime values are `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and
