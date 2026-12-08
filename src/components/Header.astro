@@ -13,7 +13,7 @@ const personalLinks = Object.values(sitePages).filter(
 );
 
 const isActive = (href: string) =>
-  Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`);
+  Astro.url.pathname === href || Astro.url.pathname.startsWith(href);
 const showSiteSearch = Astro.url.pathname !== '/search' && Astro.url.pathname !== '/search/';
 ---
 

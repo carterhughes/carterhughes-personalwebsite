@@ -41,7 +41,7 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
       {
         reads.currentlyReading.length > 0 ? (
           <div class="current-grid">
-            {reads.currentlyReading.map((book) => (
+            {reads.currentlyReading.map((book, index) => (
               <article class="current-book">
                 <a
                   class="cover-link"
@@ -56,7 +56,8 @@ const lastSynced = formatSyncedAt(reads.updatedAt);
                       alt={`Cover of ${book.title}`}
                       width="180"
                       height="270"
-                      loading="lazy"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : 'auto'}
                       decoding="async"
                     />
                   ) : (

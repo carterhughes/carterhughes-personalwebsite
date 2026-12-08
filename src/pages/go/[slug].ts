@@ -17,14 +17,26 @@ async function incrementClickCount(key: string): Promise<void> {
 }
 
 export const GET: APIRoute = async ({ params }) => {
-  return handleTrackedLink(params.slug);
+  return withCrawlHeaders(handleTrackedLink(params.slug));
 };
 
 export const POST: APIRoute = async ({ params }) => {
   const response = await handleTrackedLink(params.slug, false);
-  if (response.status === 404) return response;
-  return new Response(null, { status: 204 });
+  if (response.status === 404) return withCrawlHeaders(response);
+  return withCrawlHeaders(new Response(null, { status: 204 }));
 };
+
+async function withCrawlHeaders(responseOrPromise: Response | Promise<Response>): Promise<Response> {
+  const response = await responseOrPromise;
+  const headers = new Headers(response.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('Cache-Control', 'private, no-store');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 async function handleTrackedLink(slug: string | undefined, redirect = true): Promise<Response> {
   if (!slug || !isTrackedLinkSlug(slug)) {

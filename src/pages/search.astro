@@ -5,7 +5,11 @@ import { sitePages } from '@/config/site';
 export const prerender = true;
 ---
 
-<BaseLayout title={sitePages.search.title} description={sitePages.search.description}>
+<BaseLayout
+  title={sitePages.search.title}
+  description={sitePages.search.description}
+  robots="noindex,follow"
+>
   <section class="section shell search-page">
     <div class="search-heading">
       <h1>Search</h1>

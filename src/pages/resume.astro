@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { getEntry, render } from 'astro:content';
 import { resumePageCopy, sitePages } from '@/config/site';
+import { personStructuredData, websiteStructuredData } from '@/lib/structuredData';
 import '@/styles/print.css';
 
 export const prerender = true;
@@ -14,7 +15,11 @@ if (!resume) {
 const { Content } = await render(resume);
 ---
 
-<BaseLayout title={sitePages.resume.title} description={sitePages.resume.description}>
+<BaseLayout
+  title={sitePages.resume.title}
+  description={sitePages.resume.description}
+  structuredData={[personStructuredData, websiteStructuredData]}
+>
   <section
     class="section shell resume-page"
     data-show-earlier={resumePageCopy.showEarlier}

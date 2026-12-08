@@ -27,7 +27,14 @@ const {
       <div class="community-image">
         {
           personalImage ? (
-            <img src={personalImage} alt={personalImageAlt} loading="lazy" />
+            <img
+              src={personalImage}
+              alt={personalImageAlt}
+              width="3024"
+              height="3193"
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <div class="image-placeholder" role="img" aria-label={personalImageAlt}>
               <span>Personal photo</span>
@@ -56,7 +63,14 @@ const {
       <div class="community-image">
         {
           volunteerImage ? (
-            <img src={volunteerImage} alt={volunteerImageAlt} loading="lazy" />
+            <img
+              src={volunteerImage}
+              alt={volunteerImageAlt}
+              width="736"
+              height="690"
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <div class="image-placeholder" role="img" aria-label={volunteerImageAlt}>
               <span>Volunteer photo</span>

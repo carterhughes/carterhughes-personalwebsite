@@ -68,6 +68,8 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
                   alt={`Cover artwork for ${podcasts.currentlyPlaying.showName}`}
                   width="320"
                   height="320"
+                  decoding="async"
+                  fetchpriority="high"
                 />
               )
             }

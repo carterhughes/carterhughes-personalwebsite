@@ -14,7 +14,6 @@ const staticPaths = [
   '/projects/',
   '/reads/',
   '/resume/',
-  '/search/',
 ];
 
 function absoluteUrl(path: string): string {

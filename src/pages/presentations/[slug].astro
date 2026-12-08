@@ -3,6 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
 import { formatDate } from '@/lib/content';
 import { getCollection, render } from 'astro:content';
+import { site } from '@/config/site';
+import { personStructuredData, presentationStructuredData } from '@/lib/structuredData';
 import '@/styles/content-detail.css';
 
 export const prerender = true;
@@ -18,9 +20,30 @@ export async function getStaticPaths() {
 const { presentation } = Astro.props;
 const { Content } = await render(presentation);
 const tags = [...presentation.data.tags].sort((a, b) => a.localeCompare(b));
+const pageUrl = new URL(`/presentations/${presentation.id}/`, site.url).href;
 ---
 
-<BaseLayout title={`${presentation.data.title} | Carter Hughes`} description={presentation.data.description} article>
+<BaseLayout
+  title={`${presentation.data.title} | Carter Hughes`}
+  description={presentation.data.description}
+  imageAlt={`Preview image for ${presentation.data.title}`}
+  article
+  publishedTime={presentation.data.date}
+  modifiedTime={presentation.data.date}
+  structuredData={[
+    personStructuredData,
+    presentationStructuredData({
+      title: presentation.data.title,
+      description: presentation.data.description,
+      url: pageUrl,
+      datePublished: presentation.data.date,
+      event: presentation.data.event,
+      organization: presentation.data.org,
+      location: presentation.data.location,
+      tags: presentation.data.tags,
+    }),
+  ]}
+>
   <article class="section shell presentation content-detail">
     <header class="detail-header">
       <a class="back-link" href="/presentations/">← All presentations</a>

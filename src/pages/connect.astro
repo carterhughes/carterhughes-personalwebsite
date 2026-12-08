@@ -9,6 +9,7 @@ import {
   site,
   sitePages,
 } from '@/config/site';
+import { personStructuredData, websiteStructuredData } from '@/lib/structuredData';
 
 export const prerender = true;
 
@@ -17,6 +18,7 @@ export const prerender = true;
 <BaseLayout
   title={sitePages.connect.title}
   description={sitePages.connect.description}
+  structuredData={[personStructuredData, websiteStructuredData]}
 >
   <div class="connect-page">
     <section class="section shell connect-hero" aria-labelledby="connect-title">

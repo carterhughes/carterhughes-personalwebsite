@@ -6,6 +6,7 @@ import SubscribeForm from '@/components/SubscribeForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { homePageCopy, sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
+import { personStructuredData, websiteStructuredData } from '@/lib/structuredData';
 
 export const prerender = true;
 
@@ -21,7 +22,11 @@ const presentations = (await getCollection('presentations', ({ data }) => !data.
 const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0];
 ---
 
-<BaseLayout title={sitePages.home.title} description={sitePages.home.description}>
+<BaseLayout
+  title={sitePages.home.title}
+  description={sitePages.home.description}
+  structuredData={[personStructuredData, websiteStructuredData]}
+>
   <Hero />
   <section class="section highlights" id="recent-work">
     <div class="shell">
