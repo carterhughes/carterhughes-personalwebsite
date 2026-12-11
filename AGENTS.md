@@ -114,6 +114,12 @@ page patterns already established in the repository.
 - Follow these skills' evidence-led workflows before making web-quality claims. Prefer rendered-page
   measurements and focused browser/Lighthouse results when available; label source-only findings
   as hypotheses and keep field-data verification separate from local lab results.
+- Use `design-taste-frontend` in audit-first, non-destructive mode before redesign or visual/CSS
+  proposals. Existing light/dark theme tokens, Plus Jakarta Sans/Inter/JetBrains Mono typography,
+  the Harpers Ferry river-confluence logo, photography, routes, navigation, and content structure
+  take precedence over its starter palettes or generic presentation. Keep WCAG 2.2 AA contrast,
+  `.sr-only` link context, existing metadata hierarchy, and the configured motion/density
+  constraints; do not introduce third-party font or CDN bloat.
 - Keep local project rules in this file and the Astro/newsletter skills narrowly focused on this
   repository's architecture, content, deployment, and safety boundaries. Do not copy external
   skill guidance into `AGENTS.md`.
