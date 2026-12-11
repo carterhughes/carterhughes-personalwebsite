@@ -5,6 +5,11 @@ export interface CollectionFilterState {
   values: Record<string, string>;
 }
 
+export const COLLECTION_FILTER_MIN_ITEMS = 6;
+
+export const shouldShowCollectionFilters = (itemCount: number): boolean =>
+  itemCount >= COLLECTION_FILTER_MIN_ITEMS;
+
 export const getCollectionFilterState = (
   form: HTMLFormElement,
 ): CollectionFilterState => {

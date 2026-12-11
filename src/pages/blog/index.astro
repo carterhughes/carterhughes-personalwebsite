@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
+import { shouldShowCollectionFilters } from '@/lib/collectionFilters';
 import { formatDate, readingTime } from '@/lib/content';
 import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
@@ -24,22 +25,33 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
   <section class="section shell">
     <h1 class="section-heading">Writing</h1>
     <p class="section-intro">Technical notes and case studies in civic tech, data engineering, and spatial analytics.</p>
-    <div class="writing-layout">
-      <CollectionFilters
-        label="Filter writing"
-        featuredLabel="Featured posts only"
-        fields={[
-          {
-            name: 'year',
-            label: 'Year',
-            allLabel: 'All years',
-            options: years.map((year) => ({ label: String(year), value: year })),
-          },
-        ]}
-        tags={tags}
-      />
+    <div
+      class:list={[
+        'writing-layout',
+        {
+          'writing-layout--without-filters': !shouldShowCollectionFilters(posts.length),
+        },
+      ]}
+    >
+      {shouldShowCollectionFilters(posts.length) && (
+        <CollectionFilters
+          label="Filter writing"
+          featuredLabel="Featured posts only"
+          fields={[
+            {
+              name: 'year',
+              label: 'Year',
+              allLabel: 'All years',
+              options: years.map((year) => ({ label: String(year), value: year })),
+            },
+          ]}
+          tags={tags}
+        />
+      )}
       <div class="writing-results">
-        <p class="results-summary" role="status" aria-live="polite" data-post-summary></p>
+        <p class="results-summary" role="status" aria-live="polite" data-post-summary>
+          {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+        </p>
         <div class="post-list" data-post-list>
           {
             posts.map((post) => (
@@ -112,6 +124,10 @@ const tags = [...new Set(posts.flatMap(({ data }) => data.tags))]
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     margin-top: 1.75rem;
+  }
+
+  .writing-layout--without-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .results-summary {

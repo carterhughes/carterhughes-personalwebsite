@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
+import { shouldShowCollectionFilters } from '@/lib/collectionFilters';
 import { formatDate } from '@/lib/content';
 import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
@@ -23,28 +24,39 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
   <section class="section shell">
     <h1 class="section-heading">Projects</h1>
     <p class="section-intro">Project work in civic tech, data engineering, and spatial analytics.</p>
-    <div class="projects-layout">
-      <CollectionFilters
-        label="Filter projects"
-        featuredLabel="Featured projects only"
-        fields={[
-          {
-            name: 'org',
-            label: 'Organization',
-            allLabel: 'All organizations',
-            options: organizations.map((org) => ({ label: org, value: org })),
-          },
-          {
-            name: 'year',
-            label: 'Year',
-            allLabel: 'All years',
-            options: years.map((year) => ({ label: String(year), value: year })),
-          },
-        ]}
-        tags={tags}
-      />
+    <div
+      class:list={[
+        'projects-layout',
+        {
+          'projects-layout--without-filters': !shouldShowCollectionFilters(projects.length),
+        },
+      ]}
+    >
+      {shouldShowCollectionFilters(projects.length) && (
+        <CollectionFilters
+          label="Filter projects"
+          featuredLabel="Featured projects only"
+          fields={[
+            {
+              name: 'org',
+              label: 'Organization',
+              allLabel: 'All organizations',
+              options: organizations.map((org) => ({ label: org, value: org })),
+            },
+            {
+              name: 'year',
+              label: 'Year',
+              allLabel: 'All years',
+              options: years.map((year) => ({ label: String(year), value: year })),
+            },
+          ]}
+          tags={tags}
+        />
+      )}
       <div class="projects-results">
-        <p class="results-summary" role="status" aria-live="polite" data-project-summary></p>
+        <p class="results-summary" role="status" aria-live="polite" data-project-summary>
+          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+        </p>
         <div class="project-grid" data-project-list>
           {
             projects.map((project) => (
@@ -123,6 +135,10 @@ const tags = [...new Set(projects.flatMap(({ data }) => data.tags))].sort();
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     margin-top: 1.75rem;
+  }
+
+  .projects-layout--without-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .results-summary {
