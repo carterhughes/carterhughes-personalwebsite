@@ -28,9 +28,11 @@ const {
   featured = false,
   actionLabel = 'Read more',
 } = Astro.props;
-const visibleTags = tags
+const filteredTags = tags
   .filter((tag) => tag !== 'featured')
   .sort((a, b) => a.localeCompare(b));
+const visibleTags = filteredTags.slice(0, 3);
+const hasAdditionalTags = filteredTags.length > 3;
 ---
 
 <article class="collection-summary-card" data-summary-card>
@@ -66,17 +68,25 @@ const visibleTags = tags
                 </li>
               ))
             }
+            {
+              filteredTags.slice(3).map((tag) => (
+                <li class="tag additional-tag">
+                  <a href={`${tagHrefBase}/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                </li>
+              ))
+            }
           </ul>
-          <button
-            class="tag-expansion"
-            type="button"
-            aria-expanded="false"
-            data-expand-tags
-            hidden
-          >
-            <span data-expand-tags-label>View more tags</span>
-            <span class="sr-only"> for {title}</span>
-          </button>
+          {hasAdditionalTags && (
+            <button
+              class="tag-expansion"
+              type="button"
+              aria-expanded="false"
+              data-expand-tags
+            >
+              <span data-expand-tags-label>View more tags</span>
+              <span class="sr-only"> for {title}</span>
+            </button>
+          )}
         </div>
       )
     }
@@ -91,28 +101,16 @@ const visibleTags = tags
   const cards = document.querySelectorAll<HTMLElement>('[data-summary-card]');
 
   cards.forEach((card) => {
-    const region = card.querySelector<HTMLElement>('[data-summary-tags-region]');
-    const tags = card.querySelector<HTMLElement>('[data-summary-tags]');
     const button = card.querySelector<HTMLButtonElement>('[data-expand-tags]');
     const buttonLabel = card.querySelector<HTMLElement>('[data-expand-tags-label]');
-    if (!region || !tags || !button || !buttonLabel) return;
-
-    const updateExpansionButton = () => {
-      const expanded = button.getAttribute('aria-expanded') === 'true';
-      button.hidden = !expanded && tags.scrollWidth <= tags.clientWidth;
-    };
+    if (!button || !buttonLabel) return;
 
     button.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') === 'true';
-      region.classList.toggle('is-expanded', !expanded);
+      card.classList.toggle('is-expanded', !expanded);
       button.setAttribute('aria-expanded', String(!expanded));
       buttonLabel.textContent = expanded ? 'View more tags' : 'View less tags';
-      requestAnimationFrame(updateExpansionButton);
     });
-
-    const resizeObserver = new ResizeObserver(updateExpansionButton);
-    resizeObserver.observe(tags);
-    requestAnimationFrame(updateExpansionButton);
   });
 </script>
 
@@ -212,14 +210,18 @@ const visibleTags = tags
     flex: 0 0 auto;
   }
 
-  .summary-tags.is-expanded {
-    align-items: flex-start;
+  .tag-list .additional-tag {
+    display: none;
   }
 
-  .summary-tags.is-expanded .tag-list {
+  .collection-summary-card.is-expanded .tag-list {
     flex-wrap: wrap;
     overflow: visible;
     white-space: normal;
+  }
+
+  .collection-summary-card.is-expanded .tag-list .additional-tag {
+    display: inline-flex;
   }
 
   .tag a {
@@ -260,10 +262,6 @@ const visibleTags = tags
   .tag-expansion[aria-expanded='true'] {
     border-color: var(--color-secondary);
     color: var(--color-secondary);
-  }
-
-  .tag-expansion[hidden] {
-    display: none;
   }
 
   @media (max-width: 620px) {
