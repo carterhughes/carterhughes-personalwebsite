@@ -16,26 +16,33 @@ html[data-theme='dark'] {
 
 body {
   margin: 0;
-  background: var(--color-background);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-background) 78%, transparent),
+      color-mix(in srgb, var(--color-background) 78%, transparent)
+    ),
+    url('/images/harpers-ferry-map-light.svg') center / cover fixed no-repeat,
+    var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
 
-body::before {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
+html[data-theme='dark'] body::before {
+  content: none;
+}
+
+html[data-theme='dark'] body {
   background:
-    radial-gradient(
-      ellipse at 88% 18%,
-      color-mix(in srgb, var(--color-primary) 4%, transparent),
-      transparent 22rem
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-background) 74%, transparent),
+      color-mix(in srgb, var(--color-background) 74%, transparent)
     ),
+    url('/images/harpers-ferry-map-dark.svg') center / cover fixed no-repeat,
     var(--color-background);
-  content: '';
-  pointer-events: none;
 }
 
 body::after {
