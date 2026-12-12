@@ -19,8 +19,8 @@ body {
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-background) 78%, transparent),
-      color-mix(in srgb, var(--color-background) 78%, transparent)
+      color-mix(in srgb, var(--color-background) 92%, transparent),
+      color-mix(in srgb, var(--color-background) 92%, transparent)
     ),
     url('/images/harpers-ferry-map-light.svg') center / cover fixed no-repeat,
     var(--color-background);
@@ -38,8 +38,8 @@ html[data-theme='dark'] body {
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-background) 74%, transparent),
-      color-mix(in srgb, var(--color-background) 74%, transparent)
+      color-mix(in srgb, var(--color-background) 88%, transparent),
+      color-mix(in srgb, var(--color-background) 88%, transparent)
     ),
     url('/images/harpers-ferry-map-dark.svg') center / cover fixed no-repeat,
     var(--color-background);

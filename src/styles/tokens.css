@@ -1,9 +1,9 @@
 :root {
-  --color-background: #e8e1cf;
-  --color-surface: #f3eedf;
-  --color-surface-raised: #d7d0bc;
-  --color-text: #302f28;
-  --color-text-muted: #656357;
+  --color-background: #ebe5d3;
+  --color-surface: #f7f3e5;
+  --color-surface-raised: #ddd5bb;
+  --color-text: #26281f;
+  --color-text-muted: #55584b;
   --color-border: #aaa68f;
   --color-control-border: #777862;
   --color-primary: #28543a;
@@ -24,8 +24,8 @@
   --color-background: #1b1c19;
   --color-surface: #252620;
   --color-surface-raised: #34352c;
-  --color-text: #eee8d5;
-  --color-text-muted: #c1baa7;
+  --color-text: #f7f3df;
+  --color-text-muted: #d4d3c2;
   --color-border: #656557;
   --color-control-border: #858678;
   --color-primary: #91b79a;
