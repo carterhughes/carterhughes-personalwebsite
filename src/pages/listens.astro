@@ -143,7 +143,6 @@ function idleStatus(episodes: Array<{ playedAt: string | null }>): string {
                       <div>
                         {show.publisher && <p class="show-name">{show.publisher}</p>}
                         <h3><a href={show.externalUrl}>{show.name}</a></h3>
-                        <p>{show.totalEpisodes} episodes</p>
                       </div>
                     </article>
                   ))}
@@ -200,8 +199,8 @@ function idleStatus(episodes: Array<{ playedAt: string | null }>): string {
   }
 
   .now-playing h2 {
-    max-width: 18ch;
-    font-size: clamp(2rem, 5vw, 4rem);
+    max-width: 24ch;
+    font-size: clamp(1.5rem, 3.5vw, 3rem);
   }
 
   .now-playing img {
@@ -299,26 +298,30 @@ function idleStatus(episodes: Array<{ playedAt: string | null }>): string {
 
   .show-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
     margin-top: 1.8rem;
   }
 
   .show-card {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1rem;
+    align-items: center;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.9rem;
-    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-block: 1rem;
   }
 
   .show-card img {
     width: 100%;
+    border-radius: 0.5rem;
     aspect-ratio: 1;
     object-fit: cover;
   }
 
   .show-card > div {
-    padding: 1rem;
+    min-width: 0;
   }
 
   .show-card h3 {
@@ -334,6 +337,7 @@ function idleStatus(episodes: Array<{ playedAt: string | null }>): string {
   @media (max-width: 900px) {
     .show-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap-inline: 1.25rem;
     }
   }
 
