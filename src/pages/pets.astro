@@ -68,7 +68,7 @@ const cardPhotoBySlug = Object.fromEntries(
 >;
 
 function proxiedPhotoUrl(photoUrl: string): string {
-  return `/api/google-photo?url=${encodeURIComponent(photoUrl)}`;
+  return `/api/google-photo/?url=${encodeURIComponent(photoUrl)}`;
 }
 ---
 
@@ -163,7 +163,7 @@ function proxiedPhotoUrl(photoUrl: string): string {
       memorialPets.length > 0 && (
         <section class="pet-section memorial-section" aria-labelledby="memorial-title">
           <h2 id="memorial-title">{petPageCopy.memorialHeading}</h2>
-          <div class="pet-cards-grid">
+          <div class="memorial-grid">
             {
               memorialPets.map((pet) => {
                 const cardPhotos = cardPhotoBySlug[pet.slug];
@@ -348,7 +348,33 @@ function proxiedPhotoUrl(photoUrl: string): string {
   }
 
   .memorial-card {
-    max-width: 23rem;
+    max-width: none;
+  }
+
+  .memorial-grid {
+    display: grid;
+    margin-top: 2rem;
+  }
+
+  .memorial-grid .memorial-card {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .memorial-grid .pet-card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .memorial-grid .pet-card-body {
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
   }
 
   .pet-card-media {
@@ -539,6 +565,15 @@ function proxiedPhotoUrl(photoUrl: string): string {
     .pet-cards-grid,
     .photo-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .memorial-grid .memorial-card {
+      grid-template-columns: 1fr;
+      border-bottom: 0;
+    }
+
+    .memorial-grid .pet-card-body {
+      border-bottom: 1px solid var(--color-border);
     }
 
     .gallery-header {
