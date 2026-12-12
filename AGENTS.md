@@ -344,6 +344,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   runs `astro check && astro build`.
 - `npm run build` runs `astro check` and `astro build`; it must pass with no TypeScript, Astro, or
   schema errors.
+- Goodreads sync is a CI deployment step. `.github/workflows/deploy.yml` runs
+  `npm run sync:reads` before `npm run build`; agent validation must use `npm run build` without
+  triggering the network sync.
 - For SEO-sensitive, routing, metadata, structured-data, sitemap, redirect, header, or image
   changes, inspect the production output rather than relying on the build exit code alone. Use the
   installed `web-quality-audit`, `seo`, `performance`/`core-web-vitals`, and `accessibility`
