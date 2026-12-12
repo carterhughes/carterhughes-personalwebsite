@@ -115,7 +115,7 @@ page patterns already established in the repository.
   measurements and focused browser/Lighthouse results when available; label source-only findings
   as hypotheses and keep field-data verification separate from local lab results.
 - Use `design-taste-frontend` in audit-first, non-destructive mode before redesign or visual/CSS
-  proposals. Existing light/dark theme tokens, Plus Jakarta Sans/Inter/JetBrains Mono typography,
+  proposals. Existing light/dark theme tokens, Source Serif 4/Public Sans/IBM Plex Mono typography,
   the Harpers Ferry river-confluence logo, photography, routes, navigation, and content structure
   take precedence over its starter palettes or generic presentation. Keep WCAG 2.2 AA contrast,
   `.sr-only` link context, existing metadata hierarchy, and the configured motion/density
@@ -167,9 +167,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Current dark colors: warm near-black `#141715`, elevated charcoal surfaces, soft off-white
   text, muted green primary accents, and sky-blue secondary accents.
 - Fonts:
-  - Headings: Plus Jakarta Sans (`--font-display`)
-  - Body: Inter (`--font-sans`)
-  - Technical metadata: JetBrains Mono (`--font-mono`)
+  - Headings: Source Serif 4 (`--font-display`)
+  - Body: Public Sans (`--font-sans`)
+  - Technical metadata: IBM Plex Mono (`--font-mono`)
 - Preserve responsive layouts and the compact mobile presentation used by headers, cards,
   collection controls, and detail pages.
 - Avoid decorative animation and unnecessary client JavaScript. The small approved browser-side
@@ -344,6 +344,9 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   runs `astro check && astro build`.
 - `npm run build` runs `astro check` and `astro build`; it must pass with no TypeScript, Astro, or
   schema errors.
+- Goodreads sync is a CI deployment step. `.github/workflows/deploy.yml` runs
+  `npm run sync:reads` before `npm run build`; agent validation must use `npm run build` without
+  triggering the network sync.
 - For SEO-sensitive, routing, metadata, structured-data, sitemap, redirect, header, or image
   changes, inspect the production output rather than relying on the build exit code alone. Use the
   installed `web-quality-audit`, `seo`, `performance`/`core-web-vitals`, and `accessibility`

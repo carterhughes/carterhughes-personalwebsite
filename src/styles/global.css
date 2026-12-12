@@ -26,6 +26,8 @@ body {
     var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
@@ -60,8 +62,11 @@ a:hover {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
+  letter-spacing: inherit;
 }
 
 button,
@@ -87,8 +92,9 @@ h4 {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-display);
+  font-optical-sizing: auto;
   line-height: 1.15;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -97,6 +103,8 @@ p {
 }
 
 .summary-meta,
+time,
+figcaption,
 .cache-note,
 .episode-meta,
 .sync-meta,
@@ -145,8 +153,8 @@ main {
   color: var(--color-primary);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -154,7 +162,6 @@ main {
   max-width: 24ch;
   font-size: clamp(1.65rem, 2.5vw, 2.125rem);
   line-height: 1.2;
-  white-space: nowrap;
 }
 
 
@@ -163,6 +170,7 @@ main {
   margin-top: 0.65rem;
   color: var(--color-text-muted);
   font-size: 1rem;
+  letter-spacing: -0.008em;
   text-wrap: pretty;
 }
 
@@ -170,6 +178,7 @@ main {
   max-width: var(--measure-copy);
   color: var(--color-text);
   font-size: 1.05rem;
+  letter-spacing: -0.008em;
 }
 
 .prose > * + * {

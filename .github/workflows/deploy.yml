@@ -48,6 +48,7 @@ jobs:
         if: steps.schedule-guard.outputs.run == 'true'
         run: |
           npm ci
+          npm run sync:reads
           npm run build
 
       - name: Deploy to Cloudflare Workers

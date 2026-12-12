@@ -159,10 +159,11 @@ an explicit unavailable state rather than exposing an error to the client bundle
 
 ## Goodreads configuration
 
-`/reads` is generated from `src/data/reads.json`. `npm run build` runs `npm run sync:reads` first
-and refreshes the file from the currently-reading and featured bookshelf sections of the public
-Goodreads profile. The public Goodreads user ID and profile URL are defined once in
-`src/config/site.ts`. Goodreads retired its RSS feeds, so the public profile is used instead.
+`/reads` is generated from `src/data/reads.json`. The CI deployment workflow runs
+`npm run sync:reads` before `npm run build`, refreshing the file from the currently-reading and
+featured bookshelf sections of the public Goodreads profile. The public Goodreads user ID and
+profile URL are defined once in `src/config/site.ts`. Goodreads retired its RSS feeds, so the
+public profile is used instead.
 
 Run a refresh locally with:
 
@@ -176,8 +177,9 @@ using the last synchronized data.
 ## Deploy to Cloudflare
 
 The workflow in `.github/workflows/deploy.yml` runs on pushes to `main`, supports manual runs, and
-rebuilds weekly at 1:00 AM America/New_York. It installs dependencies with `npm ci`, runs
-`npm run build`, and deploys the Worker with `cloudflare/wrangler-action`.
+rebuilds weekly at 1:00 AM America/New_York. It installs dependencies with `npm ci`, refreshes
+Goodreads with `npm run sync:reads`, runs `npm run build`, and deploys the Worker with
+`cloudflare/wrangler-action`.
 
 Configure these GitHub Actions secrets:
 

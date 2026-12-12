@@ -3,7 +3,6 @@ import FeaturedBadge from '@/components/FeaturedBadge.astro';
 
 interface Props {
   href: string;
-  eyebrow: string;
   title: string;
   description: string;
   tags?: string[];
@@ -16,7 +15,6 @@ interface Props {
 
 const {
   href,
-  eyebrow,
   title,
   description,
   tags = [],
@@ -32,10 +30,13 @@ const visibleTags = tags
 ---
 
 <article class="card">
-  <div class:list={['card-meta', { 'card-meta--featured': featured }]}>
-    <p class="eyebrow">{eyebrow}</p>
-    {featured && <FeaturedBadge />}
-  </div>
+  {
+    featured && (
+      <div class="card-meta card-meta--featured">
+        <FeaturedBadge />
+      </div>
+    )
+  }
   <h3><a href={href}>{title}</a></h3>
   <p class="description">{description}</p>
   {
@@ -104,24 +105,13 @@ const visibleTags = tags
   }
 
   .card-meta--featured {
-    padding-right: 5.5rem;
-  }
-
-  .card-meta .eyebrow {
-    font-size: clamp(0.58rem, 1vw, 0.68rem);
-    line-height: 1.4;
+    padding-right: 0;
   }
 
   .card-meta :global(.featured-badge) {
     position: absolute;
     top: 0;
     right: 0;
-  }
-
-  @media (max-width: 620px) {
-    .card-meta--featured {
-      padding-right: 2.75rem;
-    }
   }
 
   h3 {

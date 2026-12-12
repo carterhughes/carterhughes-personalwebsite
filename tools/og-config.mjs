@@ -30,9 +30,9 @@ export const ogConfig = Object.freeze({
     primary: '#2b593f',
     primaryStrong: '#214932',
     secondary: '#25639a',
-    fontDisplay: '"Plus Jakarta Sans", Inter, Arial, sans-serif',
-    fontSans: 'Inter, Arial, sans-serif',
-    fontMono: '"JetBrains Mono", Consolas, monospace',
+    fontDisplay: '"Source Serif 4", Georgia, serif',
+    fontSans: '"Public Sans", system-ui, sans-serif',
+    fontMono: '"IBM Plex Mono", Consolas, monospace',
   },
   composition: {
     safeMargin: 64,
