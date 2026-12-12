@@ -89,6 +89,17 @@ p {
   margin-block: 0;
 }
 
+.summary-meta,
+.cache-note,
+.episode-meta,
+.sync-meta,
+.book-meta,
+.profile-handle,
+.pet-meta,
+.resume > header {
+  font-variant-numeric: tabular-nums;
+}
+
 main {
   min-height: 70vh;
 }

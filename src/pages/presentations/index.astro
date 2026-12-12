@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import CollectionFilters from '@/components/CollectionFilters.astro';
 import CollectionSummaryCard from '@/components/CollectionSummaryCard.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
+import { shouldShowCollectionFilters } from '@/lib/collectionFilters';
 import { formatDate } from '@/lib/content';
 import { sitePages } from '@/config/site';
 import { getCollection } from 'astro:content';
@@ -30,36 +31,50 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     <h1 class="section-heading">Presentations</h1>
     <p class="section-intro">Conference talks and workshops on civic tech, data engineering, and spatial analytics.</p>
 
-    <div class="presentations-layout">
-      <CollectionFilters
-        label="Filter presentations"
-        featuredLabel="Featured presentations only"
-        searchLabel="Search by title"
-        fields={[
-          {
-            name: 'event',
-            label: 'Event',
-            allLabel: 'All events',
-            options: events.map((event) => ({ label: event, value: event })),
-          },
-          {
-            name: 'year',
-            label: 'Year',
-            allLabel: 'All years',
-            options: years.map((year) => ({ label: String(year), value: year })),
-          },
-          {
-            name: 'location',
-            label: 'Location',
-            allLabel: 'All locations',
-            options: locations.map((location) => ({ label: location, value: location })),
-          },
-        ]}
-        tags={tags}
-      />
+    <div
+      class:list={[
+        'presentations-layout',
+        {
+          'presentations-layout--without-filters':
+            !shouldShowCollectionFilters(presentations.length),
+        },
+      ]}
+    >
+      {shouldShowCollectionFilters(presentations.length) && (
+        <CollectionFilters
+          label="Filter presentations"
+          featuredLabel="Featured presentations only"
+          searchLabel="Search by title"
+          fields={[
+            {
+              name: 'event',
+              label: 'Event',
+              allLabel: 'All events',
+              options: events.map((event) => ({ label: event, value: event })),
+            },
+            {
+              name: 'year',
+              label: 'Year',
+              allLabel: 'All years',
+              options: years.map((year) => ({ label: String(year), value: year })),
+            },
+            {
+              name: 'location',
+              label: 'Location',
+              allLabel: 'All locations',
+              options: locations.map((location) => ({ label: location, value: location })),
+            },
+          ]}
+          tags={tags}
+        />
+      )}
 
       <div class="presentation-results">
-        <p class="results-summary" role="status" aria-live="polite" data-results-summary></p>
+        <p class="results-summary" role="status" aria-live="polite" data-results-summary>
+          {presentations.length}
+          {' '}
+          {presentations.length === 1 ? 'presentation' : 'presentations'}
+        </p>
 
         <div class="presentation-list" data-presentation-list>
           {
@@ -214,6 +229,10 @@ const tags = [...new Set(presentations.flatMap(({ data }) => data.tags))]
     grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     margin-top: 1.75rem;
+  }
+
+  .presentations-layout--without-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .results-summary {

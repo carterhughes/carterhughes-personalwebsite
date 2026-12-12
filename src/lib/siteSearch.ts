@@ -2,7 +2,6 @@ import { getCollection } from 'astro:content';
 import {
   connectPageCopy,
   connectProfiles,
-  connectReasons,
   homePageCopy,
   resumePageCopy,
   sitePages,
@@ -75,7 +74,8 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
     ].join(' '),
     connect: [
       ...Object.values(connectPageCopy),
-      ...connectReasons.flatMap((reason) => [reason.title, reason.description]),
+      'I’m interested in public-sector data systems, spatial analysis, practical workshops, and trail stewardship.',
+      'Email me about a project, talk, or community collaboration.',
       ...connectProfiles.flatMap((profile) => [
         profile.name,
         'handle' in profile ? profile.handle : '',

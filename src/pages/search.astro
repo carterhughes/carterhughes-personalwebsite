@@ -26,7 +26,7 @@ export const prerender = true;
           id="site-search-query"
           name="q"
           type="search"
-          placeholder="Search writing, projects, presentations, resume content, etc."
+          placeholder="Search presentations, projects, and writing..."
           autocomplete="off"
           data-search-page-input
         />
@@ -35,7 +35,7 @@ export const prerender = true;
     </form>
 
     <p class="search-page-summary" role="status" aria-live="polite" data-search-page-summary>
-      Enter a search term to see results.
+      Type to search the site.
     </p>
     <ol class="search-page-results" data-search-page-results></ol>
   </section>
@@ -86,7 +86,7 @@ export const prerender = true;
       }
 
       if (!query) {
-        summary.textContent = 'Enter a search term to see results.';
+        summary.textContent = 'Type to search the site.';
         results.replaceChildren();
         return;
       }

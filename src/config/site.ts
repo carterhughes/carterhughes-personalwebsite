@@ -188,24 +188,6 @@ export const connectProfiles = [
   },
 ] as const;
 
-export const connectReasons = [
-  {
-    title: 'Data & spatial engineering',
-    description:
-      'Discuss data architecture, spatial analytics, public-sector systems, automation, or consulting.',
-  },
-  {
-    title: 'Speaking & workshops',
-    description:
-      'Invite me to speak, lead a practical workshop, or collaborate on a conference session.',
-  },
-  {
-    title: 'Civic tech & public service',
-    description:
-      'Connect about civic technology, community stewardship, or public-service projects.',
-  },
-] as const;
-
 export const connectPageCopy = {
   heading: 'Get in touch',
   contact: 'Contact me',

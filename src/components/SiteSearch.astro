@@ -167,7 +167,7 @@ const { id } = Astro.props;
             ? `Showing ${visibleItems.length} of ${matchingItems.length} results`
             : `${matchingItems.length} ${matchingItems.length === 1 ? 'result' : 'results'}`;
       viewAll.hidden = matchingItems.length === 0;
-      viewAll.href = `/search?q=${encodeURIComponent(input.value.trim())}`;
+      viewAll.href = `/search/?q=${encodeURIComponent(input.value.trim())}`;
       activeIndex = -1;
       input.removeAttribute('aria-activedescendant');
       openResults();
