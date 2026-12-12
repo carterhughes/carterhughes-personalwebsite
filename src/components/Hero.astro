@@ -44,10 +44,31 @@ import { homePageCopy } from '@/config/site';
 
 <style>
   .hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
     padding-block: clamp(2.5rem, 5vw, 4.5rem) 3rem;
   }
 
+  .hero::before {
+    position: absolute;
+    top: 1.4rem;
+    right: -8rem;
+    width: 30rem;
+    height: 18rem;
+    border: 1px solid color-mix(in srgb, var(--color-secondary) 18%, transparent);
+    border-radius: 48% 52% 44% 56%;
+    box-shadow:
+      3rem 2.2rem 0 -1px color-mix(in srgb, var(--color-secondary) 11%, transparent),
+      6rem 4.4rem 0 -1px color-mix(in srgb, var(--color-primary) 9%, transparent);
+    content: '';
+    pointer-events: none;
+    transform: rotate(-8deg);
+  }
+
   .hero-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.72fr);
     align-items: center;
@@ -123,12 +144,13 @@ import { homePageCopy } from '@/config/site';
   }
 
   .portrait-frame {
+    position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 5;
     border: 1px solid var(--color-border);
-    border-radius: 48% 48% 1.5rem 1.5rem / 34% 34% 1.5rem 1.5rem;
+    border-radius: 0.25rem;
     background: var(--color-surface-raised);
-    box-shadow: 0 2rem 5rem -3rem var(--color-shadow);
+    box-shadow: 0.5rem 0.5rem 0 color-mix(in srgb, var(--color-secondary) 16%, transparent);
   }
 
   .portrait-frame picture,

@@ -29,17 +29,17 @@ body::before {
   z-index: -1;
   background:
     radial-gradient(
-      circle at 8% 0%,
-      color-mix(in srgb, var(--color-primary) 12%, transparent),
-      transparent 28rem
+      ellipse at 88% 18%,
+      color-mix(in srgb, var(--color-primary) 4%, transparent),
+      transparent 22rem
     ),
-    linear-gradient(
-      180deg,
-      transparent 0 80%,
-      color-mix(in srgb, var(--color-secondary) 4%, transparent)
-    );
+    var(--color-background);
   content: '';
   pointer-events: none;
+}
+
+body::after {
+  content: none;
 }
 
 a {
@@ -123,6 +123,12 @@ main {
   margin-inline: auto;
 }
 
+@media (max-width: 760px) {
+  body::after {
+    content: none;
+  }
+}
+
 .section {
   padding-block: var(--space-section);
 }
@@ -143,6 +149,7 @@ main {
   line-height: 1.2;
   white-space: nowrap;
 }
+
 
 .section-intro {
   max-width: var(--measure-copy);
@@ -222,7 +229,7 @@ main {
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 0.25rem;
   padding: 0.65rem 1.1rem;
   background: var(--color-primary);
   color: var(--color-surface);
