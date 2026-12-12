@@ -16,30 +16,37 @@ html[data-theme='dark'] {
 
 body {
   margin: 0;
-  background: var(--color-background);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-background) 92%, transparent),
+      color-mix(in srgb, var(--color-background) 92%, transparent)
+    ),
+    url('/images/harpers-ferry-map-light.svg') center / cover fixed no-repeat,
+    var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
 
-body::before {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
+html[data-theme='dark'] body::before {
+  content: none;
+}
+
+html[data-theme='dark'] body {
   background:
-    radial-gradient(
-      circle at 8% 0%,
-      color-mix(in srgb, var(--color-primary) 12%, transparent),
-      transparent 28rem
-    ),
     linear-gradient(
       180deg,
-      transparent 0 80%,
-      color-mix(in srgb, var(--color-secondary) 4%, transparent)
-    );
-  content: '';
-  pointer-events: none;
+      color-mix(in srgb, var(--color-background) 88%, transparent),
+      color-mix(in srgb, var(--color-background) 88%, transparent)
+    ),
+    url('/images/harpers-ferry-map-dark.svg') center / cover fixed no-repeat,
+    var(--color-background);
+}
+
+body::after {
+  content: none;
 }
 
 a {
@@ -123,6 +130,12 @@ main {
   margin-inline: auto;
 }
 
+@media (max-width: 760px) {
+  body::after {
+    content: none;
+  }
+}
+
 .section {
   padding-block: var(--space-section);
 }
@@ -143,6 +156,7 @@ main {
   line-height: 1.2;
   white-space: nowrap;
 }
+
 
 .section-intro {
   max-width: var(--measure-copy);
@@ -222,7 +236,7 @@ main {
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 0.25rem;
   padding: 0.65rem 1.1rem;
   background: var(--color-primary);
   color: var(--color-surface);

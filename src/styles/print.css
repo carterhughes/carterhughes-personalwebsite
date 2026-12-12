@@ -22,6 +22,7 @@
   }
 
   body::before,
+  body::after,
   .skip-link,
   header.site-header,
   footer.site-footer,
