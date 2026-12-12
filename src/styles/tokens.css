@@ -12,9 +12,9 @@
   --color-focus: #315f78;
   --color-error: #b42318;
   --color-shadow: rgb(26 33 29 / 10%);
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   --content-width: 70rem;
   --measure-copy: 65ch;
   --space-section: clamp(2.75rem, 5vw, 4.5rem);
