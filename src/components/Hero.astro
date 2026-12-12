@@ -22,7 +22,7 @@ import { homePageCopy } from '@/config/site';
           <source
             type="image/webp"
             srcset="/images/carter-hughes-headshot-420.webp 420w, /images/carter-hughes-headshot-700.webp 700w, /images/carter-hughes-headshot-840.webp 840w"
-            sizes="(max-width: 820px) min(30rem, calc(100vw - 2rem)), 21rem"
+            sizes="(max-width: 620px) min(30rem, calc(100vw - 2rem)), (max-width: 820px) 14rem, 17rem"
           />
           <img
             src="/images/carter-hughes-headshot.jpg"
@@ -70,9 +70,9 @@ import { homePageCopy } from '@/config/site';
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.72fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(12rem, 0.65fr);
     align-items: center;
-    gap: clamp(2rem, 7vw, 6rem);
+    gap: clamp(1.5rem, 5vw, 4rem);
   }
 
   .hero-copy {
@@ -138,7 +138,7 @@ import { homePageCopy } from '@/config/site';
 
   .portrait {
     width: 100%;
-    max-width: 21rem;
+    max-width: 17rem;
     margin: 0;
     justify-self: end;
   }
@@ -177,7 +177,28 @@ import { homePageCopy } from '@/config/site';
 
   @media (max-width: 820px) {
     .hero-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(11rem, 0.75fr);
+      gap: 1.5rem;
+    }
+
+    .hero-copy {
+      max-width: none;
+    }
+
+    .portrait {
+      max-width: 14rem;
+    }
+
+    .hero-actions {
       grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
     }
 
     .portrait {
