@@ -19,6 +19,20 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
   if (!episode.playedAt) return `Released ${episode.releaseDate}`;
   return `Played ${new Date(episode.playedAt).toLocaleString('en-US')}`;
 }
+
+function idleStatus(episodes: Array<{ playedAt: string | null }>): string {
+  const mostRecent = episodes.find((episode) => episode.playedAt)?.playedAt;
+  if (!mostRecent) return 'No recent plays';
+
+  const date = new Date(mostRecent);
+  const formatted = date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `Last played ${formatted}`;
+}
 ---
 
 <BaseLayout title={sitePages.listens.title} description={sitePages.listens.description}>
@@ -43,9 +57,11 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
             aria-labelledby="now-playing-title"
           >
             <div>
-              <p class="eyebrow">Now playing</p>
+              <p class="eyebrow">
+                {podcasts.currentlyPlaying ? 'Now playing' : 'Listening status'}
+              </p>
               <h2 id="now-playing-title">
-                {podcasts.currentlyPlaying?.name ?? 'Nothing playing now'}
+                {podcasts.currentlyPlaying?.name ?? 'Off air'}
               </h2>
               {
                 podcasts.currentlyPlaying ? (
@@ -55,9 +71,9 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
                     <a class="button" href={podcasts.currentlyPlaying.externalUrl}>Listen on Spotify</a>
                   </>
                 ) : (
-                  <>
-                    <p class="description">Recent episodes and saved shows are available below.</p>
-                  </>
+                  <p class="description listening-status-meta">
+                    {idleStatus(podcasts.recentlyPlayed)}
+                  </p>
                 )
               }
             </div>
@@ -180,6 +196,7 @@ function playedAt(episode: { playedAt: string | null; releaseDate: string }): st
 
   .now-playing.is-idle h2 {
     max-width: none;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
   }
 
   .now-playing h2 {
