@@ -34,7 +34,13 @@ const pageSearchItem = (page: SitePage, detailText = ''): SiteSearchItem => ({
   href: page.href,
   category: page.searchCategory,
   searchText: searchableText(
-    [page.label, page.title, page.description, page.searchCategory, detailText].join(' '),
+    [
+      page.label,
+      page.title,
+      page.description,
+      page.searchCategory,
+      detailText,
+    ].join(' '),
   ),
 });
 
@@ -58,7 +64,6 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
       homePageCopy.recentWork,
       homePageCopy.recentWorkIntroduction,
       homePageCopy.communityHeading,
-      homePageCopy.communityIntroduction,
       homePageCopy.personalHeading,
       ...homePageCopy.personalParagraphs,
       homePageCopy.volunteerHeading,
@@ -67,8 +72,12 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
       homePageCopy.exploreTrails,
       posts[0]?.data.title ?? '',
       posts[0]?.data.description ?? '',
-      projects.find(({ data }) => data.featured)?.data.title ?? projects[0]?.data.title ?? '',
-      projects.find(({ data }) => data.featured)?.data.description ?? projects[0]?.data.description ?? '',
+      projects.find(({ data }) => data.featured)?.data.title ??
+        projects[0]?.data.title ??
+        '',
+      projects.find(({ data }) => data.featured)?.data.description ??
+        projects[0]?.data.description ??
+        '',
       presentations[0]?.data.title ?? '',
       presentations[0]?.data.description ?? '',
     ].join(' '),
