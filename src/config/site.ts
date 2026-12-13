@@ -220,11 +220,7 @@ export const homePageCopy = {
   coordinates: '38.91° N · 77.73° W',
   portraitAlt: 'Professional headshot of Carter Hughes',
   recentWork: 'Recent work',
-  recentWorkIntroduction:
-    'Writing, projects, and presentations about civic tech, data engineering, and spatial analytics.',
   communityHeading: 'Life in Harpers Ferry',
-  communityIntroduction:
-    'Personal interests and volunteer work outside my professional role.',
   personalHeading: 'Life outside work',
   personalParagraphs: [
     'I live in Harpers Ferry with my wife and our two dogs and cat. Every day includes a walk with Atlas and Esri on the local trails or through one of the town’s historic neighborhoods.',

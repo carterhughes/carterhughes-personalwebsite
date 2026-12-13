@@ -159,14 +159,16 @@ main {
 }
 
 .section-heading {
-  max-width: 24ch;
+  width: 100%;
+  max-width: none;
   font-size: clamp(1.65rem, 2.5vw, 2.125rem);
   line-height: 1.2;
 }
 
 
 .section-intro {
-  max-width: var(--measure-copy);
+  width: 100%;
+  max-width: none;
   margin-top: 0.65rem;
   color: var(--color-text-muted);
   font-size: 1rem;

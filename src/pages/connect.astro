@@ -23,10 +23,7 @@ export const prerender = true;
       <div class="hero-copy">
         <h1 id="connect-title">{connectPageCopy.heading}</h1>
         <div class="connect-introduction">
-          <p>
-            I’m interested in civic tech, data engineering, spatial analysis,
-            and anything you find on my site.<br><br>Contact me about a presentation, project, or another opportunity.
-          </p>
+          Contact me about a presentation, project, or another opportunity.
           <div class="hero-actions">
             <a class="button" href={`mailto:${site.email}`}>Email Carter</a>
             <a class="button button--secondary" href="/go/linkedin/">LinkedIn</a>
@@ -76,7 +73,12 @@ export const prerender = true;
 
 <style>
   .connect-hero {
-    padding-block: clamp(3rem, 6vw, 5rem);
+    padding-block-start: clamp(3rem, 6vw, 5rem);
+    padding-block-end: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .connect-page > .connect-hero + .section {
+    padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
   }
 
   h1 {
@@ -187,9 +189,7 @@ export const prerender = true;
     display: grid;
     max-width: none;
     gap: 0.35rem;
-    border-top: 1px solid var(--color-border);
     padding-top: 1.25rem;
-    margin-top: clamp(2.25rem, 5vw, 3.5rem);
   }
 
   .connect-introduction > p {
