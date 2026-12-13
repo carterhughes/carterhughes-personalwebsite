@@ -20,14 +20,16 @@
 }
 
 .content-detail h1 {
-  max-width: 28ch;
+  width: 100%;
+  max-width: none;
   font-size: clamp(2.15rem, 4.2vw, 3.75rem);
   line-height: 1.08;
   text-wrap: balance;
 }
 
 .content-detail .dek {
-  max-width: 62rem;
+  width: 100%;
+  max-width: none;
   margin-top: 1rem;
   font-size: clamp(1rem, 1.8vw, 1.15rem);
 }
