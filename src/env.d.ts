@@ -6,8 +6,10 @@ interface LinkClicksNamespace {
 }
 
 interface ImportMetaEnv {
-  readonly BREVO_API_KEY?: string;
-  readonly BREVO_LIST_ID?: string;
+  readonly KIT_API_KEY?: string;
+  readonly KIT_SUBSCRIBERS_URL?: string;
+  readonly KIT_TAG_ID?: string;
+  readonly KIT_FORM_ID?: string;
   readonly LINK_CLICKS?: LinkClicksNamespace;
   readonly SPOTIFY_CLIENT_ID?: string;
   readonly SPOTIFY_CLIENT_SECRET?: string;

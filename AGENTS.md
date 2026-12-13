@@ -31,7 +31,7 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
   endpoints. Treat `/listens`, `/pets`, `/go/[slug]`, and request-time `/api/*` routes as
   server-rendered only when their current runtime behavior requires it.
 - The subscription endpoint is the only public JSON mutation endpoint.
-- Keep runtime secrets available only to the Worker. Never expose Spotify or Brevo credentials in
+- Keep runtime secrets available only to the Worker. Never expose Spotify or Kit credentials in
   HTML, client scripts, imported client modules, or repository files.
 - Do not introduce a database or Supabase into this website without an explicit request for a
   stateful feature. Project content may describe databases used by other projects; that is not
@@ -226,11 +226,11 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 
 ### Newsletter subscriptions
 
-- `SubscribeForm.astro` submits JSON to `/api/subscribe`; Brevo API credentials and list targeting
+- `SubscribeForm.astro` submits JSON to `/api/subscribe`; Kit API credentials and tag/form targeting
   remain server-side.
-- `BREVO_API_KEY` and `BREVO_LIST_ID` are Worker secrets. `BREVO_MCP_KEY` is a local MCP credential
-  only and must never be referenced by browser or Worker application code.
-- Keep explicit unavailable and failure states. Never present Brevo failures as successful
+- `KIT_API_KEY` is a Worker secret. `KIT_SUBSCRIBERS_URL`, `KIT_TAG_ID`, and `KIT_FORM_ID` may be
+  configured separately and must never be hardcoded in public source.
+- Keep explicit unavailable and failure states. Never present Kit failures as successful
   subscriptions or expose provider responses to the browser.
 
 ### Resume
@@ -328,7 +328,7 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
   replace, keyboard and semantic review.
 - Audit and remediate only first-party routes, layouts, components, styles, and content in this
   repository. Explicitly ignore external websites and external map applications, including
-  `hftrails.com`, Spotify, Goodreads, Brevo, social platforms, third-party embeds, and outbound
+  `hftrails.com`, Spotify, Goodreads, Kit, social platforms, third-party embeds, and outbound
   destinations when auditing or proposing accessibility fixes.
 - Make surgical changes. Do not replace the content architecture or add dependencies without a
   concrete requirement.
@@ -390,21 +390,12 @@ Keep shared engineering and newsletter behavior in this file and `.agents/skills
 behavioral instructions across client-specific MCP configuration.
 
 GitHub Copilot in VS Code reads the current root `.mcp.json` format with a top-level `mcpServers`
-key. `.vscode/mcp.json` is maintained as the legacy `servers` compatibility format. Both may define
-Brevo at `https://mcp.brevo.com/v1/brevo/mcp`; headers must reference `BREVO_MCP_KEY` through a
-client-supported environment/input reference, never a committed value.
+key. `.vscode/mcp.json` is maintained as the legacy `servers` compatibility format.
 
-Cline reads a separate global `cline_mcp_settings.json` and uses a top-level `mcpServers` key.
-Configure its Brevo entry with `type: "streamableHttp"` and the same URL. Updating repository MCP
-files does not update Cline, so Cline configuration must be maintained independently.
+Kit broadcast automation uses repository scripts and GitHub Actions rather than a committed MCP
+provider. `/newsletter.xml` remains the source of truth. Publish an item, verify the generated
+payload with `DRY_RUN=true`, then create a test broadcast or draft before any live send.
 
-The Brevo RSS campaign integration itself is configured in the Brevo web UI. Publish an item at
-least one hour before a scheduled RSS check, configure the target list and field mapping there,
-and verify a manual/draft campaign before enabling automatic sending.
-
-Brevo MCP reads of lists, contacts, templates, drafts, and campaigns are allowed. Always obtain
-explicit human confirmation before sending or scheduling a live email, changing a live schedule,
-or creating, updating, or deleting a contact.
-
-Keep `BREVO_MCP_KEY` in an ignored `.env` or the client process environment. Do not copy or commit
-the key into either repository MCP file or Cline's global settings.
+Keep `KIT_API_KEY`, subscriber tags, form IDs, template IDs, endpoint overrides, and feed selectors
+out of committed source and task inputs. Store automation secrets and repository variables only in
+their appropriate ignored local or GitHub Actions configuration.

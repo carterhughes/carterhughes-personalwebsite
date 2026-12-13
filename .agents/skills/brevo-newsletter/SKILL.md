@@ -1,9 +1,9 @@
 ---
-name: brevo-newsletter
-description: Maintain this site's Brevo RSS newsletter feed, subscription endpoint, MCP configuration, and safety boundaries. Load before editing newsletter.xml.ts, subscribe.ts, SubscribeForm.astro, Brevo MCP configuration, or newsletter deployment guidance.
+name: kit-newsletter
+description: Maintain this site's Kit newsletter feed, subscription endpoint, broadcast sync, and safety boundaries. Load before editing newsletter.xml.ts, subscribe.ts, SubscribeForm.astro, or newsletter deployment guidance.
 ---
 
-# Brevo newsletter workflow
+# Kit newsletter workflow
 
 ## Inspect before editing
 
@@ -19,16 +19,16 @@ entries, limit campaigns to 10 items, and include title, description, and public
 
 ## Configuration
 
-- Keep `BREVO_API_KEY` and `BREVO_LIST_ID` as server-only Cloudflare Worker secrets.
-- Keep `BREVO_MCP_KEY` local to MCP clients and never expose it to the browser or commit it.
-- Use `https://mcp.brevo.com/v1/brevo/mcp` for the full Brevo MCP server.
-- Use `mcpServers` in the repository-root `.mcp.json`; reserve `.vscode/mcp.json` for the
-  compatibility `servers` format.
-- Cline configuration is global and client-specific. It must use `type: streamableHttp`; changes to
-  `.mcp.json` do not update Cline automatically.
+- Keep `KIT_API_KEY` as a server-only Cloudflare Worker secret or local automation secret.
+- Read configurable endpoints and IDs from environment variables; never commit account-specific
+  Kit identifiers.
+- Use `tools/sync-kit-broadcasts.mjs` to derive summary + link-out broadcasts from
+  `/newsletter.xml`.
+- Preserve test mode with `KIT_TEST_TAG_ID`: private broadcasts, `[TEST] ` subjects, and `test:`
+  description prefixes.
+- Default safe local runs to `DRY_RUN=true` and `SKIP_DEDUP=true`.
 
 ## Safety
 
-MCP reads of lists, contacts, templates, drafts, and campaigns are allowed. Never send or schedule
-a live email, change a live schedule, or create, update, or delete contacts without explicit
-human confirmation.
+Never send or schedule a live broadcast without explicit human confirmation. Live API writes
+should be performed only after verifying a dry run or draft first.

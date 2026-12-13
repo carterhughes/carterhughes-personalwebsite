@@ -33,37 +33,46 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'Please provide a valid email address.' }, 400);
   }
 
-  const listId = Number(env.BREVO_LIST_ID);
-  if (!env.BREVO_API_KEY || !Number.isInteger(listId) || listId <= 0) {
-    console.error('Brevo subscription configuration is missing or invalid.');
+  if (!env.KIT_API_KEY) {
+    console.error('Kit subscription configuration is missing.');
     return json({ error: 'Subscriptions are temporarily unavailable.' }, 503);
   }
 
   try {
-    const response = await fetch('https://api.brevo.com/v3/contacts', {
+    const subscribersUrl =
+      env.KIT_SUBSCRIBERS_URL || 'https://api.kit.com/v4/subscribers';
+    const subscriber: Record<string, unknown> = { email_address: email };
+
+    const formId = Number(env.KIT_FORM_ID);
+    if (env.KIT_FORM_ID && Number.isInteger(formId) && formId > 0) {
+      subscriber.form_id = formId;
+    }
+
+    const tagId = Number(env.KIT_TAG_ID);
+    if (env.KIT_TAG_ID && Number.isInteger(tagId) && tagId > 0) {
+      subscriber.tag_ids = [tagId];
+    }
+
+    const response = await fetch(subscribersUrl, {
       method: 'POST',
       headers: {
-        'api-key': env.BREVO_API_KEY,
+        'X-Kit-Api-Key': env.KIT_API_KEY,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        email,
-        listIds: [listId],
-        updateEnabled: true,
-      }),
+      body: JSON.stringify(subscriber),
     });
 
-    if ([200, 201, 204].includes(response.status)) {
+    if ([200, 201, 202, 204].includes(response.status)) {
       return json({ ok: true }, 200);
     }
 
-    console.error(`Brevo subscription failed with status ${response.status}.`);
+    console.error(`Kit subscription failed with status ${response.status}.`);
     if (response.status === 401 || response.status === 403) {
       return json({ error: 'Newsletter signups are temporarily unavailable.' }, 503);
     }
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   } catch (error) {
-    console.error('Brevo subscription request failed.', error);
+    console.error('Kit subscription request failed.', error);
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   }
 };
