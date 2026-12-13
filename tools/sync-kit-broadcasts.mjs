@@ -239,15 +239,28 @@ async function main() {
 
     const payload = {
       subject,
+      preview_text: item.description,
       content: buildEmailHtml(item, tokens),
       description,
       public: !testMode,
+      published_at: new Date().toISOString(),
       send_at: draftOnly
         ? null
         : Number.isFinite(delayMinutes) && delayMinutes > 0
           ? new Date(Date.now() + delayMinutes * 60_000).toISOString()
           : null,
-      subscriber_tag_ids: [Number.parseInt(tagId, 10)],
+      subscriber_filter: [
+        {
+          all: [
+            {
+              type: 'tag',
+              ids: [Number.parseInt(tagId, 10)],
+            },
+          ],
+          any: null,
+          none: null,
+        },
+      ],
     };
     if (templateId && Number.isInteger(Number(templateId))) {
       payload.email_template_id = Number(templateId);

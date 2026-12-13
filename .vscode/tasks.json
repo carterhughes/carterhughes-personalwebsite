@@ -64,23 +64,14 @@
       "type": "shell",
       "label": "tools: Kit broadcast sync",
       "detail": "Create test or production Kit summary broadcasts from the newsletter feed",
-      "command": "node",
+      "command": "powershell",
       "args": [
-        "${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs"
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$testTag='${input:kitTestTagId}'; if ($testTag) { $env:KIT_TEST_TAG_ID=$testTag }; $prodTag='${input:kitProdTagId}'; if ($prodTag) { $env:KIT_TAG_ID=$prodTag }; $env:KIT_SCHEDULE_DELAY_MINUTES='${input:kitScheduleDelayMinutes}'; $env:DRY_RUN='${input:kitDryRun}'; $env:DRAFT_ONLY='${input:kitDraftOnly}'; $env:SKIP_DEDUP='${input:kitSkipDedup}'; $env:ONLY_GUID='${input:kitOnlyGuid}'; $env:ONLY_URL='${input:kitOnlyUrl}'; $env:LIMIT='${input:kitLimit}'; & node --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
       ],
-      "options": {
-        "env": {
-          "KIT_TEST_TAG_ID": "${input:kitTestTagId}",
-          "KIT_TAG_ID": "${input:kitProdTagId}",
-          "KIT_SCHEDULE_DELAY_MINUTES": "${input:kitScheduleDelayMinutes}",
-          "DRY_RUN": "${input:kitDryRun}",
-          "DRAFT_ONLY": "${input:kitDraftOnly}",
-          "SKIP_DEDUP": "${input:kitSkipDedup}",
-          "ONLY_GUID": "${input:kitOnlyGuid}",
-          "ONLY_URL": "${input:kitOnlyUrl}",
-          "LIMIT": "${input:kitLimit}"
-        }
-      },
       "problemMatcher": []
     },
     {
