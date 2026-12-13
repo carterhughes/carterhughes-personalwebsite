@@ -62,7 +62,6 @@ export async function getSiteSearchItems(): Promise<SiteSearchItem[]> {
       homePageCopy.location,
       homePageCopy.coordinates,
       homePageCopy.recentWork,
-      homePageCopy.recentWorkIntroduction,
       homePageCopy.communityHeading,
       homePageCopy.personalHeading,
       ...homePageCopy.personalParagraphs,

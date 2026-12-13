@@ -220,8 +220,6 @@ export const homePageCopy = {
   coordinates: '38.91° N · 77.73° W',
   portraitAlt: 'Professional headshot of Carter Hughes',
   recentWork: 'Recent work',
-  recentWorkIntroduction:
-    'Writing, projects, and presentations about civic tech, data engineering, and spatial analytics.',
   communityHeading: 'Life in Harpers Ferry',
   personalHeading: 'Life outside work',
   personalParagraphs: [
