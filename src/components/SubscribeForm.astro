@@ -62,7 +62,7 @@
       status.removeAttribute('data-state');
 
       try {
-        const response = await fetch('/api/subscribe', {
+        const response = await fetch('/api/subscribe/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -70,6 +70,10 @@
             company: companyInput.value,
           }),
         });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Unable to subscribe right now. Please try again.');
+        }
         const result = (await response.json()) as { ok?: boolean; error?: string };
 
         if (!response.ok || result.ok !== true) {
