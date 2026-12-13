@@ -17,8 +17,6 @@ export const SHARED_PET_ALBUM_URL =
 
 export const petPageCopy = {
   heading: 'Meet the pet family.',
-  introduction:
-    'Atlas, Esri, and Lily keep the house lively, while Ozark remains a cherished part of the family.',
   currentHeading: 'Current pets',
   memorialHeading: 'In memory',
   noPhoto: 'No photo set yet',
