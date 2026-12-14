@@ -70,7 +70,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        "$testTag='${input:kitTestTagId}'; if ($testTag) { $env:KIT_TEST_TAG_ID=$testTag }; $prodTag='${input:kitProdTagId}'; if ($prodTag) { $env:KIT_TAG_ID=$prodTag }; $env:KIT_SCHEDULE_DELAY_MINUTES='${input:kitScheduleDelayMinutes}'; $env:DRY_RUN='${input:kitDryRun}'; $env:DRAFT_ONLY='${input:kitDraftOnly}'; $env:SKIP_DEDUP='${input:kitSkipDedup}'; $env:ONLY_GUID='${input:kitOnlyGuid}'; $env:ONLY_URL='${input:kitOnlyUrl}'; $env:LIMIT='${input:kitLimit}'; & node --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
+        "$testTag='${input:kitTestTagId}'; if ($testTag) { $env:KIT_TEST_TAG_ID=$testTag }; $prodTag='${input:kitProdTagId}'; if ($prodTag) { $env:KIT_TAG_ID=$prodTag }; $env:KIT_SCHEDULE_DELAY_MINUTES='${input:kitScheduleDelayMinutes}'; $env:DRY_RUN='${input:kitDryRun}'; $env:DRAFT_ONLY='${input:kitDraftOnly}'; $env:SKIP_DEDUP='${input:kitSkipDedup}'; $env:ONLY_GUID='${input:kitOnlyGuid}'; $env:ONLY_URL='${input:kitOnlyUrl}'; $env:LIMIT='${input:kitLimit}'; & node --use-system-ca --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
       ],
       "problemMatcher": []
     },
