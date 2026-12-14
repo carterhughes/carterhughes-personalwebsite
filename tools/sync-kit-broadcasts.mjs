@@ -78,12 +78,14 @@ async function parseTokens() {
   return {
     background: token('--color-background', '#ebe5d3'),
     surface: token('--color-surface', '#f7f3e5'),
+    raised: token('--color-surface-raised', '#ddd5bb'),
     text: token('--color-text', '#26281f'),
     muted: token('--color-text-muted', '#55584b'),
     border: token('--color-border', '#aaa68f'),
     primary: token('--color-primary', '#28543a'),
     primaryStrong: token('--color-primary-strong', '#1f442e'),
     secondary: token('--color-secondary', '#315f78'),
+    fontDisplay: token('--font-display', 'Georgia, serif'),
     fontSans: token('--font-sans', 'Arial, sans-serif'),
   };
 }
@@ -162,14 +164,28 @@ function buildEmailHtml(item, tokens) {
   const link = escapeHtml(item.link);
 
   return [
-    '<div style="margin:0;padding:24px;background:' + tokens.background + ';font-family:' + tokens.fontSans + ';color:' + tokens.text + ';">',
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">' + summary + '</div>',
+    '<div style="margin:0;padding:32px 16px;background:' + tokens.background + ';font-family:' + tokens.fontSans + ';color:' + tokens.text + ';">',
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;margin:0 auto;">',
-    '<tr><td style="background:' + tokens.surface + ';border:1px solid ' + tokens.border + ';border-radius:8px;padding:32px;">',
-    '<h1 style="margin:0 0 16px;font-family:' + tokens.fontSans + ';font-size:28px;line-height:1.2;color:' + tokens.primaryStrong + ';">' + title + '</h1>',
-    '<p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:' + tokens.text + ';">' + summary + '</p>',
-    '<a href="' + link + '" style="display:inline-block;background:' + tokens.primary + ';border:1px solid ' + tokens.primary + ';border-radius:4px;padding:12px 18px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;">Read the post</a>',
-    '<p style="margin:32px 0 0;border-top:1px solid ' + tokens.border + ';padding-top:16px;font-size:12px;line-height:1.5;color:' + tokens.muted + ';">{{ unsubscribe_url }}</p>',
-    '</td></tr></table></div>',
+    '<tr><td style="padding:0 0 14px;">',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">',
+    '<tr>',
+    '<td width="44" valign="middle" style="width:44px;padding:0 10px 0 0;"><img src="https://carterhughes.dev/favicon-72.webp" width="34" height="34" alt="" style="display:block;width:34px;height:34px;border:0;"></td>',
+    '<td valign="middle" style="font-family:' + tokens.fontDisplay + ';font-size:20px;font-weight:700;line-height:1.2;color:' + tokens.primaryStrong + ';"><a href="https://carterhughes.dev/" style="color:' + tokens.primaryStrong + ';text-decoration:none;">Carter Hughes</a></td>',
+    '</tr></table>',
+    '</td></tr>',
+    '<tr><td style="height:3px;line-height:3px;background:' + tokens.primary + ';">&nbsp;</td></tr>',
+    '<tr><td style="background:' + tokens.surface + ';border:1px solid ' + tokens.border + ';border-top:0;padding:36px 40px 32px;">',
+    '<p style="margin:0 0 12px;font-family:' + tokens.fontSans + ';font-size:12px;font-weight:700;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:' + tokens.secondary + ';">Newsletter</p>',
+    '<h1 style="margin:0 0 18px;font-family:' + tokens.fontDisplay + ';font-size:32px;font-weight:700;line-height:1.18;letter-spacing:-0.02em;color:' + tokens.primaryStrong + ';">' + title + '</h1>',
+    '<p style="margin:0 0 28px;font-family:' + tokens.fontSans + ';font-size:17px;line-height:1.65;color:' + tokens.text + ';">' + summary + '</p>',
+    '<a href="' + link + '" style="display:inline-block;background:' + tokens.primary + ';border:1px solid ' + tokens.primaryStrong + ';border-radius:3px;padding:13px 20px;font-family:' + tokens.fontSans + ';font-size:15px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;">Read the post</a>',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:32px;">',
+    '<tr><td style="border-top:1px solid ' + tokens.border + ';padding-top:16px;font-family:' + tokens.fontSans + ';font-size:12px;line-height:1.6;color:' + tokens.muted + ';">You’re receiving this newsletter from Carter Hughes.<br><a href="{{ unsubscribe_url }}" style="color:' + tokens.secondary + ';font-weight:700;text-decoration:underline;">Unsubscribe</a></td></tr>',
+    '</table>',
+    '</td></tr>',
+    '</table>',
+    '</div>',
   ].join('');
 }
 
