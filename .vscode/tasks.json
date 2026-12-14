@@ -75,6 +75,20 @@
       "problemMatcher": []
     },
     {
+      "type": "shell",
+      "label": "tools: Kit broadcast preview",
+      "detail": "Dry-run the latest newsletter item and open a local HTML preview",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$env:DRY_RUN='true'; $env:DRAFT_ONLY='true'; $env:SKIP_DEDUP='true'; $env:LIMIT='1'; $env:OPEN_PREVIEW='true'; & node --use-system-ca --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
+      ],
+      "problemMatcher": []
+    },
+    {
       "type": "npm",
       "script": "dev",
       "label": "npm: dev",

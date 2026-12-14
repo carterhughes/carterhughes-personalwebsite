@@ -46,11 +46,18 @@ const [faviconWebp, faviconPng] = await Promise.all([
     .png({ compressionLevel: 9 })
     .toBuffer(),
 ]);
+const faviconLightWebp = await sharp(favicon)
+  .resize({ width: 72, height: 72, fit: 'contain' })
+  .flatten({ background: '#ffffff' })
+  .webp({ quality: 88, effort: 5 })
+  .toBuffer();
 await Promise.all([
   writeFile(resolve(repositoryRoot, 'public/favicon-72.webp'), faviconWebp),
   writeFile(resolve(repositoryRoot, 'public/favicon.png'), faviconPng),
+  writeFile(resolve(repositoryRoot, 'public/favicon-light-72.webp'), faviconLightWebp),
 ]);
 console.log(`Generated favicon-72.webp (${faviconWebp.byteLength} bytes)`);
+console.log(`Generated favicon-light-72.webp (${faviconLightWebp.byteLength} bytes)`);
 console.log(`Optimized favicon.png (${faviconPng.byteLength} bytes)`);
 
 for (const image of images) {

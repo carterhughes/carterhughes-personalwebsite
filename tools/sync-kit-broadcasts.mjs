@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,6 +59,69 @@ function escapeHtml(value = '') {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function getContentKind(link) {
+  if (/\/blog\//.test(link)) return 'Writing';
+  if (/\/projects\//.test(link)) return 'Project';
+  if (/\/presentations\//.test(link)) return 'Presentation';
+  return 'Newsletter';
+}
+
+function openPreview(previewPath) {
+  if (process.platform === 'win32') {
+    spawn('cmd.exe', ['/c', 'start', '', previewPath], {
+      detached: true,
+      stdio: 'ignore',
+      shell: false,
+    }).unref();
+  } else if (process.platform === 'darwin') {
+    spawn('open', [previewPath], { detached: true, stdio: 'ignore' }).unref();
+  } else {
+    spawn('xdg-open', [previewPath], { detached: true, stdio: 'ignore' }).unref();
+  }
+}
+
+async function writePreview(content) {
+  const previewPath = resolve(
+    process.env.KIT_PREVIEW_HTML_PATH?.trim() || '.tmp/kit-broadcast-preview.html'
+  );
+  await mkdir(dirname(previewPath), { recursive: true });
+  const faviconPath = resolve(
+    process.env.KIT_PREVIEW_FAVICON_PATH?.trim() ||
+      'public/favicon-light-72.webp'
+  );
+  let embeddedContent = content;
+  try {
+    const favicon = await readFile(faviconPath);
+    embeddedContent = embeddedContent.replaceAll(
+      'https://carterhughes.dev/favicon-light-72.webp',
+      `data:image/webp;base64,${favicon.toString('base64')}`
+    );
+  } catch (error) {
+    console.warn(
+      `Could not embed the preview favicon: ${
+        error instanceof Error ? error.message : error
+      }`
+    );
+  }
+  const preview = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>Kit broadcast preview</title>',
+    '</head>',
+    '<body style="margin:0;">',
+    embeddedContent.replaceAll('{{ unsubscribe_url }}', '#unsubscribe'),
+    '</body>',
+    '</html>',
+  ].join('');
+  await writeFile(previewPath, preview, 'utf8');
+  console.log(`Preview saved to ${previewPath}`);
+
+  if (envFlag('OPEN_PREVIEW')) openPreview(previewPath);
 }
 
 async function parseTokens() {
@@ -162,6 +226,7 @@ function buildEmailHtml(item, tokens) {
   const title = escapeHtml(item.title);
   const summary = escapeHtml(item.description);
   const link = escapeHtml(item.link);
+  const kind = getContentKind(item.link);
 
   return [
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">' + summary + '</div>',
@@ -170,13 +235,13 @@ function buildEmailHtml(item, tokens) {
     '<tr><td style="padding:0 0 14px;">',
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">',
     '<tr>',
-    '<td width="44" valign="middle" style="width:44px;padding:0 10px 0 0;"><img src="https://carterhughes.dev/favicon-72.webp" width="34" height="34" alt="" style="display:block;width:34px;height:34px;border:0;"></td>',
+    '<td width="44" valign="middle" style="width:44px;padding:0 10px 0 0;"><table role="presentation" width="34" height="34" cellspacing="0" cellpadding="0" border="0" style="width:34px;height:34px;background:#ffffff;border:1px solid ' + tokens.border + ';border-radius:50%;"><tr><td align="center" valign="middle" style="width:34px;height:34px;text-align:center;"><img src="https://carterhughes.dev/favicon-light-72.webp" width="30" height="30" alt="" style="display:inline-block;width:30px;height:30px;border:0;"></td></tr></table></td>',
     '<td valign="middle" style="font-family:' + tokens.fontDisplay + ';font-size:20px;font-weight:700;line-height:1.2;color:' + tokens.primaryStrong + ';"><a href="https://carterhughes.dev/" style="color:' + tokens.primaryStrong + ';text-decoration:none;">Carter Hughes</a></td>',
     '</tr></table>',
     '</td></tr>',
     '<tr><td style="height:3px;line-height:3px;background:' + tokens.primary + ';">&nbsp;</td></tr>',
     '<tr><td style="background:' + tokens.surface + ';border:1px solid ' + tokens.border + ';border-top:0;padding:36px 40px 32px;">',
-    '<p style="margin:0 0 12px;font-family:' + tokens.fontSans + ';font-size:12px;font-weight:700;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:' + tokens.secondary + ';">Newsletter</p>',
+    '<p style="margin:0 0 12px;font-family:' + tokens.fontSans + ';font-size:12px;font-weight:700;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:' + tokens.secondary + ';">' + kind + ' · Newsletter</p>',
     '<h1 style="margin:0 0 18px;font-family:' + tokens.fontDisplay + ';font-size:32px;font-weight:700;line-height:1.18;letter-spacing:-0.02em;color:' + tokens.primaryStrong + ';">' + title + '</h1>',
     '<p style="margin:0 0 28px;font-family:' + tokens.fontSans + ';font-size:17px;line-height:1.65;color:' + tokens.text + ';">' + summary + '</p>',
     '<a href="' + link + '" style="display:inline-block;background:' + tokens.primary + ';border:1px solid ' + tokens.primaryStrong + ';border-radius:3px;padding:13px 20px;font-family:' + tokens.fontSans + ';font-size:15px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;">Read the post</a>',
@@ -284,6 +349,7 @@ async function main() {
 
     if (envFlag('DRY_RUN')) {
       console.log(JSON.stringify(payload, null, 2));
+      await writePreview(payload.content);
       continue;
     }
 
