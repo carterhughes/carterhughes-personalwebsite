@@ -107,26 +107,34 @@ Collection pages support URL filters such as:
 
 The resume is authored only in `src/content/resume/resume.md`.
 
-## Newsletter and Brevo configuration
+## Newsletter and Kit configuration
 
-`/newsletter.xml` is a prerendered RSS feed for Brevo RSS campaigns. Only entries with
-`notify: true` and `draft: false` are included, with a 10-item maximum. Configure the RSS campaign,
-template field mapping, target list, and schedule in Brevo's web UI; use a manual/draft campaign
-first.
+`/newsletter.xml` is the prerendered RSS source of truth for Kit summary broadcasts. Only entries
+with `notify: true` and `draft: false` are included, with a 10-item maximum. Kit broadcasts are
+generated from the feed title, description, canonical link, and GUID rather than duplicated content
+in the repository.
 
-`/api/subscribe` expects these Cloudflare Worker secrets:
+`/api/subscribe` expects these Cloudflare Worker variables:
 
-- `BREVO_API_KEY`
-- `BREVO_LIST_ID`
+- `KIT_API_KEY`
+- `KIT_SUBSCRIBERS_URL` (optional; defaults to the Kit v4 subscribers endpoint)
+- `KIT_TAG_ID` (optional)
+- `KIT_FORM_ID` (optional)
 
 For local development, copy `.env.example` to `.env` and fill in only the values you need. The
 deployed Worker should receive the runtime values as Cloudflare secrets, not environment files.
 
-For Brevo MCP in GitHub Copilot, set `BREVO_MCP_KEY` in the environment where VS Code starts. The
-root `.mcp.json` references that variable, while `.vscode/mcp.json` remains as a compatibility
-format that prompts for the key. Cline has a separate global `cline_mcp_settings.json`; add the
-Brevo server there with `type: "streamableHttp"` and do not assume root MCP changes are inherited.
-The key grants full Brevo account read/write access.
+Run `tools/sync-kit-broadcasts.mjs` with `npm run sync:kit-broadcasts`. The script accepts
+`KIT_API_KEY`, `KIT_BROADCASTS_URL`, `NEWSLETTER_FEED_URL`, `KIT_TAG_ID`,
+`KIT_TEST_TAG_ID`, `KIT_EMAIL_TEMPLATE_ID`, `KIT_FROM_EMAIL`, `KIT_SCHEDULE_DELAY_MINUTES`, `DRAFT_ONLY`,
+`DRY_RUN`, `SKIP_DEDUP`, `ONLY_GUID`, `ONLY_URL`, and `LIMIT`. Test deliveries should use
+`KIT_TEST_TAG_ID`; it overrides `KIT_TAG_ID`, adds `[TEST] ` to subjects, marks broadcasts
+private, and prefixes descriptions with `test:`.
+
+The VS Code task **tools: Kit broadcast sync** exposes test/dev flags. It reads
+`KIT_API_KEY`, `NEWSLETTER_FEED_URL`, and `KIT_BROADCASTS_URL` from the process environment, not
+task input prompts. `.github/workflows/kit-broadcast.yml` runs a morning sync and supports manual
+dry runs through `workflow_dispatch`.
 
 ## Spotify configuration
 
@@ -190,7 +198,8 @@ Configure runtime Worker secrets in Cloudflare rather than GitHub Actions. They 
 runtime, not during the build:
 
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` for `/listens`.
-- `BREVO_API_KEY` and `BREVO_LIST_ID` for the newsletter subscription endpoint.
+- `KIT_API_KEY`, plus optional `KIT_SUBSCRIBERS_URL`, `KIT_TAG_ID`, and `KIT_FORM_ID`, for the
+  newsletter subscription endpoint.
 
 The `LINK_CLICKS` KV binding in `wrangler.jsonc` stores total and daily counts for tracked
 `/go/<slug>` links. After the first deployment:

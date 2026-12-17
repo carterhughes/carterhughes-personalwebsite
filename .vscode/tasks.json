@@ -1,6 +1,93 @@
 {
   "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "kitTestTagId",
+      "type": "promptString",
+      "description": "Kit test subscriber tag ID",
+      "default": ""
+    },
+    {
+      "id": "kitProdTagId",
+      "type": "promptString",
+      "description": "Kit production subscriber tag ID",
+      "default": ""
+    },
+    {
+      "id": "kitScheduleDelayMinutes",
+      "type": "promptString",
+      "description": "Schedule delay in minutes",
+      "default": "2"
+    },
+    {
+      "id": "kitDryRun",
+      "type": "pickString",
+      "description": "Print Kit broadcast payloads without posting",
+      "options": ["true", "false"],
+      "default": "true"
+    },
+    {
+      "id": "kitDraftOnly",
+      "type": "pickString",
+      "description": "Create broadcasts without send_at",
+      "options": ["false", "true"],
+      "default": "false"
+    },
+    {
+      "id": "kitSkipDedup",
+      "type": "pickString",
+      "description": "Skip checking existing Kit broadcasts",
+      "options": ["true", "false"],
+      "default": "true"
+    },
+    {
+      "id": "kitOnlyGuid",
+      "type": "promptString",
+      "description": "Only process this feed GUID",
+      "default": ""
+    },
+    {
+      "id": "kitOnlyUrl",
+      "type": "promptString",
+      "description": "Only process this feed URL",
+      "default": ""
+    },
+    {
+      "id": "kitLimit",
+      "type": "promptString",
+      "description": "Maximum feed items to process",
+      "default": "1"
+    }
+  ],
   "tasks": [
+    {
+      "type": "shell",
+      "label": "tools: Kit broadcast sync",
+      "detail": "Create test or production Kit summary broadcasts from the newsletter feed",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$testTag='${input:kitTestTagId}'; if ($testTag) { $env:KIT_TEST_TAG_ID=$testTag }; $prodTag='${input:kitProdTagId}'; if ($prodTag) { $env:KIT_TAG_ID=$prodTag }; $env:KIT_SCHEDULE_DELAY_MINUTES='${input:kitScheduleDelayMinutes}'; $env:DRY_RUN='${input:kitDryRun}'; $env:DRAFT_ONLY='${input:kitDraftOnly}'; $env:SKIP_DEDUP='${input:kitSkipDedup}'; $env:ONLY_GUID='${input:kitOnlyGuid}'; $env:ONLY_URL='${input:kitOnlyUrl}'; $env:LIMIT='${input:kitLimit}'; & node --use-system-ca --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "type": "shell",
+      "label": "tools: Kit broadcast preview",
+      "detail": "Dry-run the latest newsletter item and open a local HTML preview",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$env:DRY_RUN='true'; $env:DRAFT_ONLY='true'; $env:SKIP_DEDUP='true'; $env:LIMIT='1'; $env:OPEN_PREVIEW='true'; & node --use-system-ca --env-file='${workspaceFolder}\\.env' '${workspaceFolder}\\tools\\sync-kit-broadcasts.mjs'"
+      ],
+      "problemMatcher": []
+    },
     {
       "type": "npm",
       "script": "dev",

@@ -1,19 +1,8 @@
 {
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "brevo-mcp-key",
-      "description": "Brevo MCP API key",
-      "password": true
-    }
-  ],
   "servers": {
-    "brevo": {
+    "kit": {
       "type": "http",
-      "url": "https://mcp.brevo.com/v1/brevo/mcp",
-      "headers": {
-        "Authorization": "Bearer ${input:brevo-mcp-key}"
-      }
+      "url": "https://app.kit.com/mcp"
     },
     "astro-docs": {
       "type": "http",
@@ -22,6 +11,10 @@
     "cloudflare-docs": {
       "type": "http",
       "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare": {
+      "type": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
     }
   }
 }

@@ -33,37 +33,97 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'Please provide a valid email address.' }, 400);
   }
 
-  const listId = Number(env.BREVO_LIST_ID);
-  if (!env.BREVO_API_KEY || !Number.isInteger(listId) || listId <= 0) {
-    console.error('Brevo subscription configuration is missing or invalid.');
+  if (!env.KIT_API_KEY) {
+    console.error('Kit subscription configuration is missing.');
     return json({ error: 'Subscriptions are temporarily unavailable.' }, 503);
   }
 
   try {
-    const response = await fetch('https://api.brevo.com/v3/contacts', {
+    const subscribersUrl =
+      env.KIT_SUBSCRIBERS_URL || 'https://api.kit.com/v4/subscribers';
+    const subscriber: Record<string, unknown> = { email_address: email };
+
+    const subscriberResponse = await fetch(subscribersUrl, {
       method: 'POST',
       headers: {
-        'api-key': env.BREVO_API_KEY,
+        'X-Kit-Api-Key': env.KIT_API_KEY,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        email,
-        listIds: [listId],
-        updateEnabled: true,
-      }),
+      body: JSON.stringify(subscriber),
     });
 
-    if ([200, 201, 204].includes(response.status)) {
-      return json({ ok: true }, 200);
+    if (![200, 201, 202, 204].includes(subscriberResponse.status)) {
+      console.error(
+        `Kit subscriber creation failed with status ${subscriberResponse.status}.`
+      );
+      if (
+        subscriberResponse.status === 401 ||
+        subscriberResponse.status === 403
+      ) {
+        return json(
+          { error: 'Newsletter signups are temporarily unavailable.' },
+          503
+        );
+      }
+      return json(
+        { error: 'Unable to subscribe right now. Please try again.' },
+        502
+      );
     }
 
-    console.error(`Brevo subscription failed with status ${response.status}.`);
-    if (response.status === 401 || response.status === 403) {
-      return json({ error: 'Newsletter signups are temporarily unavailable.' }, 503);
+    const tagId = Number(env.KIT_TAG_ID);
+    if (env.KIT_TAG_ID && Number.isInteger(tagId) && tagId > 0) {
+      const tagResponse = await fetch(
+        `https://api.kit.com/v4/tags/${tagId}/subscribers`,
+        {
+          method: 'POST',
+          headers: {
+            'X-Kit-Api-Key': env.KIT_API_KEY,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ email_address: email }),
+        }
+      );
+
+      if (![200, 201].includes(tagResponse.status)) {
+        console.error(
+          `Kit tag assignment failed with status ${tagResponse.status}.`
+        );
+        return json(
+          { error: 'Unable to complete your subscription. Please try again.' },
+          502
+        );
+      }
     }
-    return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
+
+    const formId = Number(env.KIT_FORM_ID);
+    if (env.KIT_FORM_ID && Number.isInteger(formId) && formId > 0) {
+      const formResponse = await fetch(
+        `https://api.kit.com/v4/forms/${formId}/subscribers`,
+        {
+          method: 'POST',
+          headers: {
+            'X-Kit-Api-Key': env.KIT_API_KEY,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ email_address: email }),
+        }
+      );
+
+      if (![200, 201].includes(formResponse.status)) {
+        console.error(
+          `Kit form assignment failed with status ${formResponse.status}.`
+        );
+        return json(
+          { error: 'Unable to complete your subscription. Please try again.' },
+          502
+        );
+      }
+    }
+
+    return json({ ok: true }, 200);
   } catch (error) {
-    console.error('Brevo subscription request failed.', error);
+    console.error('Kit subscription request failed.', error);
     return json({ error: 'Unable to subscribe right now. Please try again.' }, 502);
   }
 };

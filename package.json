@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync:reads": "node --use-system-ca tools/sync-goodreads.mjs",
+    "sync:kit-broadcasts": "node --use-system-ca --env-file=.env tools/sync-kit-broadcasts.mjs",
+    "preview:kit-broadcast": "node --use-system-ca --env-file=.env tools/sync-kit-broadcasts.mjs",
     "og:generate": "node tools/generate-og-image.mjs",
     "images:optimize": "node tools/optimize-site-images.mjs"
   },
