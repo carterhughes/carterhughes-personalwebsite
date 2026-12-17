@@ -37,9 +37,7 @@ const pageUrl = new URL(`/presentations/${presentation.id}/`, site.url).href;
       description: presentation.data.description,
       url: pageUrl,
       datePublished: presentation.data.date,
-      event: presentation.data.event,
       organization: presentation.data.org,
-      location: presentation.data.location,
       tags: presentation.data.tags,
     }),
   ]}
