@@ -10,7 +10,7 @@ github: "https://github.com/carterhughes"
 
 ## Profile
 
-Principal data analyst and engineer focused on lakehouse platforms, spatial data architecture, GIS interoperability, and practical data products that support parks, public lands, and community decisions.
+Principal data engineer and spatial architect building cloud lakehouse platforms, automated data pipelines, spatial analytics, and decision-support tools. Combines modern data engineering (Azure, Python, SQL, DuckDB) with enterprise GIS and operational system integration, with deep experience in government and civic tech.
 
 ## Experience
 
@@ -18,53 +18,40 @@ Principal data analyst and engineer focused on lakehouse platforms, spatial data
 
 #### Montgomery Parks / M-NCPPC · Wheaton, Maryland · February 2025–Present
 
-- Leads the strategy and implementation of the department's analytics vision.
-- Administers the enterprise data lakehouse and oversees contributions from staff and contractors.
-- Engineers and optimizes data-processing pipelines and databases to improve data quality and accessibility.
-- Designs and automates staff workflows, reducing repetitive effort by nearly 100 percent.
-- Creates and maintains dashboards and reports that provide actionable stakeholder insights.
-- Works with cross-functional stakeholders to understand their analytics needs.
-- Manages analytics projects from conception through delivery, maintaining quality and timely execution.
-- Develops data models and algorithms for large datasets to improve stakeholder effectiveness and efficiency.
-- Uses machine learning to discover new insights and efficiencies.
-- Presents findings and strategies to stakeholders and senior management to inform decision-making.
-- Provides technical assistance and training for users of cloud technologies, data products, information systems, and programming.
+- Architect and administer the department's Azure modern data stack (Synapse, Data Lake Storage, Python Function Apps) supporting Montgomery Parks and parallel Prince George's Parks & Recreation development.
+- Led a top-to-bottom refactor of the Azure Function App (Python 3.14, Flex Consumption, `uv`, Ruff, `pytest`) and migrated workloads off Synapse Spark, reducing cloud operating costs by 60% (from $448/mo to $177/mo, saving $3,252/year) and avoiding an estimated 220+ hours (or $22,000) of contractor spend.
+- Automated end-to-end orchestration across Azure Synapse, ArcGIS Data Pipelines, and Power BI semantic models to synchronize 20 Power BI dashboards, 17 enhanced ArcGIS layers, and automated email reports while increasing EAM processing to every weekday.
+- Established Power Automate governance standards, audited 32 section flows, and implemented a reusable JSON-to-Azure-Storage logging and Teams failure-alerting protocol.
+- Engineered standardized spatial data layers (All Park Locations, Combined Park Locations, Parks, Park Units, Asset Points/Lines/Polygons, Park Buildings, Capital Improvement, and Biological Monitoring layers).
+- Built a centralized GIS databases and Survey123 workflows for both biological monitoring and park events/programs.
+- Developed reusable ArcGIS Pro Python toolboxes to automate feature creation, bulk updates, partner data validation, and SQL querying to ArcGIS Pro layers with DuckDB.
+- Standardized the section's `uv`/VS Code/Git development environment and mentored, trained, and onboarded staff analysts and contract data engineers.
 
 ### Senior Data Analyst
 
 #### Montgomery Parks / M-NCPPC · Wheaton, Maryland · June 2022–February 2025
 
-- Created and maintained dashboards and reports that provided actionable stakeholder insights.
-- Worked with cross-functional stakeholders to understand their analytics needs.
-- Managed analytics projects from conception through delivery while maintaining quality and timely execution.
-- Developed and implemented data models and algorithms for large datasets.
-- Engineered and optimized data-processing pipelines and databases to improve data quality and accessibility.
-- Used machine learning to discover new insights and efficiencies.
-- Designed and automated staff workflows, reducing repetitive effort by nearly 100 percent.
-- Presented findings and strategies to stakeholders and senior management.
-- Provided technical assistance and training for cloud technologies, data products, information systems, and programming.
-- Administered the enterprise data lakehouse and directed the implementation of the department's analytics vision.
+- Spearheaded technical project management and hands-on execution of Montgomery Parks' first Azure modern data stack (Synapse, ADLS, Data Factory, Spark/PySpark, DuckDB, Azure DevOps) alongside parallel work with Prince George's Parks & Recreation.
+- Integrated GIS layers, ArcGIS Online metadata, EAM asset data, and Eco-Counter trail counter feeds into cloud pipelines and dashboards.
+- Built and modernized analytics products across divisions, including the Green Tree Dashboard, Asset Health Dashboard, Tree Inventory Dashboard, MSD Learning Central Training Dashboard, Courts Dashboard, Weed Warriors Dashboard, and Alternative Pesticides Dashboard.
+- Conducted multi-decade stream biological monitoring and fish presence/absence analyses (1995–2024/2025), spatial-temporal Deer Vehicle Collision analyses, operating budget impact (OBI) maintenance cost estimates, and bridge/boardwalk inspection clustering in Python (`scikit-learn`, `pandas`, `GeoPandas`, `DuckDB`).
+- Improved park visitation analytics by filtering roadway pass-through traffic from park boundaries in Python/GeoPandas and grounding mobile visitation metrics with trail counter data.
+- Co-authored the FY2025–2028 GIS Strategic Action Plan across 42 staff meetings, 87 surveys, and 115 action items, and helped recruit and onboard analytics team members.
 
 ### GIS Specialist
 
 #### Montgomery Parks / M-NCPPC · Wheaton, Maryland · December 2019–June 2022
 
-- Worked with stakeholders to understand their spatial-data and reporting needs.
-- Managed planning and development of spatial data products in ArcGIS and Power BI.
-- Designed data models and schemas for operational and analytical systems.
-- Engineered automated data pipelines from source systems including enterprise asset management and GIS.
-- Communicated insights and visualizations to stakeholders and management.
-- Provided technical assistance and training for GIS and Power BI users.
-- Fulfilled ad hoc data, map, and product requests.
-- Maintained enterprise GIS layers.
+- Executed Montgomery Parks' first migration to an independently managed Oracle GIS schema across dozens of datasets, improving data quality, documentation, and SQL-automated spatial workflows.
+- Built automated pipelines integrating enterprise asset management (EAM) and GIS layers, including Montgomery County DEP and Montgomery Parks stormwater facility (`SWFAC`) integration.
+- Developed dashboards and spatial data products supporting park visitation, workforce demographics, urban forest patches, and ADA accessibility tracking, while training staff across GIS and Power BI.
 
 ### EAM/GIS Specialist — Seasonal
 
 #### Montgomery Parks / M-NCPPC · Silver Spring, Maryland · June 2019–December 2019
 
-- Produced high-quality maps and mapping applications.
-- Created, maintained, and quality-controlled spatial data for enterprise use.
-- Assisted with and conducted GIS training for nontechnical GIS users.
+- Produced maps and web mapping applications supporting park operations and public communication.
+- Created, quality-controlled, and maintained spatial datasets and assisted with GIS training for nontechnical staff.
 
 ## Education
 
@@ -111,12 +98,12 @@ Credential ID: 39D7FF2EA4799486
 
 ### Trail & Town Alliance of Harpers Ferry & Bolivar
 
-1. **Chair** · August 2026-Present
+1. **Chair** · August 2026–Present
 2. **Director of Data Services** · October 2024–Present
 3. **Adopt-a-Trail Coordinator** · February 2026–Present
 4. **Director of Communications** · March 2026–Present
 
-#### Chair · August 2026-Present
+#### Chair · August 2026–Present
 
 - Supports community stewardship at the intersection of trails, access, recreation, and local life.
 - Helps organize collaborative conversations among residents, visitors, volunteers, and partners.
@@ -143,12 +130,12 @@ Credential ID: 39D7FF2EA4799486
 
 ## Focus Areas
 
-- Data engineering and lakehouse architecture
-- Spatial analytics and GIS interoperability
-- Data quality, governance, and documentation
-- Open geospatial formats and reproducible workflows
-- Public lands and community stewardship
+- Cloud data engineering and lakehouse architecture
+- Spatial analytics, GIS interoperability, and operational system integration
+- Data quality, workflow automation, and governance standards
+- Reproducible pipelines, developer tooling, and technical enablement
+- Public-sector and community civic tech
 
 ## Technical Toolkit
 
-SQL, Python, Microsoft Azure, Azure Synapse, Azure Function Apps, ArcGIS, Power BI, DuckDB, geospatial analysis, cloud data platforms, analytics engineering, and data product design.
+SQL, Python, Microsoft Azure (Synapse, Data Lake Storage, Function Apps, Data Factory, DevOps), ArcGIS (Pro, Enterprise, Online, Data Pipelines), Power BI, Power Automate, DuckDB, GeoPandas, pandas, Octave Attune EAM, Infor ION, spatial analysis, and data engineering.
