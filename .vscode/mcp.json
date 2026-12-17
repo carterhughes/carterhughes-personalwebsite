@@ -1,5 +1,9 @@
 {
   "servers": {
+    "kit": {
+      "type": "http",
+      "url": "https://app.kit.com/mcp"
+    },
     "astro-docs": {
       "type": "http",
       "url": "https://mcp.docs.astro.build/mcp"
