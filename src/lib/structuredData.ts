@@ -59,9 +59,7 @@ export function presentationStructuredData(options: {
   description: string;
   url: string;
   datePublished: Date;
-  event: string;
   organization: string;
-  location: string;
   tags: string[];
 }): JsonLd {
   return {
@@ -72,14 +70,9 @@ export function presentationStructuredData(options: {
     url: options.url,
     image: `${site.url}/og-default.png`,
     datePublished: options.datePublished.toISOString(),
+    author: { '@id': personId },
     creator: { '@id': personId },
     publisher: { '@type': 'Organization', name: options.organization },
-    isPartOf: {
-      '@type': 'Event',
-      name: options.event,
-      startDate: options.datePublished.toISOString().slice(0, 10),
-      location: { '@type': 'Place', name: options.location },
-    },
     keywords: options.tags,
     inLanguage: 'en-US',
   };

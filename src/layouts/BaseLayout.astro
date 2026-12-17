@@ -14,6 +14,7 @@ interface Props {
   publishedTime?: Date;
   modifiedTime?: Date;
   robots?: string;
+  canonical?: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -26,15 +27,16 @@ const {
   publishedTime,
   modifiedTime,
   robots = 'index,follow',
+  canonical,
   structuredData,
 } = Astro.props;
 
-const canonicalPath =
-  Astro.url.pathname === '/'
+const canonicalPath = canonical
+  ?? (Astro.url.pathname === '/'
     ? Astro.url.pathname
     : Astro.url.pathname.endsWith('/')
       ? Astro.url.pathname
-      : `${Astro.url.pathname}/`;
+      : `${Astro.url.pathname}/`);
 const canonicalUrl = new URL(canonicalPath, site.url);
 const imageUrl = new URL(image, site.url);
 ---
