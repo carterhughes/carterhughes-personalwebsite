@@ -14,3 +14,6 @@
 
 /favicon-72.webp
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/favicon-light-72.webp
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
