@@ -126,7 +126,7 @@ deployed Worker should receive the runtime values as Cloudflare secrets, not env
 
 Run `tools/sync-kit-broadcasts.mjs` with `npm run sync:kit-broadcasts`. The script accepts
 `KIT_API_KEY`, `KIT_BROADCASTS_URL`, `NEWSLETTER_FEED_URL`, `KIT_TAG_ID`,
-`KIT_TEST_TAG_ID`, `KIT_EMAIL_TEMPLATE_ID`, `KIT_SCHEDULE_DELAY_MINUTES`, `DRAFT_ONLY`,
+`KIT_TEST_TAG_ID`, `KIT_EMAIL_TEMPLATE_ID`, `KIT_FROM_EMAIL`, `KIT_SCHEDULE_DELAY_MINUTES`, `DRAFT_ONLY`,
 `DRY_RUN`, `SKIP_DEDUP`, `ONLY_GUID`, `ONLY_URL`, and `LIMIT`. Test deliveries should use
 `KIT_TEST_TAG_ID`; it overrides `KIT_TAG_ID`, adds `[TEST] ` to subjects, marks broadcasts
 private, and prefixes descriptions with `test:`.

@@ -290,6 +290,7 @@ async function main() {
     : await getExistingBroadcastMarkers(broadcastsUrl, apiKey);
 
   const templateId = process.env.KIT_EMAIL_TEMPLATE_ID?.trim();
+  const fromEmail = process.env.KIT_FROM_EMAIL?.trim();
   const draftOnly = envFlag('DRAFT_ONLY');
   const testMode = Boolean(testTagId);
   const delayMinutes = draftOnly
@@ -345,6 +346,9 @@ async function main() {
     };
     if (templateId && Number.isInteger(Number(templateId))) {
       payload.email_template_id = Number(templateId);
+    }
+    if (fromEmail) {
+      payload.email_address = fromEmail;
     }
 
     if (envFlag('DRY_RUN')) {

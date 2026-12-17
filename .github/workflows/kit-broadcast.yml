@@ -58,6 +58,7 @@ jobs:
           KIT_BROADCASTS_URL: ${{ vars.KIT_BROADCASTS_URL }}
           NEWSLETTER_FEED_URL: ${{ vars.NEWSLETTER_FEED_URL }}
           KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
+          KIT_FROM_EMAIL: ${{ vars.KIT_FROM_EMAIL }}
           KIT_SCHEDULE_DELAY_MINUTES: ${{ vars.KIT_SCHEDULE_DELAY_MINUTES }}
           DRAFT_ONLY: ${{ vars.DRAFT_ONLY }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
