@@ -172,6 +172,41 @@ Avoid:
 For revision requests, preserve existing facts and structure unless the user explicitly asks to
 change them. Mark uncertain edits rather than silently rewriting a claim.
 
+## Images
+
+Store authored content images by collection and entry ID:
+
+```text
+public/images/content/<collection>/<entry-id>/<descriptive-name>.<format>
+```
+
+For a blog post, use:
+
+```text
+public/images/content/blog/20260916-centralizing-volunteer-meeting-reminders/
+  tta-meeting-reminders-architecture.jpg
+  tta-meeting-reminders-architecture-800.webp
+  tta-meeting-reminders-architecture-1024.webp
+```
+
+Keep these conventions:
+
+- Preserve the entry ID as the folder name.
+- Use descriptive, lowercase, hyphenated filenames.
+- Keep an original or fallback image and generated WebP variants in the same entry folder.
+- Use the existing `tools/optimize-site-images.mjs` pipeline for WebP generation rather than
+  generating ad hoc derivatives in the content file.
+- Add each content-image source and outputs to `tools/optimize-site-images.mjs` before running
+  `npm run images:optimize`.
+- Embed images with a `<picture>` element, a WebP `<source>` with `srcset` widths, and an
+  accessible fallback `<img>`.
+- Set meaningful `alt` text, explicit `width` and `height`, a stable layout size, and `loading`
+  appropriate to placement. Lazy-load below-the-fold images.
+- Match `sizes` to the rendered image width; do not add an image that only has a remote or
+  platform-hosted URL when the source can be downloaded and hosted locally.
+- Credit or source proprietary or third-party imagery according to the source's terms. Never
+  infer reuse permission from the fact that a page displays an image.
+
 ## Collection structures
 
 ### Blog post
