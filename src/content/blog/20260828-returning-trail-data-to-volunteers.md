@@ -33,21 +33,16 @@ Volunteers now sign in with their email or Google account. That last option matt
 
 Authenticated access lets volunteers see their historical contributions, edit their own hours, and update trail issues reported directly. Volunteers can correct their records instead of asking for a correction to me, or at least this streamlines it for me when volunteers do need my assistance. The platform does not remove the need for trail leadership or oversight, but it reduces avoidable friction for both volunteers and organizers.
 
-<!--
-After uploading the downloaded 720p MP4 to YouTube, replace YOUTUBE_VIDEO_ID below
-with the YouTube video ID and remove this comment wrapper.
-
 <div style="position: relative; aspect-ratio: 16 / 9; width: 100%;">
   <iframe
-    src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID"
-    title="HF Trails volunteer data demo"
+    src="https://www.youtube-nocookie.com/embed/HG1KnlkiLO4"
+    title="HF Trails Auth & Map Demo"
     loading="lazy"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     allowfullscreen
     style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
   ></iframe>
 </div>
--->
 
 ## Building tools that get out of the way
 
