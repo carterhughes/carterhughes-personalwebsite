@@ -97,7 +97,7 @@ export function projectStructuredData(options: {
     datePublished: options.datePublished.toISOString(),
     creator: { '@id': personId },
     publisher: { '@type': 'Organization', name: options.organization },
-    sameAs: options.links,
+    sameAs: options.links.map((link) => new URL(link, `${site.url}/`).href),
     keywords: options.tags,
     inLanguage: 'en-US',
   };

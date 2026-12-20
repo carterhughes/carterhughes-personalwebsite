@@ -7,10 +7,10 @@ org: "Trail & Town Alliance"
 links:
   - label: "Original LinkedIn post"
     url: "https://www.linkedin.com/posts/carterhughes_hftrails-volunteers-gis-ugcPost-7498802438448095232-ZN9H/"
-  - label: "Visit HF Trails"
-    url: "https://hftrails.com/"
+  - label: "HF Trails"
+    url: "/projects/20260401-hftrails-platform/"
 tags: ["gis", "volunteer stewardship", "astro", "supabase", "arcgis maps sdk"]
-draft: true
+draft: false
 featured: false
 notify: false
 ---
@@ -53,6 +53,6 @@ with the YouTube video ID and remove this comment wrapper.
 
 Community organizations do not need custom technology for its own sake. The useful test is whether the tool reduces work and gives the people doing the work a reliable way to act.
 
-That is the goal for the tools I am building with [HF Trails](https://hftrails.com/). The first version as a rought static site was creating the means to enter data but not maintain it, except on my part. The update is made that data maintainable by the people who collect and use it too.
+That is the goal for the tools I am building with [HF Trails](/projects/20260401-hftrails-platform/). The first version as a rought static site was creating the means to enter data but not maintain it, except on my part. The update is made that data maintainable by the people who collect and use it too.
 
 _Originally shared on [LinkedIn](https://www.linkedin.com/posts/carterhughes_hftrails-volunteers-gis-ugcPost-7498802438448095232-ZN9H/) on August 28, 2026._
