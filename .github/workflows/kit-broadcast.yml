@@ -11,6 +11,11 @@ on:
         required: true
         type: boolean
         default: true
+      test_mode:
+        description: Send test-tag broadcasts instead of the production subscriber list
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,13 +59,14 @@ jobs:
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           KIT_TAG_ID: ${{ secrets.KIT_TAG_ID }}
-          KIT_TEST_TAG_ID: ${{ vars.KIT_TEST_TAG_ID }}
+          KIT_TEST_TAG_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && vars.KIT_TEST_TAG_ID || '' }}
           KIT_BROADCASTS_URL: ${{ vars.KIT_BROADCASTS_URL }}
           NEWSLETTER_FEED_URL: ${{ vars.NEWSLETTER_FEED_URL }}
           KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
           KIT_FROM_EMAIL: ${{ vars.KIT_FROM_EMAIL }}
           KIT_SCHEDULE_DELAY_MINUTES: ${{ vars.KIT_SCHEDULE_DELAY_MINUTES }}
           DRAFT_ONLY: ${{ vars.DRAFT_ONLY }}
+          TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode || 'false' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           SKIP_DEDUP: ${{ vars.SKIP_DEDUP }}
           ONLY_GUID: ${{ vars.ONLY_GUID }}
