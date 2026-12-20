@@ -28,6 +28,14 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
+    "humanizer": {
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github"
+    },
     "performance": {
       "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
       "computedHash": "06902ebc4a8b91bfb8d1a99a03f186f0535b03d1a776ef751206104ef9b86c4c",
