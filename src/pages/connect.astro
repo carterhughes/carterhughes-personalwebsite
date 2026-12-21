@@ -31,6 +31,18 @@ export const prerender = true;
           </div>
         </div>
       </div>
+      <article class="consulting-card" aria-labelledby="consulting-title">
+        <h2 id="consulting-title">Consulting</h2>
+        <p>
+          I'm exploring establishing a small data analytics and GIS consulting practice, pending enough
+          interest. Early founding clients will get a discount off my standard rate once it
+          launches.
+        </p>
+        <p>
+          Have a project you'd like to talk through? Send a short summary and timeline to{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </article>
     </section>
 
     <section class="section shell" aria-labelledby="socials-title">
@@ -75,6 +87,29 @@ export const prerender = true;
   .connect-hero {
     padding-block-start: clamp(3rem, 6vw, 5rem);
     padding-block-end: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .consulting-card {
+    width: 100%;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    background: var(--color-surface);
+  }
+
+  .consulting-card h2 {
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  }
+
+  .consulting-card p {
+    margin-top: 1rem;
+    color: var(--color-text-muted);
+  }
+
+  .consulting-card a {
+    font-weight: 700;
+    overflow-wrap: anywhere;
   }
 
   .connect-page > .connect-hero + .section {
