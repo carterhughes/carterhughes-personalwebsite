@@ -181,6 +181,7 @@ async function fetchFeed(feedUrl) {
 async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
   const markers = new Set();
   let after = '';
+  let ignoredTestBroadcasts = 0;
 
   do {
     const url = new URL(broadcastsUrl);
@@ -203,12 +204,20 @@ async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
     const broadcasts = Array.isArray(json) ? json : json.broadcasts ?? json.data ?? [];
     for (const broadcast of broadcasts) {
       const description = String(broadcast.description ?? '');
+      const subject = String(broadcast.subject ?? broadcast.name ?? '');
+      const isTestBroadcast =
+        /^test:/im.test(description) ||
+        /^\[TEST\]\s/im.test(subject);
+      if (isTestBroadcast) {
+        ignoredTestBroadcasts += 1;
+        continue;
+      }
+
       const guid = description.match(/(?:^|\n)guid:\s*(.+)$/im)?.[1]?.trim();
       const urlMarker = description.match(/(?:^|\n)url:\s*(.+)$/im)?.[1]?.trim();
       if (guid) markers.add(`guid:${guid}`);
       if (urlMarker) markers.add(`url:${urlMarker}`);
 
-      const subject = String(broadcast.subject ?? broadcast.name ?? '');
       if (subject) markers.add(`subject:${subject}`);
     }
 
@@ -218,6 +227,12 @@ async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
       json.data?.pagination?.after ??
       '';
   } while (after);
+
+  if (ignoredTestBroadcasts > 0) {
+    console.log(
+      `Ignoring ${ignoredTestBroadcasts} test broadcast(s) during live deduplication.`
+    );
+  }
 
   return markers;
 }
@@ -268,6 +283,9 @@ async function main() {
     process.env.KIT_BROADCASTS_URL || DEFAULT_BROADCASTS_URL;
   const feedUrl = process.env.NEWSLETTER_FEED_URL || DEFAULT_FEED_URL;
   const testTagId = process.env.KIT_TEST_TAG_ID?.trim();
+  if (envFlag('TEST_MODE') && !testTagId) {
+    throw new Error('TEST_MODE requires KIT_TEST_TAG_ID.');
+  }
   const tagId = testTagId || process.env.KIT_TAG_ID?.trim();
   if (!tagId || !Number.isInteger(Number(tagId))) {
     throw new Error('KIT_TEST_TAG_ID or KIT_TAG_ID must be a positive integer.');

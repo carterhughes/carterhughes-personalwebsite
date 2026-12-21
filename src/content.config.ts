@@ -12,7 +12,15 @@ const sharedContentSchema = z.object({
     .array(
       z.object({
         label: z.string(),
-        url: z.url(),
+        url: z.union([
+          z.url(),
+          z
+            .string()
+            .regex(
+              /^(?:\/(?!\/)|\.{1,2}\/|#)[^\s]*$/,
+              'Use an absolute URL or a root-relative, relative-path, or fragment link.',
+            ),
+        ]),
       }),
     )
     .default([]),

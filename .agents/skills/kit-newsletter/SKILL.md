@@ -26,6 +26,8 @@ entries, limit campaigns to 10 items, and include title, description, and public
   `/newsletter.xml`.
 - Preserve test mode with `KIT_TEST_TAG_ID`: private broadcasts, `[TEST] ` subjects, and `test:`
   description prefixes.
+- Exclude test broadcasts from live production deduplication. Test subjects, GUIDs, and URLs must
+  never prevent a later production broadcast for the same feed item.
 - Default safe local runs to `DRY_RUN=true` and `SKIP_DEDUP=true`.
 
 ## Safety

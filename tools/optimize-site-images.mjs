@@ -8,6 +8,13 @@ const outputDirectory = resolve(repositoryRoot, 'public/images');
 
 const images = [
   {
+    source: 'public/images/content/blog/20260916-centralizing-volunteer-meeting-reminders/tta-meeting-reminders-architecture.jpg',
+    outputs: [
+      { width: 800, quality: 78, name: 'content/blog/20260916-centralizing-volunteer-meeting-reminders/tta-meeting-reminders-architecture-800.webp' },
+      { width: 1024, quality: 78, name: 'content/blog/20260916-centralizing-volunteer-meeting-reminders/tta-meeting-reminders-architecture-1024.webp' },
+    ],
+  },
+  {
     source: 'public/images/carter-hughes-headshot.jpg',
     outputs: [
       { width: 420, quality: 80, name: 'carter-hughes-headshot-420.webp' },
@@ -70,7 +77,9 @@ for (const image of images) {
         .webp({ quality, effort: 5 })
         .toBuffer();
 
-      await writeFile(resolve(outputDirectory, name), output);
+      const outputPath = resolve(outputDirectory, name);
+      await mkdir(dirname(outputPath), { recursive: true });
+      await writeFile(outputPath, output);
       console.log(`Generated ${name} (${output.byteLength} bytes)`);
     }),
   );
