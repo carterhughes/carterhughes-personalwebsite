@@ -41,7 +41,9 @@ const consultingMailHref = `mailto:${site.email}?subject=${encodeURIComponent(co
           <p>
             I'm exploring establishing a small data analytics and GIS consulting practice,
             pending enough interest. Early founding clients will get a discount off my standard
-            rate once it launches.{' '}
+            rate once it launches.
+          </p>
+          <p>
             Have a project you'd like to talk through? Send a short summary and timeline to{' '}
             <a href={consultingMailHref}>{site.email}</a>.
           </p>
@@ -223,7 +225,7 @@ const consultingMailHref = `mailto:${site.email}?subject=${encodeURIComponent(co
 
   .connect-introduction {
     display: grid;
-    max-width: var(--measure-copy);
+    max-width: none;
     gap: 0.35rem;
     padding-top: 1.25rem;
   }
