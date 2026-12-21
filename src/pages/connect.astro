@@ -11,6 +11,20 @@ import { personStructuredData, websiteStructuredData } from '@/lib/structuredDat
 
 export const prerender = true;
 
+const consultingMailSubject = 'Consulting project inquiry';
+const consultingMailBody = `Hi Carter,
+
+I'd like to discuss a data analytics or GIS project.
+
+Project summary:
+
+
+Timeline:
+
+
+Thanks,`;
+const consultingMailHref = `mailto:${site.email}?subject=${encodeURIComponent(consultingMailSubject)}&body=${encodeURIComponent(consultingMailBody)}`;
+
 ---
 
 <BaseLayout
@@ -23,9 +37,18 @@ export const prerender = true;
       <div class="hero-copy">
         <h1 id="connect-title">{connectPageCopy.heading}</h1>
         <div class="connect-introduction">
-          Contact me about a presentation, project, or another opportunity.
+          <p>Contact me about a presentation, project, or another opportunity!</p>
+          <p>
+            I'm exploring establishing a small data analytics and GIS consulting practice,
+            pending enough interest. Early founding clients will get a discount off my standard
+            rate once it launches.
+          </p>
+          <p>
+            Have a project you'd like to talk through? Send a short summary and timeline to{' '}
+            <a href={consultingMailHref}>{site.email}</a>.
+          </p>
           <div class="hero-actions">
-            <a class="button" href={`mailto:${site.email}`}>Email Carter</a>
+            <a class="button" href={consultingMailHref}>Email Carter</a>
             <a class="button button--secondary" href="/go/linkedin/">LinkedIn</a>
             <a class="button button--tertiary" href="/resume/">View resume</a>
           </div>
@@ -91,6 +114,21 @@ export const prerender = true;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+
+  .hero-actions .button:not(.button--secondary):not(.button--tertiary) {
+    color: var(--color-surface);
+    text-decoration: none;
+  }
+
+  .hero-actions .button--secondary,
+  .hero-actions .button--secondary:hover {
+    color: var(--color-text);
+  }
+
+  .hero-actions .button--tertiary,
+  .hero-actions .button--tertiary:hover {
+    color: var(--color-secondary);
   }
 
   .section-copy .section-intro {
@@ -188,12 +226,25 @@ export const prerender = true;
   .connect-introduction {
     display: grid;
     max-width: none;
-    gap: 0.35rem;
+    gap: 1rem;
     padding-top: 1.25rem;
   }
 
   .connect-introduction > p {
     color: var(--color-text-muted);
+  }
+
+  .connect-introduction > p a {
+    color: var(--color-secondary);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+
+  .connect-introduction > p a:hover {
+    color: var(--color-primary);
   }
 
   @media (max-width: 900px) {
