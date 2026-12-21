@@ -11,6 +11,20 @@ import { personStructuredData, websiteStructuredData } from '@/lib/structuredDat
 
 export const prerender = true;
 
+const consultingMailSubject = 'Consulting project inquiry';
+const consultingMailBody = `Hi Carter,
+
+I'd like to discuss a data analytics or GIS project.
+
+Project summary:
+
+
+Timeline:
+
+
+Thanks,`;
+const consultingMailHref = `mailto:${site.email}?subject=${encodeURIComponent(consultingMailSubject)}&body=${encodeURIComponent(consultingMailBody)}`;
+
 ---
 
 <BaseLayout
@@ -40,7 +54,7 @@ export const prerender = true;
         </p>
         <p>
           Have a project you'd like to talk through? Send a short summary and timeline to{' '}
-          <a href={`mailto:${site.email}`}>{site.email}</a>.
+          <a href={consultingMailHref}>{site.email}</a>.
         </p>
       </article>
     </section>
