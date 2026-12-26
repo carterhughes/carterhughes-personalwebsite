@@ -1,5 +1,12 @@
 {
 	"mcpServers": {
+		"github": {
+			"type": "http",
+			"url": "https://api.githubcopilot.com/mcp/",
+			"tools": [
+				"*"
+			]
+		},
 		"kit": {
 			"type": "http",
 			"url": "https://app.kit.com/mcp",
