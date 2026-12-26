@@ -16,6 +16,11 @@ on:
         required: true
         type: boolean
         default: false
+      draft_only:
+        description: Create drafts instead of sending or scheduling broadcasts
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -33,29 +38,16 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v6
 
-      - name: Check scheduled morning time
-        id: schedule-guard
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" != "schedule" ]] || [[ "$(TZ=America/New_York date +%H)" == "08" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Setup Node.js
-        if: steps.schedule-guard.outputs.run == 'true'
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
-        if: steps.schedule-guard.outputs.run == 'true'
         run: npm ci
 
       - name: Sync Kit broadcasts
-        if: steps.schedule-guard.outputs.run == 'true'
         env:
           KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
           KIT_TAG_ID: ${{ secrets.KIT_TAG_ID }}
@@ -65,10 +57,10 @@ jobs:
           KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
           KIT_FROM_EMAIL: ${{ vars.KIT_FROM_EMAIL }}
           KIT_SCHEDULE_DELAY_MINUTES: ${{ vars.KIT_SCHEDULE_DELAY_MINUTES }}
-          DRAFT_ONLY: ${{ vars.DRAFT_ONLY }}
+          DRAFT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_only || 'false' }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode || 'false' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
-          SKIP_DEDUP: ${{ vars.SKIP_DEDUP }}
+          SKIP_DEDUP: ${{ github.event_name == 'workflow_dispatch' && vars.SKIP_DEDUP || 'false' }}
           ONLY_GUID: ${{ vars.ONLY_GUID }}
           ONLY_URL: ${{ vars.ONLY_URL }}
           LIMIT: ${{ vars.LIMIT }}

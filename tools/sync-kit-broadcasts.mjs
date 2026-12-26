@@ -282,6 +282,17 @@ async function main() {
   const broadcastsUrl =
     process.env.KIT_BROADCASTS_URL || DEFAULT_BROADCASTS_URL;
   const feedUrl = process.env.NEWSLETTER_FEED_URL || DEFAULT_FEED_URL;
+  console.log(
+    `Kit sync mode: ${
+      envFlag('DRY_RUN')
+        ? 'dry run'
+        : envFlag('DRAFT_ONLY')
+          ? 'draft only'
+          : envFlag('TEST_MODE')
+            ? 'test broadcast'
+            : 'production broadcast'
+    }`
+  );
   const testTagId = process.env.KIT_TEST_TAG_ID?.trim();
   if (envFlag('TEST_MODE') && !testTagId) {
     throw new Error('TEST_MODE requires KIT_TEST_TAG_ID.');
@@ -316,6 +327,7 @@ async function main() {
     : Number.parseInt(process.env.KIT_SCHEDULE_DELAY_MINUTES ?? '0', 10);
 
   let created = 0;
+  let previewWritten = false;
   for (const item of selected) {
     const subjectBase = item.title;
     const subject = testMode ? `[TEST] ${subjectBase}` : subjectBase;
@@ -371,7 +383,10 @@ async function main() {
 
     if (envFlag('DRY_RUN')) {
       console.log(JSON.stringify(payload, null, 2));
-      await writePreview(payload.content);
+      if (!previewWritten) {
+        await writePreview(payload.content);
+        previewWritten = true;
+      }
       continue;
     }
 
