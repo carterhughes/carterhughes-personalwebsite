@@ -8,6 +8,14 @@ const DEFAULT_BROADCASTS_URL = 'https://api.kit.com/v4/broadcasts';
 const DEFAULT_FEED_URL = 'https://carterhughes.dev/newsletter.xml';
 const TOKENS_PATH = resolve(dirname(SCRIPT_PATH), '../src/styles/tokens.css');
 
+try {
+  process.loadEnvFile('.env');
+} catch (error) {
+  if (error?.code !== 'ENOENT') {
+    throw error;
+  }
+}
+
 function envFlag(name) {
   return String(process.env[name] ?? '').toLowerCase() === 'true';
 }
