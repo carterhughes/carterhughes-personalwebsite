@@ -188,12 +188,12 @@ async function fetchFeed(feedUrl) {
 
 async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
   const markers = new Set();
+  const draftsByMarker = new Map();
   let after = '';
   let ignoredTestBroadcasts = 0;
 
   do {
     const url = new URL(broadcastsUrl);
-    url.searchParams.set('slim', 'true');
     url.searchParams.set('per_page', '1000');
     if (after) url.searchParams.set('after', after);
 
@@ -227,6 +227,15 @@ async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
       if (urlMarker) markers.add(`url:${urlMarker}`);
 
       if (subject) markers.add(`subject:${subject}`);
+      if (String(broadcast.status ?? '').toLowerCase() === 'draft' && broadcast.id) {
+        for (const marker of [
+          guid ? `guid:${guid}` : '',
+          urlMarker ? `url:${urlMarker}` : '',
+          subject ? `subject:${subject}` : '',
+        ].filter(Boolean)) {
+          draftsByMarker.set(marker, broadcast.id);
+        }
+      }
     }
 
     after =
@@ -242,7 +251,7 @@ async function getExistingBroadcastMarkers(broadcastsUrl, apiKey) {
     );
   }
 
-  return markers;
+  return { markers, draftsByMarker };
 }
 
 function buildEmailHtml(item, tokens) {
@@ -323,16 +332,26 @@ async function main() {
   if (limit) selected = selected.slice(0, limit);
 
   const existing = envFlag('SKIP_DEDUP')
-    ? new Set()
+    ? { markers: new Set(), draftsByMarker: new Map() }
     : await getExistingBroadcastMarkers(broadcastsUrl, apiKey);
 
   const templateId = process.env.KIT_EMAIL_TEMPLATE_ID?.trim();
   const fromEmail = process.env.KIT_FROM_EMAIL?.trim();
   const draftOnly = envFlag('DRAFT_ONLY');
   const testMode = Boolean(testTagId);
-  const delayMinutes = draftOnly
-    ? 0
-    : Number.parseInt(process.env.KIT_SCHEDULE_DELAY_MINUTES ?? '0', 10);
+  const configuredDelayMinutes = Number.parseInt(
+    process.env.KIT_SCHEDULE_DELAY_MINUTES ?? '0',
+    10
+  );
+  const sendAt = draftOnly
+    ? null
+    : new Date(
+        Date.now() +
+          (Number.isFinite(configuredDelayMinutes) && configuredDelayMinutes > 0
+            ? configuredDelayMinutes
+            : 1) *
+            60_000
+      ).toISOString();
 
   let created = 0;
   let previewWritten = false;
@@ -341,12 +360,47 @@ async function main() {
     const subject = testMode ? `[TEST] ${subjectBase}` : subjectBase;
     if (!envFlag('SKIP_DEDUP')) {
       if (
-        existing.has(`guid:${item.guid}`) ||
-        existing.has(`url:${item.link}`) ||
-        existing.has(`subject:${subjectBase}`) ||
-        existing.has(`subject:${subject}`)
+        existing.markers.has(`guid:${item.guid}`) ||
+        existing.markers.has(`url:${item.link}`) ||
+        existing.markers.has(`subject:${subjectBase}`) ||
+        existing.markers.has(`subject:${subject}`)
       ) {
-        console.log(`Skipping duplicate: ${item.guid}`);
+        const draftId =
+          existing.draftsByMarker.get(`guid:${item.guid}`) ??
+          existing.draftsByMarker.get(`url:${item.link}`) ??
+          existing.draftsByMarker.get(`subject:${subjectBase}`) ??
+          existing.draftsByMarker.get(`subject:${subject}`);
+        if (draftId && !draftOnly) {
+          if (envFlag('DRY_RUN')) {
+            console.log(`Would schedule existing draft: ${draftId} (${item.guid})`);
+            continue;
+          }
+          const updatePayload = {
+            public: !testMode,
+            published_at: new Date().toISOString(),
+            send_at: sendAt,
+          };
+          const updateResponse = await fetch(`${broadcastsUrl}/${draftId}`, {
+            method: 'PUT',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+              'X-Kit-Api-Key': apiKey,
+            },
+            body: JSON.stringify(updatePayload),
+            signal: AbortSignal.timeout(30_000),
+          });
+          if (!updateResponse.ok) {
+            const detail = await updateResponse.text();
+            throw new Error(
+              `Kit broadcast PUT failed: HTTP ${updateResponse.status} ${detail}`
+            );
+          }
+          created += 1;
+          console.log(`Scheduled existing Kit draft: ${item.guid}`);
+        } else {
+          console.log(`Skipping duplicate: ${item.guid}`);
+        }
         continue;
       }
     }
@@ -364,11 +418,7 @@ async function main() {
       description,
       public: !testMode,
       published_at: new Date().toISOString(),
-      send_at: draftOnly
-        ? null
-        : Number.isFinite(delayMinutes) && delayMinutes > 0
-          ? new Date(Date.now() + delayMinutes * 60_000).toISOString()
-          : null,
+      send_at: sendAt,
       subscriber_filter: [
         {
           all: [
