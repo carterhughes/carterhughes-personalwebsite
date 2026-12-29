@@ -19,7 +19,9 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 const presentations = (await getCollection('presentations', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0];
+const featuredPost = posts.find(({ data }) => data.featured);
+const featuredProject = projects.find(({ data }) => data.featured);
+const featuredPresentation = presentations.find(({ data }) => data.featured);
 ---
 
 <BaseLayout
@@ -37,12 +39,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
       </div>
       <div class="card-grid">
         {
-          posts[0] && (
+          featuredPost && (
             <div class="preview">
               <ContentCard
-                href={`/blog/${posts[0].id}/`}
-                title={posts[0].data.title}
-                description={posts[0].data.description}
+                href={`/blog/${featuredPost.id}/`}
+                title={featuredPost.data.title}
+                description={featuredPost.data.description}
                 primaryActionLabel="Read post"
                 secondaryActionHref="/blog/"
                 secondaryActionLabel="All writing"
@@ -65,12 +67,12 @@ const featuredProject = projects.find(({ data }) => data.featured) ?? projects[0
           )
         }
         {
-          presentations[0] && (
+          featuredPresentation && (
             <div class="preview">
               <ContentCard
-                href={`/presentations/${presentations[0].id}/`}
-                title={presentations[0].data.title}
-                description={presentations[0].data.description}
+                href={`/presentations/${featuredPresentation.id}/`}
+                title={featuredPresentation.data.title}
+                description={featuredPresentation.data.description}
                 primaryActionLabel="View presentation"
                 secondaryActionHref="/presentations/"
                 secondaryActionLabel="All presentations"
