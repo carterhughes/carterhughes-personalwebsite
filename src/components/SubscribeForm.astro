@@ -29,6 +29,7 @@
           required
         />
         <button class="button" type="submit">Subscribe</button>
+        <a class="button button--tertiary unsubscribe-link" href="/unsubscribe/">Unsubscribe</a>
       </div>
     </div>
     <p
@@ -167,6 +168,10 @@
     color: var(--color-error);
   }
 
+  .unsubscribe-link {
+    flex: 0 0 auto;
+  }
+
   .honeypot {
     position: absolute;
     left: -10000px;
@@ -184,8 +189,16 @@
 
   @media (max-width: 480px) {
     .subscribe-controls {
-      align-items: stretch;
-      flex-direction: column;
+      flex-wrap: wrap;
+    }
+
+    .subscribe-controls input {
+      flex-basis: 100%;
+      width: 100%;
+    }
+
+    .subscribe-controls .button {
+      flex: 0 0 auto;
     }
   }
 </style>
