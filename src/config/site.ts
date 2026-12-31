@@ -51,6 +51,22 @@ export const sitePages = {
     searchCategory: 'Page',
     navigation: 'primary',
   },
+  privacy: {
+    href: '/privacy/',
+    label: 'Privacy',
+    title: 'Privacy | Carter Hughes',
+    description:
+      'How carterhughes.dev handles newsletter subscriptions, browser preferences, third-party services, and request data.',
+    searchCategory: 'Page',
+  },
+  licenses: {
+    href: '/licenses/',
+    label: 'Licensing',
+    title: 'Licensing | Carter Hughes',
+    description:
+      'Licensing and attribution terms for source code, authored content, photographs, and third-party materials.',
+    searchCategory: 'Page',
+  },
   presentations: {
     href: '/presentations/',
     label: 'Presentations',

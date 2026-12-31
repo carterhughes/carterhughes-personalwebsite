@@ -8,6 +8,13 @@ stored as Git-backed Markdown/MDX in `src/content/`; all content pages and RSS a
 The `/reads` page is prerendered from public Goodreads profile data refreshed during builds, while
 only `/listens` renders on demand to retrieve current Spotify podcast data.
 
+## Licensing
+
+Source code in this repository is licensed under the MIT License. Authored text and photographs
+owned by Carter Hughes are licensed under Creative Commons Attribution 4.0 International (CC BY
+4.0). Third-party, employer, partner, conference, and embedded assets may have separate rights
+and licenses. See `/licenses/` and the root `LICENSE` file for details.
+
 ## Tech stack
 
 - Astro with strict TypeScript
