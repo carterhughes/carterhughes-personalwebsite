@@ -9,3 +9,6 @@ dist/
 !.env.example
 .tmp/
 .DS_Store
+artifacts/a11y/
+playwright-report/
+test-results/

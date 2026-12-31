@@ -12,7 +12,11 @@
     "sync:kit-broadcasts": "node --use-system-ca tools/sync-kit-broadcasts.mjs",
     "preview:kit-broadcast": "node --use-system-ca tools/sync-kit-broadcasts.mjs",
     "og:generate": "node tools/generate-og-image.mjs",
-    "images:optimize": "node tools/optimize-site-images.mjs"
+    "images:optimize": "node tools/optimize-site-images.mjs",
+    "audit:a11y:static": "eslint src scripts tests/a11y --config eslint.config.mjs && node scripts/audit-media-alt.mjs",
+    "audit:a11y:web": "node scripts/clean-a11y-output.mjs && npm run build && playwright test",
+    "audit:a11y": "node scripts/run-a11y.mjs",
+    "audit:a11y:report": "node scripts/generate-a11y-html-report.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "latest",
@@ -24,8 +28,16 @@
   },
   "devDependencies": {
     "@astrojs/check": "latest",
+    "@axe-core/playwright": "^4.11.1",
+    "@playwright/test": "^1.66.1",
+    "astro-eslint-parser": "^1.2.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-astro": "^1.5.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "globals": "^16.5.0",
     "sharp": "0.35.5",
     "typescript": "latest",
+    "typescript-eslint": "^8.49.0",
     "wrangler": "4.169.0"
   }
 }
