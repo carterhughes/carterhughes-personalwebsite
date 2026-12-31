@@ -131,6 +131,34 @@
     },
     {
       "type": "npm",
+      "script": "audit:a11y:static",
+      "label": "npm: audit:a11y:static",
+      "detail": "Run source and media-alt accessibility checks",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "audit:a11y:web",
+      "label": "npm: audit:a11y:web",
+      "detail": "Build and run rendered Playwright plus axe accessibility audits",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "audit:a11y",
+      "label": "npm: audit:a11y",
+      "detail": "Run static and rendered local accessibility audits",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
+      "script": "audit:a11y:report",
+      "label": "npm: audit:a11y:report",
+      "detail": "Generate a human-readable HTML accessibility audit report",
+      "problemMatcher": []
+    },
+    {
+      "type": "npm",
       "script": "sync:reads",
       "label": "npm: sync:reads",
       "detail": "Sync Goodreads shelves into src/data/reads.json",

@@ -126,6 +126,24 @@ page patterns already established in the repository.
 - Restore tracked skills with `npx skills install --frozen-lockfile`. Update them intentionally
   with the skills CLI rather than hand-editing installed upstream files.
 
+### Local accessibility audit routing
+
+- Use `.agents/skills/accessibility/` for WCAG 2.2 AA patterns and manual checks.
+- Use `.agents/skills/a11y-audit-runner/` for the repository's local two-pass audit protocol.
+- Use `.agents/skills/astro-content-collections/` when findings involve content frontmatter or
+  collection schemas.
+- Use Playwright MCP only for interactive state verification; the `playwright` MCP server is
+  configured locally alongside the existing Astro and Cloudflare MCP servers.
+- Run `npm run audit:a11y` to execute static and rendered checks. Keep generated reports in
+  `artifacts/a11y/`, which is ignored by Git.
+- Triage source findings from `source-findings.json` and rendered findings from the
+  `axe-*.json` reports. Cite a source file and line or DOM selector plus axe rule ID in remediation
+  work. Re-run verification after fixes.
+- Do not route a contrast result to a human unless it is genuinely nondeterminable after the
+  Playwright computed-style contrast check. If a manual item remains, report exact route,
+  viewport/theme, target, rule, and step-by-step manual procedure; never add an unexplained
+  blanket "manual review" status.
+
 ## 4. Content Collections
 
 All authored content lives under `src/content/` and is validated by

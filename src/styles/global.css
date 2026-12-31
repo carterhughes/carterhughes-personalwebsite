@@ -117,6 +117,7 @@ figcaption,
 
 main {
   min-height: 70vh;
+  background: var(--color-background);
 }
 
 .site-search-highlight {
