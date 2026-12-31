@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Licensing | Carter Hughes"
+  description="Licensing and attribution terms for source code, authored content, photographs, and third-party materials on carterhughes.dev."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Content and code licenses</h1>
+      <p class="effective-date">Effective December 31, 2026</p>
+    </header>
+
+    <div class="prose">
+      <p>
+        This site contains work under more than one license. The license for each item depends on
+        whether it is source code, Carter Hughes's original authored material, a photograph I own,
+        or a third-party asset.
+      </p>
+
+      <h2>Source code: MIT License</h2>
+      <p>
+        Unless a file or directory says otherwise, source code in this site's
+        {' '}<a href={site.social.github} target="_blank" rel="noopener noreferrer">
+          public GitHub repository
+        </a>{' '}
+        is licensed under the MIT License. You may use, copy, modify, merge, publish, distribute,
+        sublicense, and sell code covered by that license, provided the MIT copyright notice and
+        permission notice are included.
+      </p>
+
+      <h2>Authored content: CC BY 4.0</h2>
+      <p>
+        Original blog posts, project summaries, presentation recaps, resume text, and other
+        authored text on this site are licensed under
+        {' '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+          Creative Commons Attribution 4.0 International
+        </a>{' '}
+        unless a specific item says otherwise.
+      </p>
+      <p>
+        You may share and adapt the work, including for commercial purposes, if you give
+        appropriate credit, provide a link to the license, and indicate whether changes were made.
+      </p>
+
+      <h2>Photographs: CC BY 4.0</h2>
+      <p>
+        Photographs that are owned or commissioned by Carter Hughes and are hosted on this site
+        are licensed under CC BY 4.0 unless a visible or adjacent notice says otherwise. Credit
+        the photograph to Carter Hughes and link back to the page or image when practical.
+      </p>
+
+      <h2>Third-party and client work</h2>
+      <p>
+        Logos, trademarks, employer materials, partner materials, conference assets, presentation
+        slides, maps, embedded media, and other third-party content are not licensed under this
+        site's MIT or CC BY terms merely because they appear here. Their owners or providers retain
+        their rights and may impose separate reuse terms.
+      </p>
+
+      <h2>Attribution example</h2>
+      <p>
+        <q>Original text or photograph by Carter Hughes, licensed under
+        {' '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+          CC BY 4.0
+        </a>.</q>
+      </p>
+
+      <h2>Source repository</h2>
+      <p>
+        See the repository root <code>LICENSE</code> for the MIT License text. This page does not
+        replace a file-specific notice or a third-party license.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 52rem;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

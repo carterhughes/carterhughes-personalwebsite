@@ -5,6 +5,13 @@ import { env } from 'cloudflare:workers';
 export const prerender = false;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const requestedEmail =
+  (Astro.url.searchParams.get('email')?.trim().toLowerCase())
+    ?.replaceAll(' ', '+') ?? '';
+const prefilledEmail =
+  requestedEmail.length <= 254 && EMAIL_PATTERN.test(requestedEmail)
+    ? requestedEmail
+    : '';
 
 type PageState = {
   status: 'idle' | 'success' | 'error';
@@ -147,6 +154,7 @@ if (Astro.request.method === 'POST') {
           type="email"
           autocomplete="email"
           maxlength="254"
+          value={prefilledEmail}
           aria-describedby="unsubscribe-status"
           required
         />

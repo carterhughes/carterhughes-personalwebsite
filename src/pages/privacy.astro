@@ -1,0 +1,112 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Privacy | Carter Hughes"
+  description="How carterhughes.dev handles newsletter subscriptions, browser preferences, third-party services, and request data."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Privacy policy</h1>
+      <p class="effective-date">Effective December 31, 2026</p>
+    </header>
+
+    <div class="prose">
+      <p>
+        This policy describes the limited data processing used by
+        {' '}<a href={site.url}>carterhughes.dev</a>. I collect or store personal information only
+        when it is needed to operate a site feature or to provide a service you request.
+      </p>
+
+      <h2>Information you provide</h2>
+      <p>
+        When you subscribe to the newsletter, the subscription form sends your email address to
+        Kit. I use that address to send newsletters and related updates you requested. Use the
+        {' '}<a href="/unsubscribe/">unsubscribe page</a>{' '} or a Kit unsubscribe link in a received email
+        to stop future messages.
+      </p>
+
+      <h2>Information stored by the website</h2>
+      <ul>
+        <li>
+          Your selected light or dark theme is stored in browser local storage under the
+          <code>theme</code> key. This preference stays on your device.
+        </li>
+        <li>
+          Aggregate outbound-link activity is counted in Cloudflare KV. The application records
+          counts by link and date, but it does not build an individual browsing profile.
+        </li>
+      </ul>
+
+      <h2>Hosting and request data</h2>
+      <p>
+        The site is hosted on Cloudflare Workers. Cloudflare and my deployment environment may
+        process standard request information such as IP address, browser type, referring page,
+        and requested resource for hosting, security, caching, and operational purposes.
+      </p>
+
+      <h2>Third-party services</h2>
+      <p>
+        Google Fonts may receive the standard information associated with a font request.
+        YouTube privacy-enhanced embeds, Spotify, Goodreads, and Google Photos are used to
+        display or link to public content. Those providers may process information under their
+        own privacy policies when you visit or interact with their services.
+      </p>
+      <p>
+        This site does not intentionally use advertising cookies or a separate website analytics
+        platform. Provider scripts, embeds, and outbound services have their own behavior and
+        settings.
+      </p>
+
+      <h2>Retention and choices</h2>
+      <p>
+        Newsletter addresses remain in Kit until they are unsubscribed or otherwise removed.
+        Aggregate link counts may remain until Cloudflare KV data is changed or deleted. Browser
+        theme settings can be cleared through your browser's site-data controls.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        For a privacy question or to request removal of a newsletter address, email
+        {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+
+      <p class="policy-note">
+        This policy may change as the site or its integrations change. The effective date above
+        identifies the latest update.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 52rem;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .policy-note {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+</style>

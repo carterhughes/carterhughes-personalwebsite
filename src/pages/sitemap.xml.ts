@@ -11,6 +11,8 @@ const staticPaths = [
   '/listens/',
   '/pets/',
   '/presentations/',
+  '/privacy/',
+  '/licenses/',
   '/projects/',
   '/reads/',
   '/resume/',

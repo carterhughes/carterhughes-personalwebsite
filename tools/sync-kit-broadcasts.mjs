@@ -122,7 +122,12 @@ async function writePreview(content) {
     '<title>Kit broadcast preview</title>',
     '</head>',
     '<body style="margin:0;">',
-    embeddedContent.replaceAll('{{ unsubscribe_url }}', '#unsubscribe'),
+    embeddedContent
+      .replaceAll('{{ unsubscribe_url }}', '#unsubscribe')
+      .replaceAll(
+        'https://carterhughes.dev/unsubscribe/?email={{ subscriber.email_address }}',
+        '#unsubscribe'
+      ),
     '</body>',
     '</html>',
   ].join('');
@@ -278,7 +283,7 @@ function buildEmailHtml(item, tokens) {
     '<p style="margin:0 0 28px;font-family:' + tokens.fontSans + ';font-size:17px;line-height:1.65;color:' + tokens.text + ';">' + summary + '</p>',
     '<a href="' + link + '" style="display:inline-block;background:' + tokens.primary + ';border:1px solid ' + tokens.primaryStrong + ';border-radius:3px;padding:13px 20px;font-family:' + tokens.fontSans + ';font-size:15px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;">Read the post</a>',
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:32px;">',
-    '<tr><td style="border-top:1px solid ' + tokens.border + ';padding-top:16px;font-family:' + tokens.fontSans + ';font-size:12px;line-height:1.6;color:' + tokens.muted + ';">You’re receiving this newsletter from <a href="https://carterhughes.dev/" style="color:' + tokens.secondary + ';font-weight:700;text-decoration:underline;">carterhughes.dev</a>.<br><a href="{{ unsubscribe_url }}" style="color:' + tokens.secondary + ';font-weight:700;text-decoration:underline;">Unsubscribe</a></td></tr>',
+    '<tr><td style="border-top:1px solid ' + tokens.border + ';padding-top:16px;font-family:' + tokens.fontSans + ';font-size:12px;line-height:1.6;color:' + tokens.muted + ';">You’re receiving this newsletter from <a href="https://carterhughes.dev/" style="color:' + tokens.secondary + ';font-weight:700;text-decoration:underline;">carterhughes.dev</a>.<br><a href="https://carterhughes.dev/unsubscribe/?email={{ subscriber.email_address }}" style="color:' + tokens.secondary + ';font-weight:700;text-decoration:underline;">Unsubscribe</a></td></tr>',
     '</table>',
     '</td></tr>',
     '</table>',
