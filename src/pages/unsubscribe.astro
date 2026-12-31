@@ -1,0 +1,239 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type PageState = {
+  status: 'idle' | 'success' | 'error';
+  message: string;
+};
+
+let state: PageState = { status: 'idle', message: '' };
+
+if (Astro.request.method === 'POST') {
+  let email = '';
+  try {
+    const formData = await Astro.request.formData();
+    if (String(formData.get('company') ?? '').trim()) {
+      state = {
+        status: 'success',
+        message: 'If this address is subscribed, it has been unsubscribed.',
+      };
+    }
+    email = String(formData.get('email') ?? '').trim().toLowerCase();
+  } catch {
+    state = {
+      status: 'error',
+      message: 'Please provide a valid email address.',
+    };
+  }
+
+  if (state.status === 'idle' && (email.length > 254 || !EMAIL_PATTERN.test(email))) {
+    state = {
+      status: 'error',
+      message: 'Please provide a valid email address.',
+    };
+  }
+
+  if (state.status === 'idle' && !env.KIT_API_KEY) {
+    console.error('Kit unsubscribe configuration is missing.');
+    state = {
+      status: 'error',
+      message: 'Unsubscribe is temporarily unavailable. Please try again later.',
+    };
+  }
+
+  if (state.status === 'idle') {
+    try {
+      const subscribersUrl =
+        env.KIT_SUBSCRIBERS_URL || 'https://api.kit.com/v4/subscribers';
+      const lookupUrl = new URL(subscribersUrl);
+      lookupUrl.searchParams.set('email_address', email);
+      lookupUrl.searchParams.set('status', 'all');
+
+      const lookupResponse = await fetch(lookupUrl, {
+        headers: { 'X-Kit-Api-Key': env.KIT_API_KEY as string },
+      });
+
+      if (!lookupResponse.ok) {
+        console.error(
+          `Kit subscriber lookup failed with status ${lookupResponse.status}.`
+        );
+        state = {
+          status: 'error',
+          message: 'Unable to unsubscribe right now. Please try again.',
+        };
+      } else {
+        const lookup = (await lookupResponse.json()) as {
+          subscribers?: Array<{ id: number; email_address: string }>;
+        };
+        const subscriber = lookup.subscribers?.find(
+          (item) => item.email_address.toLowerCase() === email
+        );
+
+        if (!subscriber) {
+          state = {
+            status: 'success',
+            message: 'If this address is subscribed, it has been unsubscribed.',
+          };
+        } else {
+          const unsubscribeResponse = await fetch(
+            `${subscribersUrl.replace(/\/$/, '')}/${subscriber.id}/unsubscribe`,
+            {
+              method: 'POST',
+              headers: {
+                'X-Kit-Api-Key': env.KIT_API_KEY as string,
+                'content-type': 'application/json',
+              },
+              body: '{}',
+            }
+          );
+
+          if (!unsubscribeResponse.ok && unsubscribeResponse.status !== 204) {
+            console.error(
+              `Kit unsubscribe failed with status ${unsubscribeResponse.status}.`
+            );
+            state = {
+              status: 'error',
+              message: 'Unable to unsubscribe right now. Please try again.',
+            };
+          } else {
+            state = {
+              status: 'success',
+              message: 'You have been unsubscribed from the newsletter.',
+            };
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Kit unsubscribe request failed.', error);
+      state = {
+        status: 'error',
+        message: 'Unable to unsubscribe right now. Please try again.',
+      };
+    }
+  }
+}
+---
+
+<BaseLayout
+  title="Unsubscribe"
+  description="Unsubscribe from Carter Hughes's newsletter."
+  robots="noindex,nofollow"
+>
+  <main class="shell unsubscribe-page" id="main-content">
+    <section aria-labelledby="unsubscribe-heading">
+      <h1 id="unsubscribe-heading">Unsubscribe from the newsletter</h1>
+      <p>Enter the email address you want removed from future newsletter emails.</p>
+
+      <form class="unsubscribe-form" method="post">
+        <div class="honeypot" aria-hidden="true">
+          <label for="unsubscribe-company">Company</label>
+          <input
+            id="unsubscribe-company"
+            name="company"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+        <label for="unsubscribe-email">Email address</label>
+        <input
+          id="unsubscribe-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          aria-describedby="unsubscribe-status"
+          required
+        />
+        <button class="button" type="submit">Unsubscribe</button>
+      </form>
+
+      <p
+        id="unsubscribe-status"
+        class="unsubscribe-status"
+        role={state.status === 'error' ? 'alert' : 'status'}
+        aria-live="polite"
+        data-state={state.status === 'idle' ? undefined : state.status}
+      >
+        {state.message}
+      </p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .unsubscribe-page {
+    max-width: 42rem;
+    min-height: 55vh;
+    padding-block: var(--space-section);
+  }
+
+  .unsubscribe-page section {
+    border: 1px solid var(--color-control-border);
+    border-radius: 0.25rem;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    background: var(--color-surface);
+  }
+
+  .unsubscribe-page h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .unsubscribe-page section > p:first-of-type {
+    color: var(--color-text-muted);
+  }
+
+  .unsubscribe-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+  }
+
+  .unsubscribe-form label {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  input {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.7rem 1rem;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .unsubscribe-status {
+    min-height: 1.5em;
+    margin-top: 0.75rem;
+  }
+
+  .unsubscribe-status[data-state='success'] {
+    color: var(--color-primary);
+  }
+
+  .unsubscribe-status[data-state='error'] {
+    color: var(--color-error);
+  }
+
+  @media (max-width: 480px) {
+    .unsubscribe-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
