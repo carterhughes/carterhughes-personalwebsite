@@ -28,7 +28,12 @@ const escapeHtml = (value) =>
     .replaceAll("'", '&#39;');
 
 const violationCount = reports.reduce((count, report) => count + report.violations.length, 0);
-const incompleteCount = reports.reduce((count, report) => count + report.incomplete.length, 0);
+const manualIncomplete = reports.flatMap((report) =>
+  report.incomplete
+    .filter((item) => item.id !== 'color-contrast')
+    .map((item) => ({ ...item, route: report.route, project: report.project, colorScheme: report.colorScheme })),
+);
+const incompleteCount = manualIncomplete.length;
 
 const findingsFor = (items) => items.length
   ? `<table>
@@ -43,25 +48,54 @@ const findingsFor = (items) => items.length
     </table>`
   : '<p class="none">None detected</p>';
 
-const reportRows = reports.map((report) => `
+const manualReviewInstructions = (item) => {
+  if (item.id === 'color-contrast') {
+    return 'Inspect the rendered text and effective background at 100% zoom; verify at least 4.5:1 for normal text or 3:1 for large text.';
+  }
+  return 'Inspect the listed target in the rendered route at the stated viewport/theme. Use keyboard and accessibility snapshot; document the exact state and confirm whether the target passes or fails WCAG.';
+};
+
+const reportRows = reports.map((report) => {
+  const manualItems = report.incomplete.filter((item) => item.id !== 'color-contrast');
+  const contrastItems = report.incomplete.filter((item) => item.id === 'color-contrast');
+  const contrastStatus = contrastItems.length
+    ? (report.customContrast?.length
+      ? `Needs manual review: ${report.customContrast.length} computed contrast failure(s).`
+      : 'Resolved automatically by the rendered computed-style contrast check.')
+    : 'No axe contrast uncertainty detected.';
+  return `
   <section class="scan">
-    <details ${report.violations.length || report.incomplete.length ? 'open' : ''}>
+    <details ${report.violations.length || manualItems.length ? 'open' : ''}>
       <summary>
         <span class="route">${escapeHtml(report.route)}</span>
         <span class="meta">${escapeHtml(report.project)} / ${escapeHtml(report.colorScheme)}</span>
         <span class="counts">
           <span class="${report.violations.length ? 'bad' : 'good'}">${report.violations.length} violation(s)</span>
-          <span class="${report.incomplete.length ? 'review' : 'good'}">${report.incomplete.length} manual review(s)</span>
+          <span class="${manualItems.length ? 'review' : 'good'}">${manualItems.length} manual review(s)</span>
         </span>
       </summary>
       <div class="scan-body">
         <h3>Violations</h3>
         ${findingsFor(report.violations)}
+        <h3>Automated contrast check</h3>
+        <p class="${report.customContrast?.length ? 'review' : 'none'}">${escapeHtml(contrastStatus)}</p>
         <h3>Manual reviews</h3>
-        ${findingsFor(report.incomplete)}
+        ${manualItems.length
+          ? `<table>
+              <thead><tr><th>Rule</th><th>Impact</th><th>Target</th><th>How to review</th></tr></thead>
+              <tbody>${manualItems.map((item) => `
+                <tr>
+                  <td><code>${escapeHtml(item.id)}</code></td>
+                  <td>${escapeHtml(item.impact ?? 'unknown')}</td>
+                  <td>${escapeHtml(item.nodes.map((node) => node.target.join(' > ') || node.html).join('\n'))}</td>
+                  <td>${escapeHtml(manualReviewInstructions(item))}</td>
+                </tr>`).join('')}</tbody>
+            </table>`
+          : '<p class="none">None detected</p>'}
       </div>
     </details>
-  </section>`).join('');
+  </section>`;
+}).join('');
 
 const sourceRows = source.findings.length
   ? `<table>

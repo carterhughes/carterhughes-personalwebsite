@@ -139,6 +139,10 @@ page patterns already established in the repository.
 - Triage source findings from `source-findings.json` and rendered findings from the
   `axe-*.json` reports. Cite a source file and line or DOM selector plus axe rule ID in remediation
   work. Re-run verification after fixes.
+- Do not route a contrast result to a human unless it is genuinely nondeterminable after the
+  Playwright computed-style contrast check. If a manual item remains, report exact route,
+  viewport/theme, target, rule, and step-by-step manual procedure; never add an unexplained
+  blanket "manual review" status.
 
 ## 4. Content Collections
 

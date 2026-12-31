@@ -31,7 +31,13 @@ All generated reports stay under `artifacts/a11y/` and are ignored by Git:
 5. Use `.sr-only` link context when a repeated visible link name needs target-specific context.
 6. Do not exclude entire pages or disable WCAG rules globally. Scope exceptions only to a specific
    third-party element, and document the reason.
-7. Apply the repository's existing semantic patterns and installed
+7. Resolve automatically detectable contrast with the Playwright custom contrast check before
+   surfacing any manual item. Do not ask a human to review a contrast pair when its rendered
+   foreground, effective background, font size, and font weight can be measured programmatically.
+8. Only retain an axe `incomplete` finding as manual if no deterministic automated check can
+   resolve it. For each remaining manual item, the report must state the exact route, viewport,
+   theme, DOM target, rule, and human review steps.
+9. Apply the repository's existing semantic patterns and installed
    `.agents/skills/accessibility/SKILL.md` guidance.
 
 ## Verification
