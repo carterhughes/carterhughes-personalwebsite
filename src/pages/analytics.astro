@@ -505,7 +505,7 @@ export const prerender = false;
         showChartTooltip(event, `${row.label}: ${row.visits} visits`))
       .on('pointerleave blur', hideChartTooltip);
 
-    svg.selectAll('text.bar-label')
+    const groupedLabels = svg.selectAll('text.bar-label')
       .data(rows)
       .join('text')
       .attr('class', 'bar-label')
@@ -523,16 +523,16 @@ export const prerender = false;
         const limit = width < 600 ? 18 : 32;
         return label.length > limit ? `${label.slice(0, limit - 3)}…` : label;
       })
-      .append('title')
-      .text((row) => {
-        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
-        return `${label}: ${row.pageviews} pageviews, ${row.visits} visits`;
-      })
       .on('pointerenter focus', (event, row) => {
         const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
         showChartTooltip(event, `${label}: ${row.pageviews} pageviews, ${row.visits} visits`);
       })
       .on('pointerleave blur', hideChartTooltip);
+    groupedLabels.append('title')
+      .text((row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        return `${label}: ${row.pageviews} pageviews, ${row.visits} visits`;
+      });
 
   }
 
@@ -584,7 +584,7 @@ export const prerender = false;
         showChartTooltip(event, `${row.label}: ${row.value}`))
       .on('pointerleave blur', hideChartTooltip);
 
-    svg.selectAll('text.bar-label')
+    const barLabels = svg.selectAll('text.bar-label')
       .data(rows)
       .join('text')
       .attr('class', 'bar-label')
@@ -611,11 +611,11 @@ export const prerender = false;
         const label = row.label.replace(/^https?:\/\//, '');
         return width < 600 && label.length > 18 ? `${label.slice(0, 15)}…` : label;
       })
-      .append('title')
-      .text((row) => `${row.label}: ${row.value}`)
       .on('pointerenter focus', (event, row) =>
         showChartTooltip(event, `${row.label}: ${row.value}`))
       .on('pointerleave blur', hideChartTooltip);
+    barLabels.append('title')
+      .text((row) => `${row.label}: ${row.value}`);
 
     svg.selectAll('text.bar-value')
       .data(rows)
