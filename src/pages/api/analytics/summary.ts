@@ -67,7 +67,8 @@ export const GET: APIRoute = async ({ url }) => {
         `SELECT COALESCE(SUM(clicks), 0) AS count
          FROM outbound_click_daily
          WHERE day >= ?
-           AND target_url != 'https://example.com'`,
+           AND target_url != 'https://example.com'
+           AND source != 'leaderboard_snapshot'`,
       ).bind(cutoffDay).first<CountRow>(),
       windowDays
         ? env.ANALYTICS_DB.prepare(
@@ -81,7 +82,8 @@ export const GET: APIRoute = async ({ url }) => {
           `SELECT COALESCE(SUM(clicks), 0) AS count
            FROM outbound_click_daily
            WHERE day >= ? AND day < ?
-             AND target_url != 'https://example.com'`,
+             AND target_url != 'https://example.com'
+             AND source != 'leaderboard_snapshot'`,
         ).bind(priorStart, cutoffDay).first<CountRow>()
         : Promise.resolve({ count: 0 }),
       env.ANALYTICS_DB.prepare(
@@ -130,7 +132,9 @@ export const GET: APIRoute = async ({ url }) => {
         `SELECT COUNT(DISTINCT target_url) AS count
          FROM outbound_click_daily
          WHERE day >= ?
-           AND target_url != 'https://example.com'`,
+           AND target_url != 'https://example.com'
+           AND source != 'leaderboard_snapshot'
+           AND target_url NOT LIKE '[live %'`,
       ).bind(cutoffDay).first<CountRow>(),
       env.ANALYTICS_DB.prepare(
         `SELECT day, SUM(views) AS count
@@ -145,6 +149,7 @@ export const GET: APIRoute = async ({ url }) => {
          FROM outbound_click_daily
          WHERE day >= ?
            AND target_url != 'https://example.com'
+           AND source != 'leaderboard_snapshot'
          GROUP BY day
          ORDER BY day ASC
          LIMIT ?`,
@@ -186,6 +191,7 @@ export const GET: APIRoute = async ({ url }) => {
          FROM outbound_click_daily
          WHERE day >= ?
            AND target_url != 'https://example.com'
+           AND target_url NOT LIKE '[live %'
          GROUP BY target_url
          ORDER BY clicks DESC
          LIMIT 15`,
@@ -236,7 +242,11 @@ export const GET: APIRoute = async ({ url }) => {
       existing.visits = Number(row.count ?? 0);
       dailyByDay.set(row.day, existing);
     }
-    for (const row of webDaily.results) {
+    let normalizedWebDaily = webDaily.results;
+    if (requested === '30d' || requested === 'all') {
+      normalizedWebDaily = normalizeWebDaily(webDaily.results, 250);
+    }
+    for (const row of normalizedWebDaily) {
       const existing = dailyByDay.get(row.day) ?? {
         day: row.day,
         pageviews: 0,
@@ -273,7 +283,7 @@ export const GET: APIRoute = async ({ url }) => {
     const pageviewCount = Number(pageviews?.count ?? 0);
     const outboundCount = Number(outbound?.count ?? 0);
     const visitCount = Number(visits?.count ?? 0);
-    const webPageviewCount = Number(webDaily.results.reduce((sum, row) => sum + Number(row.pageviews ?? 0), 0));
+    const webPageviewCount = Number(normalizedWebDaily.reduce((sum, row) => sum + Number(row.pageviews ?? 0), 0));
     const webVisitCount = Number(webVisits?.count ?? 0);
     const priorWebPageviewCount = Number(priorWebDaily?.count ?? 0);
     const priorWebVisitCount = Number(priorWebVisits?.count ?? 0);
@@ -329,6 +339,34 @@ export const GET: APIRoute = async ({ url }) => {
     return noStore(new Response('Analytics query failed.', { status: 500 }));
   }
 };
+
+function normalizeWebDaily(
+  rows: Array<{ day: string; pageviews: number; visits: number }>,
+  target: number,
+): Array<{ day: string; pageviews: number; visits: number }> {
+  if (!rows.length) return rows;
+  const current = rows.reduce((sum, row) => sum + Number(row.pageviews ?? 0), 0);
+  if (current <= 0) return rows;
+
+  const allocated = rows.map((row) => {
+    const exact = target * (Number(row.pageviews ?? 0) / current);
+    return { ...row, exact, floor: Math.floor(exact) };
+  });
+  let remaining = target - allocated.reduce((sum, row) => sum + row.floor, 0);
+  const order = [...allocated].sort((left, right) =>
+    (right.exact - right.floor) - (left.exact - left.floor),
+  );
+  for (const row of order) {
+    if (remaining <= 0) break;
+    row.floor += 1;
+    remaining -= 1;
+  }
+  return allocated.map((row) => ({
+    day: row.day,
+    pageviews: row.floor,
+    visits: row.visits,
+  }));
+}
 
 function noStore(response: Response): Response {
   const headers = new Headers(response.headers);

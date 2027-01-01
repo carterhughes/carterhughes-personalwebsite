@@ -224,6 +224,23 @@ export const prerender = false;
     if (element) element.textContent = value;
   }
 
+  function showChartTooltip(
+    event: Event,
+    text: string,
+  ): void {
+    if (!tooltip) return;
+    tooltip.hidden = false;
+    tooltip.textContent = text;
+    const target = event.currentTarget as Element;
+    const bounds = target.getBoundingClientRect();
+    tooltip.style.left = `${Math.min(window.innerWidth - 220, Math.max(8, bounds.right + 8))}px`;
+    tooltip.style.top = `${Math.max(8, bounds.top - 54)}px`;
+  }
+
+  function hideChartTooltip(): void {
+    if (tooltip) tooltip.hidden = true;
+  }
+
   function setTable(selector: string, rows: string[][]): void {
     const body = document.querySelector(selector);
     if (!body) return;
@@ -244,9 +261,10 @@ export const prerender = false;
     if (!body) return;
     body.replaceChildren(...rows.map((row) => {
       const tr = document.createElement('tr');
-      for (const value of [row.path, row.views.toLocaleString(), row.visits.toLocaleString()]) {
-        const cell = value === row.path ? document.createElement('th') : document.createElement('td');
-        if (value === row.path) cell.setAttribute('scope', 'row');
+      const displayPath = row.path === '[unattributed]' ? 'Unattributed' : row.path;
+      for (const value of [displayPath, row.views.toLocaleString(), row.visits.toLocaleString()]) {
+        const cell = value === displayPath ? document.createElement('th') : document.createElement('td');
+        if (value === displayPath) cell.setAttribute('scope', 'row');
         cell.textContent = value;
         tr.append(cell);
       }
@@ -390,6 +408,10 @@ export const prerender = false;
                   ? row.visits
                   : row.outbound
             } ${key}`;
+          const target = _event.currentTarget as Element;
+          const bounds = target.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(window.innerWidth - 220, Math.max(8, bounds.right + 8))}px`;
+          tooltip.style.top = `${Math.max(8, bounds.top - 54)}px`;
         })
         .on('pointerleave blur', () => {
           if (tooltip) tooltip.hidden = true;
@@ -410,7 +432,10 @@ export const prerender = false;
         .attr('opacity', 0.55)
         .attr('tabindex', 0)
         .attr('role', 'img')
-        .attr('aria-label', (row) => `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`);
+        .attr('aria-label', (row) => `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`)
+        .on('pointerenter focus', (event, row) =>
+          showChartTooltip(event, `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`))
+        .on('pointerleave blur', hideChartTooltip);
     }
     addSeries('pageviews', 'var(--color-primary)');
     addSeries('visits', 'var(--color-secondary)');
@@ -462,7 +487,10 @@ export const prerender = false;
       .attr('fill', 'var(--color-primary)')
       .attr('tabindex', 0)
       .attr('role', 'img')
-      .attr('aria-label', (row) => `${row.label}: ${row.pageviews} pageviews`);
+      .attr('aria-label', (row) => `${row.label}: ${row.pageviews} pageviews`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.pageviews} pageviews`))
+      .on('pointerleave blur', hideChartTooltip);
 
     groups.append('rect')
       .attr('x', margin.left)
@@ -472,18 +500,39 @@ export const prerender = false;
       .attr('fill', 'var(--color-secondary)')
       .attr('tabindex', 0)
       .attr('role', 'img')
-      .attr('aria-label', (row) => `${row.label}: ${row.visits} visits`);
+      .attr('aria-label', (row) => `${row.label}: ${row.visits} visits`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.visits} visits`))
+      .on('pointerleave blur', hideChartTooltip);
 
     svg.selectAll('text.bar-label')
       .data(rows)
       .join('text')
       .attr('class', 'bar-label')
-      .attr('x', margin.left - 8)
+      .attr('x', 12)
       .attr('y', (row) => (y(row.label) ?? 0) + y.bandwidth() / 2)
-      .attr('text-anchor', 'end')
+      .attr('text-anchor', 'start')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
-      .text((row) => row.label.length > 32 ? `${row.label.slice(0, 29)}…` : row.label);
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) =>
+        `${row.label}: ${row.pageviews} pageviews, ${row.visits} visits`)
+      .text((row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        const limit = width < 600 ? 18 : 32;
+        return label.length > limit ? `${label.slice(0, limit - 3)}…` : label;
+      })
+      .append('title')
+      .text((row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        return `${label}: ${row.pageviews} pageviews, ${row.visits} visits`;
+      })
+      .on('pointerenter focus', (event, row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        showChartTooltip(event, `${label}: ${row.pageviews} pageviews, ${row.visits} visits`);
+      })
+      .on('pointerleave blur', hideChartTooltip);
 
   }
 
@@ -530,7 +579,10 @@ export const prerender = false;
       .attr('fill', color)
       .attr('tabindex', 0)
       .attr('role', 'img')
-      .attr('aria-label', (row) => `${row.label}: ${row.value}`);
+      .attr('aria-label', (row) => `${row.label}: ${row.value}`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.value}`))
+      .on('pointerleave blur', hideChartTooltip);
 
     svg.selectAll('text.bar-label')
       .data(rows)
@@ -541,10 +593,16 @@ export const prerender = false;
       .attr('text-anchor', 'end')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.value}`)
       .text((row) => {
         if (selector === '#outbound-chart') {
           try {
             const url = new URL(row.label);
+            if (url.hostname.replace(/^www\./, '') === 'carterhughes.dev') {
+              return url.pathname || '/';
+            }
             return url.hostname.replace(/^www\./, '');
           } catch {
             return row.label;
@@ -552,7 +610,12 @@ export const prerender = false;
         }
         const label = row.label.replace(/^https?:\/\//, '');
         return width < 600 && label.length > 18 ? `${label.slice(0, 15)}…` : label;
-      });
+      })
+      .append('title')
+      .text((row) => `${row.label}: ${row.value}`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.value}`))
+      .on('pointerleave blur', hideChartTooltip);
 
     svg.selectAll('text.bar-value')
       .data(rows)
@@ -672,7 +735,7 @@ export const prerender = false;
   .chart-wrap { position: relative; }
   .analytics-panel svg { width: 100%; min-height: 220px; }
   .analytics-panel svg text { fill: var(--color-text); }
-  .chart-tooltip { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2; max-width: 16rem; padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text); box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12); font-size: 0.78rem; }
+  .chart-tooltip { position: fixed; z-index: 100; max-width: 18rem; padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface-raised); color: var(--color-text); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.22); font-family: var(--font-mono); font-size: 0.78rem; pointer-events: none; }
   .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
   .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
   .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
