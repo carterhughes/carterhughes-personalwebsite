@@ -177,8 +177,8 @@ export const prerender = false;
             inflate the public counts. Use the chart to compare trends and changes over time.
           </p>
           <p>
-            Pageviews and visits are based on daily edge analytics. Outbound links are based on
-            first-party link counts. No advertising trackers or cross-site behavioral profiles are used.
+            Edge rollups track pageviews and visits; first-party counts track outbound clicks.
+            No advertising trackers or cross-site behavioral profiles are used.
             {' '}<a href="/privacy/">Read the privacy policy</a>{' '}or email
             {' '}<a href="mailto:hello@carterhughes.dev">hello@carterhughes.dev</a>.
           </p>
@@ -677,9 +677,9 @@ export const prerender = false;
   .analytics-guide h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
   .analytics-guide p, .analytics-guide li { color: var(--color-text-muted); }
   .analytics-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin: 1.25rem 0; }
-  .analytics-guide-grid ul { display: grid; gap: 0.75rem; margin: 0; padding-left: 1.25rem; }
-  .analytics-guide-grid li { padding-left: 0.15rem; line-height: 1.55; }
-  .analytics-good-to-know { border: 1px solid var(--color-border); padding: 1.25rem; background: var(--color-background); }
+  .analytics-guide-grid ul { display: grid; gap: 1rem; margin: 0; padding-left: 1.15rem; }
+  .analytics-guide-grid li { padding-left: 0.25rem; line-height: 1.55; }
+  .analytics-good-to-know { border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent); padding: 1.25rem; background: var(--color-background); }
   .analytics-good-to-know-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
   .analytics-guide a { color: var(--color-secondary); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
   .analytics-guide a:hover { color: var(--color-primary); }
