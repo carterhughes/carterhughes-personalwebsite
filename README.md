@@ -83,6 +83,7 @@ Architecture and contribution rules live in `AGENTS.md`. Delivery status and fut
 | `/rss.xml` | Static | RSS feed for published blog posts |
 | `/reads` | Static | Currently reading and bookshelf highlights |
 | `/listens` | Server-rendered | Current podcast, recent episodes, and saved shows |
+| `/analytics` | Server-rendered | Owner-only D1 analytics dashboard; excluded from search and tracking |
 
 ## Authoring content
 
@@ -190,6 +191,25 @@ npm run sync:reads
 If Goodreads cannot be reached, an existing valid `reads.json` is retained so builds can continue
 using the last synchronized data.
 
+## Owner analytics bypass
+
+The private `/analytics` dashboard reads aggregate pageviews and outbound-link rollups from the
+`ANALYTICS_DB` D1 database. It requires the owner bypass and is not indexed or exposed through the
+public sitemap.
+
+Configure `ADMIN_ANALYTICS_TOKEN` as a Cloudflare Worker secret. To open `/analytics` while
+excluding subsequent visits from metrics:
+
+1. Use `https://carterhughes.dev/analytics/?admin_token=<the-secret-value>`.
+2. The middleware validates the token, sets an `HttpOnly; Secure; SameSite=Lax` cookie named
+   `cf_admin_bypass`, and immediately redirects to `/analytics/` without the token in the URL.
+3. Keep the cookie in the browser to suppress owner pageviews and outbound clicks across the site.
+
+The bypass is also available for API or automation calls by sending
+`X-Admin-Bypass: <the-secret-value>`. Wrong tokens fail with `403`. Never paste the token into
+committed source, screenshots, issue text, or logs. Rotate the Cloudflare secret and clear
+`cf_admin_bypass` to revoke an existing browser bypass.
+
 ## Deploy to Cloudflare
 
 The workflow in `.github/workflows/deploy.yml` runs on pushes to `main`, supports manual runs, and
@@ -208,9 +228,11 @@ runtime, not during the build:
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` for `/listens`.
 - `KIT_API_KEY`, plus optional `KIT_SUBSCRIBERS_URL`, `KIT_TAG_ID`, and `KIT_FORM_ID`, for the
   newsletter subscription endpoint.
+- `ADMIN_ANALYTICS_TOKEN` for the owner-only `/analytics` dashboard and bypass cookie.
 
 The `LINK_CLICKS` KV binding in `wrangler.jsonc` stores total and daily counts for tracked
-`/go/<slug>` links. After the first deployment:
+No KV binding is used for tracked links; `/go/<slug>` counts are stored in the
+`ANALYTICS_DB` D1 database. After the first deployment:
 
 1. Verify the generated `workers.dev` URL, including `/listens`.
 2. Attach `carterhughes.dev` as a Worker custom domain.

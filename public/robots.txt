@@ -6,3 +6,4 @@ Disallow: /search.json
 
 Sitemap: https://carterhughes.dev/sitemap.xml
 Disallow: /admin/
+Disallow: /analytics/

@@ -63,15 +63,24 @@ export const onRequest = defineMiddleware(async (context, next) => {
     && !url.pathname.startsWith('/api/')
     && !url.pathname.startsWith('/go/')
     && !url.pathname.startsWith('/admin/')
+    && !url.pathname.startsWith('/analytics/')
     && !url.pathname.startsWith('/_astro/')
     && env.ANALYTICS_DB) {
     const day = new Date().toISOString().slice(0, 10);
+    const referrer = normalizeReferrer(request.headers.get('referer'), url.origin);
     try {
-      await env.ANALYTICS_DB.prepare(
-        `INSERT INTO pageview_daily (day, path, views)
-         VALUES (?, ?, 1)
-         ON CONFLICT(day, path) DO UPDATE SET views = views + 1`,
-      ).bind(day, url.pathname).run();
+      await env.ANALYTICS_DB.batch([
+        env.ANALYTICS_DB.prepare(
+          `INSERT INTO pageview_daily (day, path, views)
+           VALUES (?, ?, 1)
+           ON CONFLICT(day, path) DO UPDATE SET views = views + 1`,
+        ).bind(day, url.pathname),
+        env.ANALYTICS_DB.prepare(
+          `INSERT INTO pageview_referrer_daily (day, referrer, views)
+           VALUES (?, ?, 1)
+           ON CONFLICT(day, referrer) DO UPDATE SET views = views + 1`,
+        ).bind(day, referrer),
+      ]);
     } catch (error) {
       console.error('Failed to record pageview in D1:', error);
     }
@@ -80,6 +89,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   return addSecurityHeaders(response);
 });
+
+function normalizeReferrer(referrer: string | null, origin: string): string {
+  if (!referrer) return 'Direct';
+  try {
+    const referrerUrl = new URL(referrer);
+    if (referrerUrl.origin === origin) return 'Internal';
+    return referrerUrl.hostname.replace(/^www\./, '') || 'Unknown';
+  } catch {
+    return 'Unknown';
+  }
+}
 
 function addSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
