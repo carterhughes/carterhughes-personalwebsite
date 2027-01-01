@@ -191,13 +191,6 @@
       "problemMatcher": []
     },
     {
-      "type": "npm",
-      "script": "analytics:sync-cloudflare",
-      "label": "npm: analytics:sync-cloudflare",
-      "detail": "Sync recent Cloudflare Web Analytics rollups into D1",
-      "problemMatcher": []
-    },
-    {
       "type": "shell",
       "label": "tools: Spotify refresh token",
       "detail": "Run the repository Spotify refresh-token helper",

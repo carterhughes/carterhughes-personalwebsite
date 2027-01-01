@@ -261,6 +261,10 @@ export const prerender = false;
     return `${sign}${percent.toFixed(1)}% vs prior window`;
   }
 
+  function formatChartDate(date: Date): string {
+    return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
+  }
+
   function drawTimeSeries(data: DailyRow[]): void {
     const svg = d3.select('#timeseries-chart');
     const node = svg.node() as SVGSVGElement | null;
@@ -300,7 +304,7 @@ export const prerender = false;
 
     svg.append('g')
       .attr('transform', `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).ticks(Math.min(width / 110, 8)))
+      .call(d3.axisBottom(x).ticks(Math.min(width / 110, 8)).tickFormat((date) => formatChartDate(date as Date)))
       .call((axis) => {
         axis.selectAll('text').attr('fill', 'var(--color-text)');
         axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
@@ -368,7 +372,7 @@ export const prerender = false;
         .attr('tabindex', 0)
         .attr('role', 'img')
         .attr('aria-label', (row) =>
-          `${row.date.toISOString().slice(0, 10)}: ${
+          `${formatChartDate(row.date)}: ${
             key === 'pageviews'
               ? row.pageviews
               : key === 'visits'
@@ -379,7 +383,7 @@ export const prerender = false;
           if (!tooltip) return;
           tooltip.hidden = false;
           tooltip.textContent =
-            `${row.date.toISOString().slice(0, 10)} · ${
+            `${formatChartDate(row.date)} · ${
               key === 'pageviews'
                 ? row.pageviews
                 : key === 'visits'
@@ -406,7 +410,7 @@ export const prerender = false;
         .attr('opacity', 0.55)
         .attr('tabindex', 0)
         .attr('role', 'img')
-        .attr('aria-label', (row) => `${row.date.toISOString().slice(0, 10)}: ${row.outbound} outbound clicks`);
+        .attr('aria-label', (row) => `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`);
     }
     addSeries('pageviews', 'var(--color-primary)');
     addSeries('visits', 'var(--color-secondary)');
@@ -421,7 +425,7 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(260, rows.length * 42 + 70);
-    const margin = { top: 18, right: 52, bottom: 18, left: 230 };
+    const margin = { top: 18, right: 52, bottom: 18, left: 260 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -492,7 +496,7 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(220, rows.length * 34 + 48);
-    const margin = { top: 12, right: 52, bottom: 12, left: 230 };
+    const margin = { top: 12, right: 52, bottom: 12, left: 260 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -533,10 +537,7 @@ export const prerender = false;
       .attr('text-anchor', 'end')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
-      .text((row) => {
-        const label = row.label.replace(/^https?:\/\//, '');
-        return label.length > 32 ? `${label.slice(0, 29)}…` : label;
-      });
+      .text((row) => row.label.replace(/^https?:\/\//, ''));
 
     svg.selectAll('text.bar-value')
       .data(rows)

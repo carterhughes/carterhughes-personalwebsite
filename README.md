@@ -229,8 +229,6 @@ runtime, not during the build:
 - `KIT_API_KEY`, plus optional `KIT_SUBSCRIBERS_URL`, `KIT_TAG_ID`, and `KIT_FORM_ID`, for the
   newsletter subscription endpoint.
 - `ADMIN_ANALYTICS_TOKEN` for the owner-only `/analytics` dashboard and bypass cookie.
-- `CLOUDFLARE_ANALYTICS_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, and
-  `CLOUDFLARE_D1_DATABASE_ID` for scheduled Web Analytics ingestion.
 
 The `LINK_CLICKS` KV binding in `wrangler.jsonc` stores total and daily counts for tracked
 No KV binding is used for tracked links; `/go/<slug>` counts are stored in the
