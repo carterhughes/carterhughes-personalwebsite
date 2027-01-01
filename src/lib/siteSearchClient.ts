@@ -38,7 +38,7 @@ export const searchSiteItems = (
       if (description.includes(query)) score += 25;
       if (item.searchText.includes(query)) {
         score += 45;
-        if (item.category === 'Page' || item.category === 'Personal') score += 25;
+        if (item.category === 'Page' || item.category === 'Personal') score += 5;
       }
       return { ...item, score };
     })

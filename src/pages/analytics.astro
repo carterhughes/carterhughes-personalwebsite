@@ -1,0 +1,799 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+---
+
+<BaseLayout
+  title="Analytics | Carter Hughes"
+  description="Public aggregate site analytics for carterhughes.dev."
+  robots="index,follow"
+>
+  <article class="section shell analytics-page">
+    <header class="analytics-header">
+      <h1 class="section-heading">Site analytics</h1>
+      <p class="section-intro">
+        How people find and use this site, including recent visits, popular pages, and outbound
+        destinations.
+        {' '}<a class="analytics-about-link" href="#about-analytics">About this dashboard ↓</a>
+      </p>
+    </header>
+
+    <div class="analytics-toolbar">
+      <div class="analytics-control">
+        <label for="analytics-range">Reporting window</label>
+        <select id="analytics-range">
+          <option value="7d">7 days</option>
+          <option value="30d" selected>30 days</option>
+          <option value="90d">90 days</option>
+          <option value="all">All time</option>
+        </select>
+      </div>
+      <div class="analytics-control">
+        <label for="analytics-metric">Chart metric</label>
+        <select id="analytics-metric">
+          <option value="combined" selected>Combined</option>
+          <option value="pageviews">Pageviews</option>
+          <option value="visits">Visits</option>
+          <option value="outbound">Outbound clicks</option>
+        </select>
+      </div>
+      <p id="analytics-updated" class="analytics-updated">Loading rollups.</p>
+    </div>
+
+    <p id="analytics-status" class="analytics-status" role="status" aria-live="polite">
+      Loading aggregate analytics.
+    </p>
+
+    <section class="kpi-strip" aria-label="Analytics summary">
+      <article class="kpi-card kpi-primary">
+        <p>Pageviews</p>
+        <strong id="kpi-pageviews">—</strong>
+        <span id="delta-pageviews" class="kpi-delta">Prior window unavailable</span>
+      </article>
+      <article class="kpi-card kpi-primary">
+        <p>Visits</p>
+        <strong id="kpi-visits">—</strong>
+        <span id="delta-visits" class="kpi-delta">Prior window unavailable</span>
+      </article>
+      <article class="kpi-card kpi-primary">
+        <p>Outbound clicks</p>
+        <strong id="kpi-outbound">—</strong>
+        <span id="delta-outbound" class="kpi-delta">Prior window unavailable</span>
+      </article>
+    </section>
+
+    <section class="analytics-panel" aria-labelledby="timeseries-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="summary-meta">Daily activity</p>
+          <h2 id="timeseries-heading" class="sr-only">Pageviews, visits, and outbound clicks</h2>
+          <div class="chart-legend daily-legend" role="group" aria-label="Daily activity chart legend">
+            <span><i class="legend-pageviews"></i> Pageviews</span>
+            <span><i class="legend-visits"></i> Visits</span>
+            <span><i class="legend-outbound"></i> Outbound clicks</span>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="timeseries-chart" role="img" aria-labelledby="timeseries-heading"></svg>
+        <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+      </div>
+    </section>
+
+    <div class="breakdown-grid">
+      <section class="analytics-panel" aria-labelledby="pages-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="summary-meta">Top 15</p>
+            <h2 id="pages-heading">Top pages — Pageviews and visits</h2>
+          </div>
+        </div>
+        <button type="button" class="view-toggle" data-chart="pages-chart" data-table="pages-table-wrap">View table</button>
+        <div class="chart-legend" role="group" aria-label="Top pages chart legend">
+          <span><i class="legend-pageviews"></i> Pageviews</span>
+          <span><i class="legend-visits"></i> Visits</span>
+        </div>
+        <svg id="pages-chart" class="bar-chart" role="img" aria-labelledby="pages-heading"></svg>
+        <div id="pages-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top pages table</caption>
+            <thead><tr><th scope="col">Page</th><th scope="col">Pageviews</th><th scope="col">Visits</th></tr></thead>
+            <tbody id="pages-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="analytics-panel" aria-labelledby="outbound-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="summary-meta">Top 15</p>
+            <h2 id="outbound-heading">Top outbound links — Clicks</h2>
+          </div>
+        </div>
+        <button type="button" class="view-toggle" data-chart="outbound-chart" data-table="outbound-table-wrap">View table</button>
+        <svg id="outbound-chart" class="bar-chart" role="img" aria-labelledby="outbound-heading"></svg>
+        <div id="outbound-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top outbound links table</caption>
+            <thead><tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr></thead>
+            <tbody id="outbound-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="analytics-panel" aria-labelledby="referrers-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="summary-meta">Top 15</p>
+            <h2 id="referrers-heading">Top referrers — Views</h2>
+          </div>
+        </div>
+        <button type="button" class="view-toggle" data-chart="referrers-chart" data-table="referrers-table-wrap">View table</button>
+        <svg id="referrers-chart" class="bar-chart" role="img" aria-labelledby="referrers-heading"></svg>
+        <div id="referrers-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top referrers table</caption>
+            <thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead>
+            <tbody id="referrers-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside id="about-analytics" class="analytics-guide" aria-labelledby="about-heading">
+      <h2 id="about-heading">About This Analytics Dashboard</h2>
+      <p>
+        This page gives a high-level look at how people find and use <strong>carterhughes.dev</strong>.
+        It summarizes which pages are read, which outside links are clicked, and how interest changes
+        over time. The figures are grouped daily rather than tied to individual visitor profiles.
+      </p>
+
+      <div class="analytics-guide-grid">
+        <section>
+          <h3>What to Take Away</h3>
+          <ul>
+            <li><strong>Momentum over spikes:</strong> Use the chart to spot steady growth and launches.</li>
+            <li><strong>What holds attention:</strong> Compare pageviews with outbound clicks.</li>
+            <li><strong>Where discovery happens:</strong> Review top pages and referrers.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>How to Use It</h3>
+          <ul>
+            <li><strong>Start with 30 days.</strong> It balances recent activity with enough history to show a pattern.</li>
+            <li><strong>Switch the range.</strong> Zoom into a recent launch or expand to the full history.</li>
+            <li><strong>Inspect the details.</strong> Hover or focus on a mark, or use <strong>View table</strong>.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="analytics-good-to-know">
+        <h3>Good to Know</h3>
+        <div class="analytics-good-to-know-grid">
+          <p>
+            Local traffic and verified owner/admin sessions are excluded, so personal testing does not
+            inflate the public counts. Use the chart to compare trends and changes over time.
+          </p>
+          <p>
+            Edge rollups track pageviews and visits; first-party counts track outbound clicks.
+            No advertising trackers or cross-site behavioral profiles are used.
+            {' '}<a href="/privacy/">Read the privacy policy</a>{' '}or email
+            {' '}<a href="mailto:hello@carterhughes.dev">hello@carterhughes.dev</a>.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>
+
+<script>
+  import * as d3 from 'd3';
+
+  type DailyRow = { day: string; pageviews: number; visits: number; outbound_clicks: number };
+  type Summary = {
+    range: '7d' | '30d' | '90d' | 'all';
+    cutoffDay: string;
+    updatedAt: string;
+    kpis: {
+      pageviews: number;
+      outboundClicks: number;
+      visits: number;
+      activeTrackedLinks: number;
+      priorPageviews: number;
+      priorOutboundClicks: number;
+      priorVisits: number;
+    };
+    daily: DailyRow[];
+    coverageStart: string | null;
+    topPages: Array<{ path: string; views: number; visits: number }>;
+    topReferrers: Array<{ referrer: string; views: number }>;
+    topOutbound: Array<{ target_url: string; clicks: number }>;
+  };
+
+  const rangeSelect = document.querySelector<HTMLSelectElement>('#analytics-range');
+  const metricSelect = document.querySelector<HTMLSelectElement>('#analytics-metric');
+  const status = document.querySelector('#analytics-status');
+  const tooltip = document.querySelector<HTMLDivElement>('#chart-tooltip');
+  let summary: Summary | null = null;
+  let resizeFrame = 0;
+
+  function setText(selector: string, value: string): void {
+    const element = document.querySelector(selector);
+    if (element) element.textContent = value;
+  }
+
+  function themeTextColor(): string {
+    return getComputedStyle(document.documentElement)
+      .getPropertyValue('--color-text')
+      .trim();
+  }
+
+  function showChartTooltip(
+    event: Event,
+    text: string,
+  ): void {
+    if (!tooltip) return;
+    tooltip.hidden = false;
+    tooltip.textContent = text;
+    const target = event.currentTarget as Element;
+    const bounds = target.getBoundingClientRect();
+    tooltip.style.left = `${Math.min(window.innerWidth - 220, Math.max(8, bounds.right + 8))}px`;
+    tooltip.style.top = `${Math.max(8, bounds.top - 54)}px`;
+  }
+
+  function hideChartTooltip(): void {
+    if (tooltip) tooltip.hidden = true;
+  }
+
+  function setTable(selector: string, rows: string[][]): void {
+    const body = document.querySelector(selector);
+    if (!body) return;
+    body.replaceChildren(...rows.map(([label, value]) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = label;
+      const td = document.createElement('td');
+      td.textContent = value;
+      tr.append(th, td);
+      return tr;
+    }));
+  }
+
+  function setPagesTable(rows: Array<{ path: string; views: number; visits: number }>): void {
+    const body = document.querySelector('#pages-table');
+    if (!body) return;
+    body.replaceChildren(...rows.map((row) => {
+      const tr = document.createElement('tr');
+      const displayPath = row.path === '[unattributed]' ? 'Unattributed' : row.path;
+      for (const value of [displayPath, row.views.toLocaleString(), row.visits.toLocaleString()]) {
+        const cell = value === displayPath ? document.createElement('th') : document.createElement('td');
+        if (value === displayPath) cell.setAttribute('scope', 'row');
+        cell.textContent = value;
+        tr.append(cell);
+      }
+      return tr;
+    }));
+  }
+
+  function percentDelta(current: number, prior: number): string {
+    if (!prior) return current ? 'New in this window' : 'No change';
+    const percent = ((current - prior) / prior) * 100;
+    const sign = percent > 0 ? '+' : '';
+    return `${sign}${percent.toFixed(1)}% vs prior window`;
+  }
+
+  function formatChartDate(date: Date): string {
+    return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
+  }
+
+  function drawTimeSeries(data: DailyRow[]): void {
+    const svg = d3.select('#timeseries-chart');
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+
+    const width = Math.max(320, node.getBoundingClientRect().width || 640);
+    const height = 300;
+    const margin = { top: 18, right: 58, bottom: 42, left: 48 };
+    const metric = metricSelect?.value ?? 'combined';
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+
+    const parsed = data.map((row) => ({
+      date: new Date(`${row.day}T00:00:00Z`),
+      pageviews: Number(row.pageviews),
+      visits: Number(row.visits),
+      outbound: Number(row.outbound_clicks),
+    }));
+    const x = d3.scaleTime()
+      .domain(d3.extent(parsed, (row) => row.date) as [Date, Date])
+      .range([margin.left, width - margin.right]);
+    const maxPrimary = d3.max(parsed, (row) =>
+      metric === 'pageviews'
+        ? row.pageviews
+        : metric === 'visits'
+          ? row.visits
+        : Math.max(row.pageviews, row.visits)) ?? 1;
+    const primaryDomain = metric === 'outbound' ? 1 : maxPrimary;
+    const yPrimary = d3.scaleLinear()
+      .domain([0, metric === 'outbound' ? 1 : primaryDomain])
+      .nice()
+      .range([height - margin.bottom, margin.top]);
+    const yOutbound = d3.scaleLinear()
+      .domain([0, d3.max(parsed, (row) => row.outbound) || 1])
+      .nice()
+      .range([height - margin.bottom, margin.top]);
+
+    svg.append('g')
+      .attr('transform', `translate(0,${height - margin.bottom})`)
+      .call(
+        width < 600
+          ? d3.axisBottom(x)
+              .tickValues(parsed.length ? [parsed[0].date, parsed[parsed.length - 1].date] : [])
+              .tickFormat((date) => formatChartDate(date as Date))
+          : d3.axisBottom(x)
+              .ticks(Math.min(width / 110, 8))
+              .tickFormat((date) => formatChartDate(date as Date)),
+      )
+      .call((axis) => {
+        axis.selectAll('text').attr('fill', themeTextColor());
+        axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
+      });
+    svg.append('g')
+      .attr('transform', `translate(${margin.left},0)`)
+      .call(d3.axisLeft(metric === 'outbound' ? yOutbound : yPrimary).ticks(5))
+      .call((axis) => {
+        axis.selectAll('text').attr('fill', themeTextColor());
+        axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
+      });
+
+    if (metric === 'combined') {
+      svg.append('g')
+        .attr('transform', `translate(${width - margin.right},0)`)
+        .call(d3.axisRight(yOutbound).ticks(5))
+        .call((axis) => {
+          axis.selectAll('text').attr('fill', themeTextColor());
+          axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
+        });
+      svg.append('text')
+        .attr('transform', `translate(${width - 10},${height / 2}) rotate(90)`)
+        .attr('text-anchor', 'middle')
+        .attr('fill', themeTextColor())
+        .attr('font-size', 11)
+        .text('Outbound clicks');
+    }
+
+    svg.append('text')
+      .attr('transform', `translate(14,${height / 2}) rotate(-90)`)
+      .attr('text-anchor', 'middle')
+      .attr('fill', themeTextColor())
+      .attr('font-size', 11)
+      .text(metric === 'outbound' ? 'Outbound clicks' : 'Pageviews and visits');
+
+    function addSeries(key: 'pageviews' | 'visits' | 'outbound', color: string): void {
+      if (metric !== 'combined' && metric !== key) return;
+      if (key === 'outbound') return;
+      const line = d3.line<typeof parsed[number]>()
+        .x((row) => x(row.date))
+        .y((row) => yPrimary(key === 'pageviews'
+          ? row.pageviews
+          : key === 'visits'
+            ? row.visits
+            : row.outbound));
+      svg.append('path')
+        .datum(parsed)
+        .attr('fill', 'none')
+        .attr('stroke', color)
+        .attr('stroke-width', 2.5)
+        .attr('d', line);
+
+      svg.selectAll(`circle.${key}`)
+        .data(parsed)
+        .join('circle')
+        .attr('class', key)
+        .attr('cx', (row) => x(row.date))
+        .attr('cy', (row) => key === 'pageviews'
+          ? yPrimary(row.pageviews)
+          : key === 'visits'
+            ? yPrimary(row.visits)
+            : yOutbound(row.outbound))
+        .attr('r', 4)
+        .attr('fill', color)
+        .attr('tabindex', 0)
+        .attr('role', 'img')
+        .attr('aria-label', (row) =>
+          `${formatChartDate(row.date)}: ${
+            key === 'pageviews'
+              ? row.pageviews
+              : key === 'visits'
+                ? row.visits
+                : row.outbound
+          } ${key}`)
+        .on('pointerenter focus', (_event, row) => {
+          if (!tooltip) return;
+          tooltip.hidden = false;
+          tooltip.textContent =
+            `${formatChartDate(row.date)} · ${
+              key === 'pageviews'
+                ? row.pageviews
+                : key === 'visits'
+                  ? row.visits
+                  : row.outbound
+            } ${key}`;
+          const target = _event.currentTarget as Element;
+          const bounds = target.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(window.innerWidth - 220, Math.max(8, bounds.right + 8))}px`;
+          tooltip.style.top = `${Math.max(8, bounds.top - 54)}px`;
+        })
+        .on('pointerleave blur', () => {
+          if (tooltip) tooltip.hidden = true;
+        });
+    }
+
+    if (metric === 'combined' || metric === 'outbound') {
+      const barWidth = Math.min(14, Math.max(6, (width - margin.left - margin.right) / parsed.length / 3));
+      svg.selectAll('rect.outbound-bar')
+        .data(parsed)
+        .join('rect')
+        .attr('class', 'outbound-bar')
+        .attr('x', (row) => x(row.date) - barWidth / 2)
+        .attr('y', (row) => (metric === 'combined' ? yOutbound(row.outbound) : yOutbound(row.outbound)))
+        .attr('width', barWidth)
+        .attr('height', (row) => height - margin.bottom - (metric === 'combined' ? yOutbound(row.outbound) : yOutbound(row.outbound)))
+        .attr('fill', 'var(--color-outbound)')
+        .attr('opacity', 0.55)
+        .attr('tabindex', 0)
+        .attr('role', 'img')
+        .attr('aria-label', (row) => `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`)
+        .on('pointerenter focus', (event, row) =>
+          showChartTooltip(event, `${formatChartDate(row.date)}: ${row.outbound} outbound clicks`))
+        .on('pointerleave blur', hideChartTooltip);
+    }
+    addSeries('pageviews', 'var(--color-primary)');
+    addSeries('visits', 'var(--color-secondary)');
+  }
+
+  function drawGroupedPageBars(
+    rows: Array<{ label: string; pageviews: number; visits: number }>,
+  ): void {
+    const svg = d3.select('#pages-chart');
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+
+    const width = Math.max(320, node.getBoundingClientRect().width || 540);
+    const height = Math.max(260, rows.length * 42 + 70);
+    const margin = width < 600
+      ? { top: 18, right: 24, bottom: 18, left: 150 }
+      : { top: 18, right: 52, bottom: 18, left: 260 };
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+    if (!rows.length) {
+      svg.append('text').attr('x', 12).attr('y', 32).text('No page rollups in this window.');
+      return;
+    }
+
+    const x = d3.scaleLinear()
+      .domain([0, d3.max(rows, (row) => Math.max(row.pageviews, row.visits)) || 1])
+      .nice()
+      .range([margin.left, width - margin.right]);
+    const y = d3.scaleBand()
+      .domain(rows.map((row) => row.label))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.32);
+    const sub = d3.scaleBand()
+      .domain(['Pageviews', 'Visits'])
+      .range([0, y.bandwidth()])
+      .padding(0.12);
+
+    const groups = svg.selectAll('g.bar-row')
+      .data(rows)
+      .join('g')
+      .attr('class', 'bar-row')
+      .attr('transform', (row) => `translate(0,${y(row.label) ?? 0})`);
+
+    groups.append('rect')
+      .attr('x', margin.left)
+      .attr('y', sub('Pageviews') ?? 0)
+      .attr('width', (row) => x(row.pageviews) - margin.left)
+      .attr('height', sub.bandwidth())
+      .attr('fill', 'var(--color-primary)')
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.pageviews} pageviews`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.pageviews} pageviews`))
+      .on('pointerleave blur', hideChartTooltip);
+
+    groups.append('rect')
+      .attr('x', margin.left)
+      .attr('y', sub('Visits') ?? 0)
+      .attr('width', (row) => x(row.visits) - margin.left)
+      .attr('height', sub.bandwidth())
+      .attr('fill', 'var(--color-secondary)')
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.visits} visits`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.visits} visits`))
+      .on('pointerleave blur', hideChartTooltip);
+
+    const groupedLabels = svg.selectAll('text.bar-label')
+      .data(rows)
+      .join('text')
+      .attr('class', 'bar-label')
+      .attr('x', 12)
+      .attr('y', (row) => (y(row.label) ?? 0) + y.bandwidth() / 2)
+      .attr('text-anchor', 'start')
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', themeTextColor())
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) =>
+        `${row.label}: ${row.pageviews} pageviews, ${row.visits} visits`)
+      .text((row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        const limit = width < 600 ? 18 : 32;
+        return label.length > limit ? `${label.slice(0, limit - 3)}…` : label;
+      })
+      .on('pointerenter focus', (event, row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        showChartTooltip(event, `${label}: ${row.pageviews} pageviews, ${row.visits} visits`);
+      })
+      .on('pointerleave blur', hideChartTooltip);
+    groupedLabels.append('title')
+      .text((row) => {
+        const label = row.label === '[unattributed]' || row.label === 'Unattributed' ? 'Unattributed' : row.label;
+        return `${label}: ${row.pageviews} pageviews, ${row.visits} visits`;
+      });
+
+  }
+
+  function drawBars(
+    selector: string,
+    rows: Array<{ label: string; value: number }>,
+    color = 'var(--color-secondary)',
+  ): void {
+    const svg = d3.select(selector);
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+
+    const width = Math.max(320, node.getBoundingClientRect().width || 540);
+    const height = Math.max(220, rows.length * 34 + 48);
+    const margin = width < 600
+      ? { top: 12, right: 24, bottom: 12, left: 150 }
+      : { top: 12, right: 52, bottom: 12, left: 260 };
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+    if (!rows.length) {
+      svg.append('text')
+        .attr('x', 12)
+        .attr('y', 32)
+        .text('No rollups in this window.');
+      return;
+    }
+
+    const x = d3.scaleLinear()
+      .domain([0, d3.max(rows, (row) => row.value) || 1])
+      .nice()
+      .range([margin.left, width - margin.right]);
+    const y = d3.scaleBand()
+      .domain(rows.map((row) => row.label))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.28);
+
+    svg.selectAll('rect')
+      .data(rows)
+      .join('rect')
+      .attr('x', margin.left)
+      .attr('y', (row) => y(row.label) ?? 0)
+      .attr('width', (row) => x(row.value) - margin.left)
+      .attr('height', y.bandwidth())
+      .attr('fill', color)
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.value}`)
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.value}`))
+      .on('pointerleave blur', hideChartTooltip);
+
+    const barLabels = svg.selectAll('text.bar-label')
+      .data(rows)
+      .join('text')
+      .attr('class', 'bar-label')
+      .attr('x', margin.left - 8)
+      .attr('y', (row) => (y(row.label) ?? 0) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end')
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', themeTextColor())
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.value}`)
+      .text((row) => {
+        if (selector === '#outbound-chart') {
+          try {
+            const url = new URL(row.label);
+            if (url.hostname.replace(/^www\./, '') === 'carterhughes.dev') {
+              return url.pathname || '/';
+            }
+            return url.hostname.replace(/^www\./, '');
+          } catch {
+            return row.label;
+          }
+        }
+        const label = row.label.replace(/^https?:\/\//, '');
+        return width < 600 && label.length > 18 ? `${label.slice(0, 15)}…` : label;
+      })
+      .on('pointerenter focus', (event, row) =>
+        showChartTooltip(event, `${row.label}: ${row.value}`))
+      .on('pointerleave blur', hideChartTooltip);
+    barLabels.append('title')
+      .text((row) => `${row.label}: ${row.value}`);
+
+    svg.selectAll('text.bar-value')
+      .data(rows)
+      .join('text')
+      .attr('class', 'bar-value')
+      .attr('x', (row) => x(row.value) + 6)
+      .attr('y', (row) => (y(row.label) ?? 0) + y.bandwidth() / 2)
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', themeTextColor())
+      .text((row) => row.value.toLocaleString());
+  }
+
+  function redraw(): void {
+    if (!summary) return;
+    drawTimeSeries(summary.daily);
+    drawGroupedPageBars(summary.topPages.map((row) => ({
+      label: row.path,
+      pageviews: row.views,
+      visits: row.visits,
+    })));
+    drawBars('#outbound-chart', summary.topOutbound.map((row) => ({
+      label: row.target_url,
+      value: row.clicks,
+    })), 'var(--color-outbound)');
+    drawBars('#referrers-chart', summary.topReferrers.map((row) => ({
+      label: row.referrer,
+      value: row.views,
+    })));
+  }
+
+  async function load(): Promise<void> {
+    const range = rangeSelect?.value ?? '30d';
+    if (status) status.textContent = 'Loading aggregate analytics.';
+    try {
+      const response = await fetch(`/api/analytics/summary/?range=${encodeURIComponent(range)}`, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error(`Analytics request failed (${response.status})`);
+      summary = await response.json();
+      if (!summary) return;
+
+      setText('#kpi-pageviews', summary.kpis.pageviews.toLocaleString());
+      setText('#kpi-outbound', summary.kpis.outboundClicks.toLocaleString());
+      setText('#kpi-visits', summary.kpis.visits.toLocaleString());
+      setText('#delta-pageviews', percentDelta(summary.kpis.pageviews, summary.kpis.priorPageviews));
+      setText('#delta-outbound', percentDelta(summary.kpis.outboundClicks, summary.kpis.priorOutboundClicks));
+      setText('#delta-visits', percentDelta(summary.kpis.visits, summary.kpis.priorVisits));
+      const coverageLabel = range === 'all'
+        ? `since ${summary.coverageStart ?? 'no available data'}`
+        : `through ${summary.cutoffDay}`;
+      setText('#analytics-updated', `Loaded ${new Date(summary.updatedAt).toLocaleString()} · ${coverageLabel}`);
+
+      setPagesTable(summary.topPages);
+      setTable('#outbound-table', summary.topOutbound.map((row) => [row.target_url, row.clicks.toLocaleString()]));
+      setTable('#referrers-table', summary.topReferrers.map((row) => [row.referrer, row.views.toLocaleString()]));
+      redraw();
+      if (status) status.textContent = `Analytics loaded for ${range === 'all' ? 'all time' : range}.`;
+    } catch (error) {
+      console.error(error);
+      if (status) status.textContent = 'Analytics are currently unavailable.';
+    }
+  }
+
+  rangeSelect?.addEventListener('change', load);
+  metricSelect?.addEventListener('change', redraw);
+
+  document.querySelectorAll<HTMLButtonElement>('.view-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const chart = document.getElementById(button.dataset.chart ?? '');
+      const table = document.getElementById(button.dataset.table ?? '');
+      if (!chart || !table) return;
+      const showingTable = table.hidden === false;
+      table.hidden = showingTable;
+      chart.style.display = showingTable ? '' : 'none';
+      button.textContent = showingTable ? 'View table' : 'View chart';
+      button.setAttribute('aria-pressed', String(!showingTable));
+    });
+  });
+
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(redraw);
+  });
+  const page = document.querySelector('.analytics-page');
+  if (page) observer.observe(page);
+  window.addEventListener('astro:before-swap', () => {
+    observer.disconnect();
+    cancelAnimationFrame(resizeFrame);
+  }, { once: true });
+  void load();
+</script>
+
+<style>
+  .analytics-page { max-width: 70rem; }
+  .analytics-header { display: block; margin-bottom: 1.25rem; }
+  .analytics-header .section-intro { max-width: none; width: 100%; margin-top: 0.75rem; text-align: left; }
+  .analytics-toolbar { display: grid; grid-template-columns: repeat(2, minmax(10rem, 14rem)) 1fr; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+  .analytics-control { display: grid; gap: 0.35rem; }
+  .analytics-control label { font-size: 0.82rem; font-weight: 700; }
+  .analytics-control select { min-height: 44px; padding: 0.5rem 2.25rem 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+  .analytics-updated { justify-self: end; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.78rem; }
+  .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
+  .analytics-privacy-note { margin: 1rem 0 0.75rem; max-width: 65ch; color: var(--color-text-muted); font-size: 0.82rem; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 1.25rem 0 1.25rem; }
+  .kpi-primary { grid-column: span 1; }
+  .kpi-card { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .kpi-card p { color: var(--color-text-muted); font-size: 0.82rem; }
+  .kpi-card strong { display: block; margin: 0.25rem 0; font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.25rem); }
+  .kpi-delta { color: var(--color-text-muted); font-size: 0.75rem; }
+  .analytics-panel { margin-top: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .analytics-panel + .analytics-panel { margin-top: 0; }
+  .analytics-page > .analytics-panel { margin-top: 1.25rem; }
+  .panel-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
+  .panel-heading h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
+  .panel-summary { color: var(--color-text-muted); font-size: 0.82rem; }
+  .chart-wrap { position: relative; }
+  .analytics-panel svg { width: 100%; min-height: 220px; }
+  .analytics-panel svg text { fill: var(--color-text); }
+  .chart-tooltip { position: fixed; z-index: 100; width: max-content; max-width: min(18rem, calc(100vw - 1rem)); padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface-raised); color: var(--color-text); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.22); font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.35; overflow-wrap: anywhere; white-space: normal; pointer-events: none; }
+  .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+  .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
+  .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+  .fixed-table { min-height: 260px; overflow: auto; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; min-height: 1.5rem; align-items: center; margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.78rem; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .chart-legend i { width: 0.75rem; height: 0.75rem; display: inline-block; }
+  .legend-pageviews { background: var(--color-primary); }
+  .legend-visits { background: var(--color-secondary); }
+  .legend-outbound { background: var(--color-outbound); }
+  .daily-legend { justify-content: flex-start; margin: 0.15rem 0 0; font-size: 0.875rem; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid var(--color-border); padding: 0.55rem; text-align: left; }
+  th { font-family: var(--font-mono); font-size: 0.78rem; }
+  .analytics-guide { margin-top: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--color-border); background: var(--color-surface); }
+  .analytics-guide h2 { margin-bottom: 0.75rem; }
+  .analytics-guide h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
+  .analytics-guide p, .analytics-guide li { color: var(--color-text-muted); }
+  .analytics-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin: 1.25rem 0; }
+  .analytics-guide-grid ul { display: grid; gap: 1rem; margin: 0; padding-left: 1.15rem; }
+  .analytics-guide-grid li { padding-left: 0.25rem; line-height: 1.55; }
+  .analytics-good-to-know { border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent); padding: 1.25rem; background: var(--color-background); }
+  .analytics-good-to-know-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .analytics-guide a { color: var(--color-secondary); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
+  .analytics-guide a:hover { color: var(--color-primary); }
+
+  @media (max-width: 760px) {
+    .panel-heading { align-items: start; flex-direction: column; }
+    .analytics-guide-grid { grid-template-columns: 1fr; }
+    .analytics-good-to-know-grid { grid-template-columns: 1fr; }
+    .analytics-toolbar { grid-template-columns: 1fr 1fr; }
+    .analytics-updated { grid-column: 1 / -1; justify-self: start; }
+    .kpi-strip { grid-template-columns: 1fr; }
+    .breakdown-grid { grid-template-columns: 1fr; }
+    .breakdown-grid .analytics-panel:last-child { grid-column: auto; }
+  }
+
+  @media (max-width: 420px) {
+    .kpi-strip { grid-template-columns: 1fr; }
+    .analytics-toolbar { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-tooltip { transition: none; }
+  }
+</style>

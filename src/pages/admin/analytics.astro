@@ -1,0 +1,12 @@
+---
+export const prerender = false;
+
+if (Astro.locals.adminBypass) {
+  return Astro.redirect('/analytics/', 302);
+}
+
+return new Response('Forbidden.', {
+  status: 403,
+  headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+});
+---

@@ -10,6 +10,7 @@
   --color-primary-strong: #183724;
   --color-secondary: #1d4b63;
   --color-focus: #1d4b63;
+  --color-outbound: #8a5a00;
   --color-error: #b42318;
   --color-shadow: rgb(26 33 29 / 10%);
   --font-display: 'Source Serif 4', Georgia, serif;
@@ -32,6 +33,7 @@
   --color-primary-strong: #b1cfb7;
   --color-secondary: #83bfd3;
   --color-focus: #83bfd3;
+  --color-outbound: #f2c94c;
   --color-error: #ff8277;
   --color-shadow: rgb(0 0 0 / 25%);
 }

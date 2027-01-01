@@ -3,9 +3,9 @@ const goodreadsProfileUrl = `https://www.goodreads.com/user/show/${goodreadsUser
 
 export const site = {
   name: 'Carter Hughes',
-  title: 'Carter Hughes | Data Engineer & Spatial Data Architect',
+  title: 'Carter Hughes | Data Engineer',
   description:
-    'Carter Hughes is a principal data engineer and spatial data architect working at the intersection of public lands, lakehouse platforms, GIS, and community stewardship.',
+    'Carter Hughes is a principal data engineer working at the intersection civic tech, data engineering, and spatial analytics.',
   url: 'https://carterhughes.dev',
   location: 'Harpers Ferry, West Virginia',
   email: 'hello@carterhughes.dev',
@@ -29,9 +29,9 @@ export const sitePages = {
   home: {
     href: '/',
     label: 'Home',
-    title: 'Carter Hughes | Data Engineer & Spatial Data Architect',
+    title: 'Carter Hughes | Data Engineer',
     description:
-      'Carter Hughes is a principal data engineer and spatial data architect working at the intersection of public lands, lakehouse platforms, GIS, and community stewardship.',
+      'Carter Hughes is a principal data engineer working at the intersection of civic tech, data engineering, and spatial analytics.',
     searchCategory: 'Page',
   },
   search: {
@@ -97,7 +97,7 @@ export const sitePages = {
     label: 'Projects',
     title: 'Projects | Carter Hughes',
     description:
-      'Data engineering and geospatial projects for public-sector systems, trails, and community work.',
+      'Project work in civic tech, data engineering, and spatial analytics.',
     searchCategory: 'Page',
     navigation: 'work',
   },
@@ -105,8 +105,7 @@ export const sitePages = {
     href: '/resume/',
     label: 'Resume',
     title: 'Resume | Carter Hughes',
-    description:
-      'Resume for Carter Hughes, Principal Data Engineer and Spatial Data Architect.',
+    description: 'Resume for Carter Hughes, Principal Data Engineer.',
     searchCategory: 'Page',
     navigation: 'work',
   },

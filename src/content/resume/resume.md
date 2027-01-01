@@ -1,6 +1,6 @@
 ---
 name: "Carter Hughes"
-title: "Principal Data Engineer & Spatial Data Architect"
+title: "Principal Data Engineer"
 location: "Harpers Ferry, West Virginia"
 email: "hello@carterhughes.dev"
 website: "https://carterhughes.dev"
@@ -10,7 +10,7 @@ github: "https://github.com/carterhughes"
 
 ## Profile
 
-Principal data engineer and spatial architect building cloud lakehouse platforms, automated data pipelines, spatial analytics, and decision-support tools. Combines modern data engineering (Azure, Python, SQL, DuckDB) with enterprise GIS and operational system integration, with deep experience in government and civic tech.
+Principal data engineer building cloud lakehouse platforms, automated data pipelines, spatial analytics, and decision-support tools. Combines modern data engineering (Azure, Python, SQL, DuckDB) with enterprise GIS and operational system integration, with deep experience in government and civic tech.
 
 ## Experience
 

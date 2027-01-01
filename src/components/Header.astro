@@ -2,15 +2,18 @@
 import SiteSearch from '@/components/SiteSearch.astro';
 import { sitePages } from '@/config/site';
 
-const links = Object.values(sitePages).filter(
-  (page) => 'navigation' in page && page.navigation === 'primary',
-);
-const workLinks = Object.values(sitePages).filter(
-  (page) => 'navigation' in page && page.navigation === 'work',
-);
-const personalLinks = Object.values(sitePages).filter(
-  (page) => 'navigation' in page && page.navigation === 'personal',
-);
+const links = Object.values(sitePages)
+  .filter((page) => 'navigation' in page && page.navigation === 'primary')
+  .sort((left, right) => left.label.localeCompare(right.label));
+const workLinks = [
+  ...Object.values(sitePages).filter(
+    (page) => 'navigation' in page && page.navigation === 'work',
+  ),
+  { href: '/analytics/', label: 'Analytics' },
+].sort((left, right) => left.label.localeCompare(right.label));
+const personalLinks = Object.values(sitePages)
+  .filter((page) => 'navigation' in page && page.navigation === 'personal')
+  .sort((left, right) => left.label.localeCompare(right.label));
 
 const isActive = (href: string) =>
   Astro.url.pathname === href || Astro.url.pathname.startsWith(href);

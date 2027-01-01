@@ -6,6 +6,7 @@ export const prerender = true;
 
 const staticPaths = [
   '/',
+  '/analytics/',
   '/blog/',
   '/connect/',
   '/listens/',

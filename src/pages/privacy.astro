@@ -51,9 +51,18 @@ export const prerender = true;
           <code>theme</code> key. This preference stays on your device.
         </li>
         <li>
-          Aggregate outbound-link activity is counted in Cloudflare KV. The application records
+          A short-lived <code>cf_analytics_session</code> cookie is used to approximate visits
+          and page-level session activity in aggregate analytics. It expires after 30 minutes.
+        </li>
+        <li>
+          The owner bypass uses an <code>cf_admin_bypass</code> cookie after a valid
+          <code>admin_token</code> handoff. It excludes the owner's requests from aggregate
+          analytics and expires after 30 days.
+        </li>
+        <li>
+          Aggregate outbound-link activity is counted in Cloudflare D1. The application records
           anonymous counts by link and date, without a user identifier or an individual browsing
-          profile.
+          profile. Admin and owner traffic can be excluded with explicit bypass signals.
         </li>
       </ul>
 
@@ -62,6 +71,34 @@ export const prerender = true;
         The site is hosted on Cloudflare Workers. Cloudflare and my deployment environment may
         process standard request information such as IP address, browser type, referring page,
         and requested resource for hosting, security, caching, and operational purposes.
+      </p>
+
+      <h2>Analytics &amp; outbound clicks</h2>
+      <p>
+        Public analytics on this site use first-party daily rollups in Cloudflare D1. The data
+        includes aggregate pageviews, an approximate 30-minute visit count, outbound-link counts,
+        and normalized path or referrer summaries. It is displayed as totals rather than as a
+        visitor-by-visitor activity log.
+      </p>
+      <p>
+        Outbound-link rollups were migrated from the prior Cloudflare KV
+        <code>LINK_CLICKS</code> namespace into D1. Daily D1 aggregates and migrated source tags
+        are retained until removed through database maintenance. D1 does not persist the visitor
+        IP address or a stable person identifier. The short-lived <code>cf_analytics_session</code>
+        cookie is used only to approximate visits and expires after 30 minutes.
+      </p>
+      <p>
+        Local development requests, known automated user agents, the owner bypass cookie/header,
+        and <code>/admin</code> routes are excluded from first-party analytics counts. Prefetching
+        and bot behavior can still affect hosting and third-party telemetry even when those
+        requests are absent from D1 rollups.
+      </p>
+      <p>
+        Cloudflare Web Analytics and hosting/DNS logs are separate telemetry sources. Cloudflare
+        may collect edge and beacon-level request data that differs slightly from first-party D1
+        rollups because bot filtering, session definitions, and collection timing differ. The
+        public dashboard uses the D1 rollups and the Cloudflare Web Analytics history feed when
+        available, rather than displaying raw request or IP data.
       </p>
 
       <h2>Third-party services</h2>
@@ -104,7 +141,7 @@ export const prerender = true;
       <h2>Retention and choices</h2>
       <p>
         Newsletter addresses remain in Kit until they are unsubscribed or otherwise removed.
-        Aggregate link counts may remain until Cloudflare KV data is changed or deleted. Browser
+        Aggregate link counts may remain until Cloudflare D1 data is changed or deleted. Browser
         theme settings can be cleared through your browser's site-data controls.
       </p>
 

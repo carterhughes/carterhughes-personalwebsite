@@ -13,7 +13,7 @@ export const personStructuredData: JsonLd = {
   name: site.name,
   url: site.url,
   image: imageUrl,
-  jobTitle: 'Principal Data Engineer and Spatial Data Architect',
+  jobTitle: 'Principal Data Engineer',
   description: site.description,
   sameAs: Object.values(site.social),
 };
