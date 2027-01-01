@@ -51,9 +51,9 @@ export const prerender = true;
           <code>theme</code> key. This preference stays on your device.
         </li>
         <li>
-          Aggregate outbound-link activity is counted in Cloudflare KV. The application records
+          Aggregate outbound-link activity is counted in Cloudflare D1. The application records
           anonymous counts by link and date, without a user identifier or an individual browsing
-          profile.
+          profile. Admin and owner traffic can be excluded with explicit bypass signals.
         </li>
       </ul>
 
@@ -104,7 +104,7 @@ export const prerender = true;
       <h2>Retention and choices</h2>
       <p>
         Newsletter addresses remain in Kit until they are unsubscribed or otherwise removed.
-        Aggregate link counts may remain until Cloudflare KV data is changed or deleted. Browser
+        Aggregate link counts may remain until Cloudflare D1 data is changed or deleted. Browser
         theme settings can be cleared through your browser's site-data controls.
       </p>
 
