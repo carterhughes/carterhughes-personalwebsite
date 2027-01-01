@@ -11,7 +11,7 @@ import { personStructuredData, websiteStructuredData } from '@/lib/structuredDat
 
 export const prerender = true;
 
-const consultingMailSubject = 'Consulting project inquiry';
+const consultingMailSubject = 'Project inquiry';
 const consultingMailBody = `Hi Carter,
 
 I'd like to discuss a data analytics or GIS project.
@@ -37,11 +37,12 @@ const consultingMailHref = `mailto:${site.email}?subject=${encodeURIComponent(co
       <div class="hero-copy">
         <h1 id="connect-title">{connectPageCopy.heading}</h1>
         <div class="connect-introduction">
-          <p>Contact me about a presentation, project, or another opportunity!</p>
+          <p>Contact me about a talk, collaboration, or note on my work!</p>
           <p>
-            I'm exploring establishing a small data analytics and GIS consulting practice,
-            pending enough interest. Early founding clients will get a discount off my standard
-            rate once it launches.
+            I'm exploring what a small, AI-assisted data analytics and GIS consulting practice
+            could look like, so reach out if you're interested in comparing notes or future collaboration.
+            I'm open to talks, panels, or other speaking engagements.
+            However, no paid engagements or rates are offered currently.
           </p>
           <p>
             Have a project you'd like to talk through? Send a short summary and timeline to{' '}

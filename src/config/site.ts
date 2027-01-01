@@ -227,7 +227,7 @@ export const connectPageCopy = {
   resume: 'View my resume',
   socialsHeading: 'Find me online',
   socialsIntroduction:
-    'LinkedIn is the best place for regular professional updates. The other channels cover code, community work, trails, and my dogs.',
+    'LinkedIn is a good place for regular professional updates. The other channels cover code, community work, trails, and my dogs.',
   visitProfile: 'Visit profile',
   subscribe: 'Subscribe',
 } as const;
