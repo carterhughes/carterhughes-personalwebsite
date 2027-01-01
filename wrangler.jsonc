@@ -12,7 +12,7 @@
     {
       "binding": "ANALYTICS_DB",
       "database_name": "carterhughes-analytics",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "89ee9f69-0b10-49ae-9d66-589d752fcf39"
     }
   ]
 }

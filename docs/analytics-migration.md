@@ -2,10 +2,13 @@
 
 ## D1 setup
 
-Create the D1 database and replace `REPLACE_WITH_D1_DATABASE_ID` in `wrangler.jsonc`:
+The `carterhughes-analytics` D1 database is bound as `ANALYTICS_DB` in `wrangler.jsonc`
+with database ID `89ee9f69-0b10-49ae-9d66-589d752fcf39`.
+
+The migration was applied remotely through the Cloudflare D1 API. For future schema changes,
+create a numbered file in `migrations/` and apply it through Wrangler or the D1 API:
 
 ```powershell
-npx wrangler d1 create carterhughes-analytics
 npx wrangler d1 migrations apply carterhughes-analytics --local
 npx wrangler d1 migrations apply carterhughes-analytics --remote
 ```
