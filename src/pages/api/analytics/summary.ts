@@ -159,7 +159,7 @@ export const GET: APIRoute = async ({ url }) => {
       ).bind(cutoffDay, windowDays ?? 3660).all<DailyRow>(),
       env.ANALYTICS_DB.prepare(
         `SELECT path, SUM(views) AS views
-         FROM pageview_daily
+         FROM pageviews_daily
          WHERE day >= ?
          GROUP BY path
          ORDER BY views DESC
