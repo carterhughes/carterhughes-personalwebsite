@@ -5,7 +5,7 @@ Hughes's personal website (`https://carterhughes.dev`). Follow these rules in th
 
 ## 1. Project Identity and Purpose
 
-- **Owner:** Carter Hughes — Principal Data Engineer and Spatial Data Architect at Montgomery
+- **Owner:** Carter Hughes — Principal Data Engineer at Montgomery
   Parks / M-NCPPC, Penn State MSDS graduate student, Chair of the Trail & Town Alliance of
   Harpers Ferry & Bolivar, and owner of two black-and-white dogs, Atlas and Esri.
 - **Purpose:** Present Carter's professional work, technical writing, presentations, resume, and

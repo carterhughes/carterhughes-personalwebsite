@@ -1,6 +1,6 @@
 ---
 name: "Carter Hughes"
-title: "Principal Data Engineer & Spatial Data Architect"
+title: "Principal Data Engineer"
 location: "Harpers Ferry, West Virginia"
 email: "hello@carterhughes.dev"
 website: "https://carterhughes.dev"
