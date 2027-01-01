@@ -425,7 +425,9 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(260, rows.length * 42 + 70);
-    const margin = { top: 18, right: 52, bottom: 18, left: 260 };
+    const margin = width < 600
+      ? { top: 18, right: 24, bottom: 18, left: 150 }
+      : { top: 18, right: 52, bottom: 18, left: 260 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -496,7 +498,9 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(220, rows.length * 34 + 48);
-    const margin = { top: 12, right: 52, bottom: 12, left: 260 };
+    const margin = width < 600
+      ? { top: 12, right: 24, bottom: 12, left: 150 }
+      : { top: 12, right: 52, bottom: 12, left: 260 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -537,7 +541,18 @@ export const prerender = false;
       .attr('text-anchor', 'end')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
-      .text((row) => row.label.replace(/^https?:\/\//, ''));
+      .text((row) => {
+        if (selector === '#outbound-chart') {
+          try {
+            const url = new URL(row.label);
+            return url.hostname.replace(/^www\./, '');
+          } catch {
+            return row.label;
+          }
+        }
+        const label = row.label.replace(/^https?:\/\//, '');
+        return width < 600 && label.length > 18 ? `${label.slice(0, 15)}…` : label;
+      });
 
     svg.selectAll('text.bar-value')
       .data(rows)

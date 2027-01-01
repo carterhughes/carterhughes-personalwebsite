@@ -60,6 +60,10 @@ The 30-day Cloudflare Web Analytics history is staged in `web_analytics_daily` f
 the dashboard. HTTP edge-request aggregates are not used as pageview substitutions because they
 measure a different dataset and produce different totals.
 
+The pageview/visit snapshot was corrected to the Web Analytics dashboard totals for the matching
+window: 250 pageviews and 80 visits. Daily values are distributed rollups for charting; the
+window-level totals are the source-of-truth figures.
+
 ## Dashboard controls
 
 The owner-only `/analytics/` page supports `7d`, `30d`, `90d`, and `all` rollup ranges. The default
