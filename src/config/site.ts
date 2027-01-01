@@ -97,7 +97,7 @@ export const sitePages = {
     label: 'Projects',
     title: 'Projects | Carter Hughes',
     description:
-      'Data engineering and spatial analytics projects for public-sector systems, trails, and community work.',
+      'Project work in civic tech, data engineering, and spatial analytics.',
     searchCategory: 'Page',
     navigation: 'work',
   },
