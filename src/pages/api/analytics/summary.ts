@@ -15,11 +15,7 @@ type PathRow = { path: string; views: number };
 type ReferrerRow = { referrer: string; views: number };
 type LinkRow = { target_url: string; clicks: number };
 
-export const GET: APIRoute = async ({ url, locals }) => {
-  if (!locals.adminBypass) {
-    return noStore(new Response('Forbidden.', { status: 403 }));
-  }
-
+export const GET: APIRoute = async ({ url }) => {
   if (!env.ANALYTICS_DB) {
     return noStore(new Response('Analytics database is unavailable.', { status: 503 }));
   }

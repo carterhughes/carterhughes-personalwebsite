@@ -3,26 +3,22 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
 export const prerender = false;
 
-if (!Astro.locals.adminBypass) {
-  return new Response('Forbidden.', {
-    status: 403,
-    headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
-  });
-}
 ---
 
 <BaseLayout
   title="Analytics | Carter Hughes"
-  description="Private aggregate site analytics."
-  robots="noindex,nofollow"
+  description="Public aggregate site analytics for carterhughes.dev."
+  robots="index,follow"
 >
   <article class="section shell analytics-page">
     <header class="analytics-header">
       <div>
-        <p class="summary-meta">Private site analytics</p>
+        <p class="summary-meta">Public site analytics</p>
         <h1>Analytics</h1>
       </div>
-      <p class="bypass-status"><span aria-hidden="true"></span> Admin bypass active</p>
+      <p class="analytics-intro">
+        A public view of aggregate visits, pageviews, outbound clicks, and top destinations.
+      </p>
     </header>
 
     <div class="analytics-toolbar">
@@ -67,23 +63,13 @@ if (!Astro.locals.adminBypass) {
         <strong id="kpi-outbound">—</strong>
         <span id="delta-outbound" class="kpi-delta">Prior window unavailable</span>
       </article>
-      <article class="kpi-card kpi-secondary">
-        <p>Tracked destinations</p>
-        <strong id="kpi-links">—</strong>
-        <span class="kpi-delta">Destinations with outbound activity</span>
-      </article>
-      <article class="kpi-card kpi-secondary">
-        <p>Reporting window</p>
-        <strong id="kpi-window">30d</strong>
-        <span class="kpi-delta">Daily D1 rollups</span>
-      </article>
     </section>
 
     <section class="analytics-panel" aria-labelledby="timeseries-heading">
       <div class="panel-heading">
         <div>
           <p class="summary-meta">Daily activity</p>
-          <h2 id="timeseries-heading">Pageviews and outbound clicks</h2>
+          <h2 id="timeseries-heading">Pageviews, visits, and outbound clicks</h2>
         </div>
         <p id="timeseries-summary" class="panel-summary"></p>
       </div>
@@ -98,10 +84,14 @@ if (!Astro.locals.adminBypass) {
         <div class="panel-heading">
           <div>
             <p class="summary-meta">Top 15</p>
-            <h2 id="pages-heading">Top pages</h2>
+            <h2 id="pages-heading">Top pages — Pageviews and visits</h2>
           </div>
         </div>
         <button type="button" class="view-toggle" data-chart="pages-chart" data-table="pages-table-wrap">View table</button>
+        <div class="chart-legend" aria-label="Top pages chart legend">
+          <span><i class="legend-pageviews"></i> Pageviews</span>
+          <span><i class="legend-visits"></i> Visits</span>
+        </div>
         <svg id="pages-chart" class="bar-chart" role="img" aria-labelledby="pages-heading"></svg>
         <div id="pages-table-wrap" class="table-wrap fixed-table" hidden>
           <table>
@@ -116,7 +106,7 @@ if (!Astro.locals.adminBypass) {
         <div class="panel-heading">
           <div>
             <p class="summary-meta">Top 15</p>
-            <h2 id="outbound-heading">Top outbound links</h2>
+            <h2 id="outbound-heading">Top outbound links — Clicks</h2>
           </div>
         </div>
         <button type="button" class="view-toggle" data-chart="outbound-chart" data-table="outbound-table-wrap">View table</button>
@@ -134,7 +124,7 @@ if (!Astro.locals.adminBypass) {
         <div class="panel-heading">
           <div>
             <p class="summary-meta">Top 15</p>
-            <h2 id="referrers-heading">Top referrers</h2>
+            <h2 id="referrers-heading">Top referrers — Views</h2>
           </div>
         </div>
         <button type="button" class="view-toggle" data-chart="referrers-chart" data-table="referrers-table-wrap">View table</button>
@@ -150,11 +140,13 @@ if (!Astro.locals.adminBypass) {
     </div>
 
     <aside class="analytics-caveat" aria-labelledby="caveat-heading">
-      <h2 id="caveat-heading">Measurement caveats</h2>
+      <h2 id="caveat-heading">Data and privacy</h2>
       <p>
-        These aggregate rollups exclude local development, automated user agents, the owner bypass
-        cookie, and matching admin headers. Cloudflare Web Analytics may still receive separate
-        browser beacon data and is not retroactively excluded by this Worker middleware.
+        These public figures are aggregate D1 rollups. Visits are approximated with a 30-minute
+        session cookie, and raw request details are not displayed. Cloudflare Web Analytics may
+        show a different historical window because this dashboard can only report rollups created
+        after collection began.
+        {' '}<a href="/privacy/">Read the full privacy policy</a>.
       </p>
     </aside>
   </article>
@@ -326,8 +318,8 @@ if (!Astro.locals.adminBypass) {
     }
 
     addSeries('pageviews', 'var(--color-primary)');
-    addSeries('visits', 'var(--color-focus)');
-    addSeries('outbound', 'var(--color-secondary)');
+    addSeries('visits', 'var(--color-secondary)');
+    addSeries('outbound', 'var(--color-outbound)');
   }
 
   function drawGroupedPageBars(
@@ -381,7 +373,7 @@ if (!Astro.locals.adminBypass) {
       .attr('y', sub('Visits') ?? 0)
       .attr('width', (row) => x(row.visits) - margin.left)
       .attr('height', sub.bandwidth())
-      .attr('fill', 'var(--color-focus)')
+      .attr('fill', 'var(--color-secondary)')
       .attr('tabindex', 0)
       .attr('role', 'img')
       .attr('aria-label', (row) => `${row.label}: ${row.visits} visits`);
@@ -396,16 +388,12 @@ if (!Astro.locals.adminBypass) {
       .attr('dominant-baseline', 'middle')
       .text((row) => row.label.slice(0, 25));
 
-    const legend = svg.append('g').attr('transform', `translate(${margin.left},8)`);
-    legend.append('rect').attr('width', 10).attr('height', 10).attr('fill', 'var(--color-primary)');
-    legend.append('text').attr('x', 14).attr('y', 9).text('Pageviews');
-    legend.append('rect').attr('x', 88).attr('width', 10).attr('height', 10).attr('fill', 'var(--color-focus)');
-    legend.append('text').attr('x', 102).attr('y', 9).text('Visits');
   }
 
   function drawBars(
     selector: string,
     rows: Array<{ label: string; value: number }>,
+    color = 'var(--color-secondary)',
   ): void {
     const svg = d3.select(selector);
     const node = svg.node() as SVGSVGElement | null;
@@ -440,7 +428,7 @@ if (!Astro.locals.adminBypass) {
       .attr('y', (row) => y(row.label) ?? 0)
       .attr('width', (row) => x(row.value) - margin.left)
       .attr('height', y.bandwidth())
-      .attr('fill', 'var(--color-secondary)')
+      .attr('fill', color)
       .attr('tabindex', 0)
       .attr('role', 'img')
       .attr('aria-label', (row) => `${row.label}: ${row.value}`);
@@ -476,7 +464,7 @@ if (!Astro.locals.adminBypass) {
     drawBars('#outbound-chart', summary.topOutbound.map((row) => ({
       label: row.target_url,
       value: row.clicks,
-    })));
+    })), 'var(--color-outbound)');
     drawBars('#referrers-chart', summary.topReferrers.map((row) => ({
       label: row.referrer,
       value: row.views,
@@ -498,8 +486,6 @@ if (!Astro.locals.adminBypass) {
       setText('#kpi-pageviews', summary.kpis.pageviews.toLocaleString());
       setText('#kpi-outbound', summary.kpis.outboundClicks.toLocaleString());
       setText('#kpi-visits', summary.kpis.visits.toLocaleString());
-      setText('#kpi-links', summary.kpis.activeTrackedLinks.toLocaleString());
-      setText('#kpi-window', range === 'all' ? 'All time' : range);
       setText('#delta-pageviews', percentDelta(summary.kpis.pageviews, summary.kpis.priorPageviews));
       setText('#delta-outbound', percentDelta(summary.kpis.outboundClicks, summary.kpis.priorOutboundClicks));
       setText('#delta-visits', percentDelta(summary.kpis.visits, summary.kpis.priorVisits));
@@ -552,17 +538,15 @@ if (!Astro.locals.adminBypass) {
 <style>
   .analytics-page { max-width: 70rem; }
   .analytics-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-  .bypass-status { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.78rem; }
-  .bypass-status span { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--color-primary); }
+  .analytics-intro { max-width: 36rem; color: var(--color-text-muted); text-align: right; }
   .analytics-toolbar { display: grid; grid-template-columns: repeat(2, minmax(10rem, 14rem)) 1fr; align-items: end; gap: 1rem; margin-bottom: 1rem; }
   .analytics-control { display: grid; gap: 0.35rem; }
   .analytics-control label { font-size: 0.82rem; font-weight: 700; }
   .analytics-control select { min-height: 44px; padding: 0.5rem 2.25rem 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
   .analytics-updated { justify-self: end; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.78rem; }
   .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
-  .kpi-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
-  .kpi-primary { grid-column: span 2; }
-  .kpi-secondary { grid-column: span 3; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .kpi-primary { grid-column: span 1; }
   .kpi-card { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
   .kpi-card p { color: var(--color-text-muted); font-size: 0.82rem; }
   .kpi-card strong { display: block; margin: 0.25rem 0; font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.25rem); }
@@ -575,24 +559,30 @@ if (!Astro.locals.adminBypass) {
   .panel-summary { color: var(--color-text-muted); font-size: 0.82rem; }
   .chart-wrap { position: relative; }
   .analytics-panel svg { width: 100%; min-height: 220px; }
+  .analytics-panel svg text { fill: var(--color-text); }
   .chart-tooltip { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2; max-width: 16rem; padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text); box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12); font-size: 0.78rem; }
   .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
   .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
   .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
   .fixed-table { height: 260px; overflow: auto; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; min-height: 1.5rem; align-items: center; margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.78rem; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .chart-legend i { width: 0.75rem; height: 0.75rem; display: inline-block; }
+  .legend-pageviews { background: var(--color-primary); }
+  .legend-visits { background: var(--color-secondary); }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid var(--color-border); padding: 0.55rem; text-align: left; }
   th { font-family: var(--font-mono); font-size: 0.78rem; }
   .analytics-caveat { margin-top: 1.5rem; padding: 1rem; border-left: 3px solid var(--color-secondary); color: var(--color-text-muted); }
   .analytics-caveat h2 { margin-bottom: 0.35rem; font-size: 1.1rem; }
+  .analytics-caveat a { color: var(--color-secondary); }
 
   @media (max-width: 760px) {
     .analytics-header, .panel-heading { align-items: start; flex-direction: column; }
     .analytics-toolbar { grid-template-columns: 1fr 1fr; }
     .analytics-updated { grid-column: 1 / -1; justify-self: start; }
-    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-    .kpi-primary, .kpi-secondary { grid-column: span 1; }
+    .kpi-strip { grid-template-columns: 1fr; }
     .breakdown-grid { grid-template-columns: 1fr; }
     .breakdown-grid .analytics-panel:last-child { grid-column: auto; }
   }
