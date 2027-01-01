@@ -322,7 +322,15 @@ export const prerender = false;
 
     svg.append('g')
       .attr('transform', `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(x).ticks(Math.min(width / 110, 8)).tickFormat((date) => formatChartDate(date as Date)))
+      .call(
+        width < 600
+          ? d3.axisBottom(x)
+              .tickValues(parsed.length ? [parsed[0].date, parsed[parsed.length - 1].date] : [])
+              .tickFormat((date) => formatChartDate(date as Date))
+          : d3.axisBottom(x)
+              .ticks(Math.min(width / 110, 8))
+              .tickFormat((date) => formatChartDate(date as Date)),
+      )
       .call((axis) => {
         axis.selectAll('text').attr('fill', 'var(--color-text)');
         axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
