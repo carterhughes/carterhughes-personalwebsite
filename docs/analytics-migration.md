@@ -55,3 +55,14 @@ against the export before and after cutover.
 
 The initial production backfill completed with 139 daily rows and 297 migrated clicks. D1 parity
 verification matched the exported KV totals.
+
+## Dashboard controls
+
+The owner-only `/analytics/` page supports `7d`, `30d`, `90d`, and `all` rollup ranges. The default
+is `30d`. Pageview, outbound, and combined time-series views use compact D1 daily rows; top pages,
+top referrers, and top outbound destinations are limited to 15 rows per leaderboards.
+
+The dashboard requires `ADMIN_ANALYTICS_TOKEN` bypass access and is excluded from search indexing.
+It does not expose raw requests or referrer strings beyond normalized referrer hostnames. Cloudflare
+Web Analytics browser beacons remain a separate measurement source and are not retroactively
+excluded by Worker middleware.
