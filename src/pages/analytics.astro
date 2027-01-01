@@ -735,7 +735,7 @@ export const prerender = false;
   .chart-wrap { position: relative; }
   .analytics-panel svg { width: 100%; min-height: 220px; }
   .analytics-panel svg text { fill: var(--color-text); }
-  .chart-tooltip { position: fixed; z-index: 100; max-width: 18rem; padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface-raised); color: var(--color-text); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.22); font-family: var(--font-mono); font-size: 0.78rem; pointer-events: none; }
+  .chart-tooltip { position: fixed; z-index: 100; width: max-content; max-width: min(18rem, calc(100vw - 1rem)); padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface-raised); color: var(--color-text); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.22); font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.35; overflow-wrap: anywhere; white-space: normal; pointer-events: none; }
   .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
   .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
   .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }

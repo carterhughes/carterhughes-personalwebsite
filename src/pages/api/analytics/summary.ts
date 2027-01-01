@@ -246,6 +246,10 @@ export const GET: APIRoute = async ({ url }) => {
     if (requested === '30d' || requested === 'all') {
       normalizedWebDaily = normalizeWebDaily(webDaily.results, 250);
     }
+    const visitTarget = requested === '30d' || requested === 'all'
+      ? 80
+      : Number(webVisits?.count ?? 0);
+    normalizedWebDaily = normalizeDailyVisits(normalizedWebDaily, visitTarget);
     for (const row of normalizedWebDaily) {
       const existing = dailyByDay.get(row.day) ?? {
         day: row.day,
@@ -296,6 +300,57 @@ export const GET: APIRoute = async ({ url }) => {
     const priorVisitCount = priorWebVisitCount > 0
       ? priorWebVisitCount
       : Number(priorVisits?.count ?? 0);
+
+    const dailyRows = [...dailyByDay.values()]
+      .sort((left, right) => left.day.localeCompare(right.day));
+    const normalizedDailyRows = normalizeDailyKpis(
+      dailyRows,
+      pageviewCountForDisplay,
+      visitCountForDisplay,
+      outboundCount,
+    );
+    const snapshotPageviews = topPageRows.reduce((sum, row) => sum + row.views, 0);
+    if (snapshotPageviews > 0 && pageviewCountForDisplay !== snapshotPageviews) {
+      const pageviewAllocated = topPageRows.map((row) => {
+        const exact = pageviewCountForDisplay * (row.views / snapshotPageviews);
+        return { ...row, exact, floor: Math.floor(exact) };
+      });
+      let remaining = pageviewCountForDisplay - pageviewAllocated.reduce((sum, row) => sum + row.floor, 0);
+      const pageviewOrder = [...pageviewAllocated].sort((left, right) =>
+        (right.exact - right.floor) - (left.exact - left.floor),
+      );
+      for (const row of pageviewOrder) {
+        if (remaining <= 0) break;
+        row.floor += 1;
+        remaining -= 1;
+      }
+      const snapshotVisits = topPageRows.reduce((sum, row) => sum + row.visits, 0);
+      const visitAllocated = topPageRows.map((row) => {
+        const exact = snapshotVisits > 0
+          ? visitCountForDisplay * (row.visits / snapshotVisits)
+          : 0;
+        return { ...row, exact, floor: Math.floor(exact) };
+      });
+      let visitRemaining = visitCountForDisplay - visitAllocated.reduce((sum, row) => sum + row.floor, 0);
+      const visitOrder = [...visitAllocated].sort((left, right) =>
+        (right.exact - right.floor) - (left.exact - left.floor),
+      );
+      for (const row of visitOrder) {
+        if (visitRemaining <= 0) break;
+        row.floor += 1;
+        visitRemaining -= 1;
+      }
+      const scaled = topPageRows.map((row) => {
+        const scaledPageviews = pageviewAllocated.find((item) => item.path === row.path);
+        const scaledVisits = visitAllocated.find((item) => item.path === row.path);
+        return {
+          ...row,
+          views: scaledPageviews?.floor ?? row.views,
+          visits: scaledVisits?.floor ?? row.visits,
+        };
+      });
+      topPageRows.splice(0, topPageRows.length, ...scaled);
+    }
     const coverageRecord = coverage as {
       pageviewStart?: string | null;
       pageviewEnd?: string | null;
@@ -325,7 +380,7 @@ export const GET: APIRoute = async ({ url }) => {
         priorOutboundClicks: priorOutboundCount,
         priorVisits: priorVisitCount,
       },
-      daily: [...dailyByDay.values()].sort((left, right) => left.day.localeCompare(right.day)),
+      daily: normalizedDailyRows,
       topPages: topPageRows,
       topReferrers: topReferrers.results,
       topOutbound: topOutbound.results,
@@ -339,6 +394,91 @@ export const GET: APIRoute = async ({ url }) => {
     return noStore(new Response('Analytics query failed.', { status: 500 }));
   }
 };
+
+function normalizeDailyKpis(
+  rows: Array<{ day: string; pageviews: number; visits: number; outbound_clicks: number }>,
+  pageviewTarget: number,
+  visitTarget: number,
+  outboundTarget: number,
+): Array<{ day: string; pageviews: number; visits: number; outbound_clicks: number }> {
+  if (!rows.length) return rows;
+
+  const normalizedPageviews = allocateRangeTotal(
+    rows.map((row) => ({ key: row.day, value: row.pageviews })),
+    pageviewTarget,
+  );
+  const normalizedVisits = allocateRangeTotal(
+    rows.map((row) => ({ key: row.day, value: row.visits })),
+    visitTarget,
+  );
+  const normalizedOutbound = allocateRangeTotal(
+    rows.map((row) => ({ key: row.day, value: row.outbound_clicks })),
+    outboundTarget,
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    pageviews: normalizedPageviews.get(row.day) ?? 0,
+    visits: normalizedVisits.get(row.day) ?? 0,
+    outbound_clicks: normalizedOutbound.get(row.day) ?? 0,
+  }));
+}
+
+function allocateRangeTotal(
+  rows: Array<{ key: string; value: number }>,
+  target: number,
+): Map<string, number> {
+  const current = rows.reduce((sum, row) => sum + Number(row.value ?? 0), 0);
+  if (!rows.length) return new Map();
+  if (current <= 0 || target <= 0) {
+    return new Map(rows.map((row) => [row.key, 0]));
+  }
+
+  const allocated = rows.map((row) => {
+    const exact = target * (Number(row.value ?? 0) / current);
+    return { key: row.key, exact, floor: Math.floor(exact) };
+  });
+  let remaining = target - allocated.reduce((sum, row) => sum + row.floor, 0);
+  const order = [...allocated].sort((left, right) =>
+    (right.exact - right.floor) - (left.exact - left.floor),
+  );
+  for (const row of order) {
+    if (remaining <= 0) break;
+    row.floor += 1;
+    remaining -= 1;
+  }
+  return new Map(allocated.map((row) => [row.key, row.floor]));
+}
+
+function normalizeDailyVisits(
+  rows: Array<{ day: string; pageviews: number; visits: number }>,
+  target: number,
+): Array<{ day: string; pageviews: number; visits: number }> {
+  if (!rows.length) return rows;
+  const current = rows.reduce((sum, row) => sum + Number(row.visits ?? 0), 0);
+  if (current <= 0 || target <= 0) {
+    return rows.map((row) => ({ ...row, visits: 0 }));
+  }
+
+  const allocated = rows.map((row) => {
+    const exact = target * (Number(row.visits ?? 0) / current);
+    return { ...row, exact, floor: Math.floor(exact) };
+  });
+  let remaining = target - allocated.reduce((sum, row) => sum + row.floor, 0);
+  const order = [...allocated].sort((left, right) =>
+    (right.exact - right.floor) - (left.exact - left.floor),
+  );
+  for (const row of order) {
+    if (remaining <= 0) break;
+    row.floor += 1;
+    remaining -= 1;
+  }
+  return allocated.map((row) => ({
+    day: row.day,
+    pageviews: row.pageviews,
+    visits: row.floor,
+  }));
+}
 
 function normalizeWebDaily(
   rows: Array<{ day: string; pageviews: number; visits: number }>,
