@@ -12,7 +12,7 @@ export const prerender = true;
   <article class="section shell legal-page">
     <header class="legal-heading">
       <h1>Privacy policy</h1>
-      <p class="effective-date">Effective December 31, 2026</p>
+      <p class="effective-date">Effective January 1, 2027</p>
     </header>
 
     <div class="prose">
@@ -38,7 +38,8 @@ export const prerender = true;
         </li>
         <li>
           Aggregate outbound-link activity is counted in Cloudflare KV. The application records
-          counts by link and date, but it does not build an individual browsing profile.
+          anonymous counts by link and date, without a user identifier or an individual browsing
+          profile.
         </li>
       </ul>
 
@@ -52,9 +53,10 @@ export const prerender = true;
       <h2>Third-party services</h2>
       <p>
         Google Fonts may receive the standard information associated with a font request.
-        YouTube privacy-enhanced embeds, Spotify, Goodreads, and Google Photos are used to
-        display or link to public content. Those providers may process information under their
-        own privacy policies when you visit or interact with their services.
+        Spotify powers the podcast listening page, Goodreads metadata is used for the reading
+        page, and Google Photos supplies pet photos through a server-side image proxy. Links to
+        YouTube and other external services open outside this site. Those providers may process
+        information under their own privacy policies when you use or interact with their services.
       </p>
       <p>
         This site does not intentionally use advertising cookies or a separate website analytics
@@ -71,7 +73,7 @@ export const prerender = true;
 
       <h2>Questions</h2>
       <p>
-        For a privacy question or to request removal of a newsletter address, email
+        For a privacy question or to ask about newsletter data, email
         {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
       </p>
 

@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Accessibility | Carter Hughes"
+  description="Accessibility commitment, known limitations, and a direct way to report issues on carterhughes.dev."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Accessibility</h1>
+      <p class="effective-date">Last reviewed January 1, 2027</p>
+    </header>
+
+    <div class="prose">
+      <p>
+        I aim to make carterhughes.dev usable across keyboards, screen readers, mobile devices,
+        and modern browsers. The site is designed and maintained with the WCAG 2.2 AA criteria as
+        a target, along with semantic HTML, visible keyboard focus, and readable text contrast.
+        Automated checks and manual review supplement one another; they do not guarantee
+        conformance for every situation.
+      </p>
+
+      <h2>Known limitations</h2>
+      <p>
+        Some content depends on third-party services. Spotify, Goodreads, Google Photos, RSS
+        readers, social platforms, and links to external presentations have their own interfaces
+        and accessibility limitations. This statement covers first-party pages and components on
+        carterhughes.dev; it does not extend to those external destinations.
+      </p>
+
+      <h2>Report an issue</h2>
+      <p>
+        If you encounter a barrier, email
+        {' '}<a href={`mailto:${site.email}?subject=${encodeURIComponent('Accessibility issue')}`}>{site.email}</a>.
+        Please include the page URL, a description of the problem, and the device, browser,
+        assistive technology, or viewport involved if you can.
+      </p>
+
+      <h2>Ongoing checks</h2>
+      <p>
+        Repository audits include static source checks and rendered axe-core scans for key routes
+        in light and dark themes. The audit process also includes keyboard checks for the skip link
+        and mobile navigation.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 52rem;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

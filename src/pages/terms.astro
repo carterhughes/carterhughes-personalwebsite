@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Terms of Use | Carter Hughes"
+  description="Terms for using the writing, code, photographs, links, and technical material on carterhughes.dev."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Terms of use</h1>
+      <p class="effective-date">Effective January 1, 2027</p>
+    </header>
+
+    <div class="prose">
+      <p>
+        By using this site, you agree to use it lawfully and respectfully. These terms are concise,
+        and the separate{' '}<a href="/licenses/">Licensing</a>{' '}page provides the reuse terms
+        for source code, authored content, photographs, and third-party material.
+      </p>
+
+      <h2>Writing, code, and photographs</h2>
+      <p>
+        Original source code, authored content, and photographs are licensed as described on the
+        {' '}<a href="/licenses/">Licensing</a>{' '}page. Employer logos, partner materials, conference
+        assets, presentation slides, maps, embedded media, and other third-party content remain
+        subject to their owners' terms.
+      </p>
+
+      <h2>Technical information</h2>
+      <p>
+        Technical articles, examples, and project summaries describe the author's experience and
+        are provided for general information. They are not a guarantee of a particular outcome,
+        and they should be tested and adapted before use in production systems.
+      </p>
+
+      <h2>External links</h2>
+      <p>
+        This site links to external providers and professional services. I am not responsible for
+        their content, availability, privacy practices, or terms. Following an external link
+        means you leave carterhughes.dev.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms can be sent to
+        {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 52rem;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>
