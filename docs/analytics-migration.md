@@ -57,12 +57,14 @@ The initial production backfill completed with 139 daily rows and 297 migrated c
 verification matched the exported KV totals.
 
 The 30-day Cloudflare Web Analytics history is staged in `web_analytics_daily` for parity with
-the dashboard. HTTP edge-request aggregates are not used as pageview substitutions because they
-measure a different dataset and produce different totals.
+the dashboard. HTTP edge-request aggregates are not used as pageview or visit substitutions:
+they measure a different dataset and produce different totals.
 
-The pageview/visit snapshot was corrected to the Web Analytics dashboard totals for the matching
-window: 250 pageviews and 80 visits. Daily values are distributed rollups for charting; the
-window-level totals are the source-of-truth figures.
+Do not scale, distribute, or renormalize `web_analytics_daily`, first-party pageviews, visits, or
+outbound clicks to force KPI/chart equality. Query and validate the source data directly. Fix
+wrong source values or window boundaries instead of inventing a distribution. For 30-day/all-time
+top pages, use an authoritative path snapshot; for 7-day top pages, use raw first-party path
+rollups. Preserve pages that cannot be attributed under an "Unattributed" category.
 
 ## Dashboard controls
 

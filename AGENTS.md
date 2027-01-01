@@ -289,6 +289,40 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 - Do not silently consume Spotify errors as empty successful data. Log the failure and return an
   explicit unavailable state.
 
+### Public analytics dashboard
+
+- `/analytics` is public and indexable. Keep its title and subtitle in the established collection
+  page pattern; do not add an owner-only or private-page frame around the public dashboard.
+- The dashboard and `/api/analytics/summary` must read raw D1 rollups. Never fabricate, scale,
+  distribute, or renormalize pageviews, visits, or outbound clicks to make KPI and chart totals
+  agree. If source data or range logic is wrong, fix the source row/window calculation rather than
+  inventing a match.
+- Compute `7d`, `30d`, `90d`, and `all` as inclusive UTC ranges. A 7-day window contains seven
+  dates from the cutoff through today, including today; do not use an exclusive 7-day cutoff.
+  Exclude the 2026-11-01 seed row from rendered historical data.
+- Daily chart values must sum to the selected-window KPI values. Raw first-party rows, normalized
+  Cloudflare Web Analytics rows, and KV migrated outbound rows are separate sources; do not merge
+  incompatible totals or label one source with another source's units.
+- `visits` are not guaranteed to be fewer than `pageviews` at every row. Do not clamp or
+  redistribute a visit count to satisfy that appearance; explain source definitions and fix the
+  underlying rollup or snapshot first.
+- Outbound leaderboards use exact destination URLs and real daily `outbound_click_daily` rows.
+  Chart labels may show domains or `/relative-path` names, but table rows retain the full URL.
+  Tooltips must show the full label and exact count.
+- Top-page data is separate from the total pageview KPI. For `7d`, query first-party path rollups.
+  For `30d` and `all`, use the corresponding Cloudflare/authoritative path snapshot only when one
+  is available; preserve explicitly unattributed pageviews as an "Unattributed" category instead
+  of dropping them.
+- Use D3 or semantic SVG with color and text contrast in both themes. Pageview, visit, and outbound
+  colors must remain distinguishable; in combined charts, outbound clicks use a separate right
+  axis when their magnitude differs substantially from pageviews/visits.
+- Add a legend to the daily chart and use a pretty, viewport-bounded, keyboard-visible tooltip.
+  Chart labels and bar labels are interactive too, not only SVG marks.
+- Truncate or wrap long labels without losing the full label in accessible text and native/custom
+  tooltip content. Keep a stable label gutter so labels do not overlap chart bars.
+- On mobile, show only the first and last labels on the daily x-axis. Format dates as
+  `YYYY-M-D`, and use compact tick density without sideways chart squeezing or horizontal overflow.
+
 ## 8. Digital Accessibility (WCAG 2.2 AA)
 
 ### Link names
