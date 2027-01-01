@@ -10,7 +10,7 @@ github: "https://github.com/carterhughes"
 
 ## Profile
 
-Principal data engineer and spatial architect building cloud lakehouse platforms, automated data pipelines, spatial analytics, and decision-support tools. Combines modern data engineering (Azure, Python, SQL, DuckDB) with enterprise GIS and operational system integration, with deep experience in government and civic tech.
+Principal data engineer building cloud lakehouse platforms, automated data pipelines, spatial analytics, and decision-support tools. Combines modern data engineering (Azure, Python, SQL, DuckDB) with enterprise GIS and operational system integration, with deep experience in government and civic tech.
 
 ## Experience
 
