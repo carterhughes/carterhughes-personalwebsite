@@ -1,0 +1,248 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+if (!Astro.locals.adminBypass) {
+  return new Response('Forbidden.', {
+    status: 403,
+    headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
+---
+
+<BaseLayout
+  title="Analytics | Carter Hughes"
+  description="Private aggregate site analytics."
+  robots="noindex,nofollow"
+>
+  <article class="section shell analytics-page">
+    <header class="analytics-heading">
+      <p class="summary-meta">Private dashboard</p>
+      <h1>Site analytics</h1>
+    </header>
+
+    <div class="analytics-controls" aria-label="Analytics time window">
+      <label for="analytics-window">Time window</label>
+      <select id="analytics-window">
+        <option value="7">7 days</option>
+        <option value="30" selected>30 days</option>
+        <option value="90">90 days</option>
+        <option value="all">Full rollup range</option>
+      </select>
+    </div>
+
+    <p id="analytics-status" class="analytics-status" role="status" aria-live="polite">
+      Loading aggregate analytics.
+    </p>
+
+    <section class="analytics-chart" aria-labelledby="pageviews-heading">
+      <h2 id="pageviews-heading">Daily pageviews</h2>
+      <p id="pageviews-summary" class="analytics-summary"></p>
+      <svg id="pageviews-chart" role="img" aria-labelledby="pageviews-heading pageviews-summary"></svg>
+      <div class="table-wrap">
+        <table>
+          <caption>Daily pageviews table</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Views</th></tr></thead>
+          <tbody id="pageviews-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="analytics-chart" aria-labelledby="outbound-heading">
+      <h2 id="outbound-heading">Outbound clicks</h2>
+      <p id="outbound-summary" class="analytics-summary"></p>
+      <svg id="outbound-chart" role="img" aria-labelledby="outbound-heading outbound-summary"></svg>
+      <div class="table-wrap">
+        <table>
+          <caption>Daily outbound clicks table</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Clicks</th></tr></thead>
+          <tbody id="outbound-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="analytics-chart" aria-labelledby="leaderboard-heading">
+      <h2 id="leaderboard-heading">Top outbound links</h2>
+      <p id="leaderboard-summary" class="analytics-summary"></p>
+      <svg id="leaderboard-chart" role="img" aria-labelledby="leaderboard-heading leaderboard-summary"></svg>
+      <div class="table-wrap">
+        <table>
+          <caption>Outbound link leaderboard</caption>
+          <thead><tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr></thead>
+          <tbody id="leaderboard-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import * as d3 from 'd3';
+
+  type Point = { day: string; views?: number; clicks?: number };
+  type LeaderboardPoint = { target_url: string; clicks: number };
+
+  const status = document.querySelector('#analytics-status');
+  const windowSelect = document.querySelector<HTMLSelectElement>('#analytics-window');
+
+  function formatDay(value: string): Date {
+    return new Date(`${value}T00:00:00Z`);
+  }
+
+  function setTable(selector: string, rows: string[][]): void {
+    const body = document.querySelector(selector);
+    if (!body) return;
+    body.replaceChildren(...rows.map((row) => {
+      const tr = document.createElement('tr');
+      row.forEach((cell, index) => {
+        const element = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) element.setAttribute('scope', 'row');
+        element.textContent = cell;
+        tr.append(element);
+      });
+      return tr;
+    }));
+  }
+
+  function lineChart(selector: string, data: Point[], valueKey: 'views' | 'clicks'): void {
+    const svg = d3.select(selector);
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+    const width = Math.max(320, node.getBoundingClientRect().width || node.clientWidth || 640);
+    const height = 260;
+    const margin = { top: 12, right: 12, bottom: 32, left: 44 };
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+
+    const parsed = data.map((item) => ({
+      date: formatDay(item.day),
+      value: Number(item[valueKey] ?? 0),
+    }));
+    const x = d3.scaleTime()
+      .domain(d3.extent(parsed, (item) => item.date) as [Date, Date])
+      .range([margin.left, width - margin.right]);
+    const y = d3.scaleLinear()
+      .domain([0, d3.max(parsed, (item) => item.value) || 1])
+      .nice()
+      .range([height - margin.bottom, margin.top]);
+
+    svg.append('g')
+      .attr('transform', `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).ticks(Math.min(width / 100, 6)));
+    svg.append('g')
+      .attr('transform', `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).ticks(5));
+
+    const line = d3.line<{ date: Date; value: number }>()
+      .x((item) => x(item.date))
+      .y((item) => y(item.value));
+    svg.append('path')
+      .datum(parsed)
+      .attr('fill', 'none')
+      .attr('stroke', 'var(--color-primary)')
+      .attr('stroke-width', 2)
+      .attr('d', line);
+  }
+
+  function leaderboardChart(data: LeaderboardPoint[]): void {
+    const svg = d3.select('#leaderboard-chart');
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+    const width = Math.max(320, node.getBoundingClientRect().width || node.clientWidth || 640);
+    const height = Math.max(220, data.length * 34 + 48);
+    const margin = { top: 12, right: 12, bottom: 12, left: 180 };
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+
+    const x = d3.scaleLinear()
+      .domain([0, d3.max(data, (item) => item.clicks) || 1])
+      .nice()
+      .range([margin.left, width - margin.right]);
+    const y = d3.scaleBand()
+      .domain(data.map((item) => item.target_url))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.25);
+
+    svg.selectAll('rect')
+      .data(data)
+      .join('rect')
+      .attr('x', margin.left)
+      .attr('y', (item) => y(item.target_url) ?? 0)
+      .attr('height', y.bandwidth())
+      .attr('width', (item) => x(item.clicks) - margin.left)
+      .attr('fill', 'var(--color-secondary)');
+
+    svg.selectAll('text.bar-label')
+      .data(data)
+      .join('text')
+      .attr('class', 'bar-label')
+      .attr('x', margin.left - 8)
+      .attr('y', (item) => (y(item.target_url) ?? 0) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end')
+      .attr('dominant-baseline', 'middle')
+      .text((item) => item.target_url.replace(/^https?:\/\//, '').slice(0, 28));
+  }
+
+  async function load(): Promise<void> {
+    const value = windowSelect?.value ?? '30';
+    if (status) status.textContent = 'Loading aggregate analytics.';
+    try {
+      const response = await fetch(`/api/analytics/?window=${encodeURIComponent(value)}`, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error(`Analytics request failed (${response.status})`);
+      const data = await response.json();
+
+      const pageviews = data.pageviews as Point[];
+      const outbound = data.outbound as Point[];
+      const leaderboard = data.leaderboards as LeaderboardPoint[];
+      const pageviewTotal = pageviews.reduce((sum, item) => sum + Number(item.views ?? 0), 0);
+      const outboundTotal = outbound.reduce((sum, item) => sum + Number(item.clicks ?? 0), 0);
+
+      document.querySelector('#pageviews-summary')!.textContent =
+        `${pageviewTotal.toLocaleString()} pageviews across ${pageviews.length} daily rollups.`;
+      document.querySelector('#outbound-summary')!.textContent =
+        `${outboundTotal.toLocaleString()} outbound clicks across ${outbound.length} daily rollups.`;
+      document.querySelector('#leaderboard-summary')!.textContent =
+        `${leaderboard.length} tracked destinations in the selected window.`;
+
+      lineChart('#pageviews-chart', pageviews, 'views');
+      lineChart('#outbound-chart', outbound, 'clicks');
+      leaderboardChart(leaderboard);
+      setTable('#pageviews-table', pageviews.map((item) => [item.day, String(item.views ?? 0)]));
+      setTable('#outbound-table', outbound.map((item) => [item.day, String(item.clicks ?? 0)]));
+      setTable('#leaderboard-table', leaderboard.map((item) => [item.target_url, String(item.clicks)]));
+      if (status) status.textContent = `Analytics loaded for ${data.window === 'all' ? 'the full rollup range' : `${data.window} days`}.`;
+    } catch (error) {
+      console.error(error);
+      if (status) status.textContent = 'Analytics are currently unavailable.';
+    }
+  }
+
+  windowSelect?.addEventListener('change', load);
+  let resizeFrame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(load);
+  });
+  observer.observe(document.querySelector('.analytics-page')!);
+  window.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+  void load();
+</script>
+
+<style>
+  .analytics-page { max-width: 70rem; }
+  .analytics-heading { margin-bottom: 1.5rem; }
+  .analytics-controls { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .analytics-controls select { min-height: 44px; padding: 0.5rem 2rem 0.5rem 0.75rem; }
+  .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
+  .analytics-chart { margin-top: 2rem; }
+  .analytics-chart h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .analytics-summary { color: var(--color-text-muted); margin-bottom: 0.75rem; }
+  .analytics-chart svg { width: 100%; min-height: 220px; border-block: 1px solid var(--color-border); }
+  .table-wrap { overflow-x: auto; margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid var(--color-border); padding: 0.5rem; text-align: left; }
+</style>
