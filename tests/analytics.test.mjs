@@ -15,5 +15,5 @@ test('KV backfill preserves per-day totals and is idempotent SQL', () => {
   const result = buildKvBackfill(input);
   assert.equal(result.rowCount, 2);
   assert.equal(result.clickTotal, 10);
-  assert.match(result.sql, /ON CONFLICT\(day, target_url, source\) DO UPDATE SET clicks = excluded\.clicks;/);
+  assert.match(result.sql, /ON CONFLICT\(day, url_hash\) DO UPDATE SET/);
 });

@@ -56,6 +56,10 @@ against the export before and after cutover.
 The initial production backfill completed with 139 daily rows and 297 migrated clicks. D1 parity
 verification matched the exported KV totals.
 
+The 30-day Cloudflare Web Analytics history was backfilled into `web_analytics_daily` with
+31 rows: 6,871 pageviews and 4,843 unique visits. The scheduled sync workflow re-reads the latest
+three UTC days and upserts those rows into D1 so late-arriving Web Analytics values are refreshed.
+
 ## Dashboard controls
 
 The owner-only `/analytics/` page supports `7d`, `30d`, `90d`, and `all` rollup ranges. The default

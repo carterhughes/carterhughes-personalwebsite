@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const targetUrls = {
   resume: 'https://carterhughes.dev/resume/',
@@ -45,7 +46,8 @@ export function buildKvBackfill(input) {
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, count]) => {
       const [day, targetUrl] = key.split('|');
-      return `INSERT INTO outbound_click_daily (day, target_url, clicks, source)\nVALUES (${sqlString(day)}, ${sqlString(targetUrl)}, ${count}, 'kv_migration')\nON CONFLICT(day, target_url, source) DO UPDATE SET clicks = excluded.clicks;`;
+      const urlHash = createHash('sha256').update(targetUrl).digest('hex');
+      return `INSERT INTO outbound_click_daily (day, target_url, url_hash, clicks, source)\nVALUES (${sqlString(day)}, ${sqlString(targetUrl)}, ${sqlString(urlHash)}, ${count}, 'kv_migration')\nON CONFLICT(day, url_hash) DO UPDATE SET\n  target_url = excluded.target_url,\n  clicks = excluded.clicks,\n  source = excluded.source;`;
     });
 
   return {

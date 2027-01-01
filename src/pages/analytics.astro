@@ -21,6 +21,15 @@ export const prerender = false;
       </p>
     </header>
 
+    <aside class="analytics-privacy-note" aria-label="Analytics privacy information">
+      <p>
+        This page records only aggregate pageview, visit, outbound-click, and general referrer/path
+        rollups in Cloudflare D1. No ad trackers or cross-site behavioral profiles are used.
+        Owner traffic from local development and the admin bypass is excluded.
+        {' '}<a href="/privacy/">Privacy details</a>
+      </p>
+    </aside>
+
     <div class="analytics-toolbar">
       <div class="analytics-control">
         <label for="analytics-range">Reporting window</label>
@@ -545,6 +554,7 @@ export const prerender = false;
   .analytics-control select { min-height: 44px; padding: 0.5rem 2.25rem 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
   .analytics-updated { justify-self: end; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.78rem; }
   .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
+  .analytics-privacy-note { margin: 1rem 0 0.75rem; max-width: 65ch; color: var(--color-text-muted); font-size: 0.82rem; }
   .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
   .kpi-primary { grid-column: span 1; }
   .kpi-card { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }

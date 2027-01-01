@@ -73,6 +73,34 @@ export const prerender = true;
         and requested resource for hosting, security, caching, and operational purposes.
       </p>
 
+      <h2>Analytics &amp; outbound clicks</h2>
+      <p>
+        Public analytics on this site use first-party daily rollups in Cloudflare D1. The data
+        includes aggregate pageviews, an approximate 30-minute visit count, outbound-link counts,
+        and normalized path or referrer summaries. It is displayed as totals rather than as a
+        visitor-by-visitor activity log.
+      </p>
+      <p>
+        Outbound-link rollups were migrated from the prior Cloudflare KV
+        <code>LINK_CLICKS</code> namespace into D1. Daily D1 aggregates and migrated source tags
+        are retained until removed through database maintenance. D1 does not persist the visitor
+        IP address or a stable person identifier. The short-lived <code>cf_analytics_session</code>
+        cookie is used only to approximate visits and expires after 30 minutes.
+      </p>
+      <p>
+        Local development requests, known automated user agents, the owner bypass cookie/header,
+        and <code>/admin</code> routes are excluded from first-party analytics counts. Prefetching
+        and bot behavior can still affect hosting and third-party telemetry even when those
+        requests are absent from D1 rollups.
+      </p>
+      <p>
+        Cloudflare Web Analytics and hosting/DNS logs are separate telemetry sources. Cloudflare
+        may collect edge and beacon-level request data that differs slightly from first-party D1
+        rollups because bot filtering, session definitions, and collection timing differ. The
+        public dashboard uses the D1 rollups and the Cloudflare Web Analytics history feed when
+        available, rather than displaying raw request or IP data.
+      </p>
+
       <h2>Third-party services</h2>
       <ul>
         <li>

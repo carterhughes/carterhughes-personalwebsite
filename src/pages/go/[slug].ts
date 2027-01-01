@@ -27,10 +27,13 @@ async function recordClick(targetUrl: string, referrer: string | null): Promise<
        VALUES (?, ?, ?, ?, ?)`,
     ).bind(id, urlHash, targetUrl, referrer, clickedAt.toISOString()),
     env.ANALYTICS_DB.prepare(
-      `INSERT INTO outbound_click_daily (day, target_url, clicks, source)
-       VALUES (?, ?, 1, 'd1')
-       ON CONFLICT(day, target_url, source) DO UPDATE SET clicks = clicks + 1`,
-    ).bind(day, targetUrl),
+      `INSERT INTO outbound_click_daily (day, target_url, url_hash, clicks, source)
+       VALUES (?, ?, ?, 1, 'd1')
+       ON CONFLICT(day, url_hash) DO UPDATE SET
+         target_url = excluded.target_url,
+         clicks = clicks + 1,
+         source = excluded.source`,
+    ).bind(day, targetUrl, urlHash),
   ]);
 }
 

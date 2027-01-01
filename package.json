@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "test:analytics": "node --test tests/analytics.test.mjs",
     "analytics:backfill": "node tools/backfill-link-clicks.mjs",
+    "analytics:sync-cloudflare": "node --use-system-ca tools/sync-cloudflare-analytics.mjs",
     "astro": "astro",
     "sync:reads": "node --use-system-ca tools/sync-goodreads.mjs",
     "sync:kit-broadcasts": "node --use-system-ca tools/sync-kit-broadcasts.mjs",
