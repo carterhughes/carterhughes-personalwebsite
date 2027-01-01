@@ -66,3 +66,7 @@ The dashboard requires `ADMIN_ANALYTICS_TOKEN` bypass access and is excluded fro
 It does not expose raw requests or referrer strings beyond normalized referrer hostnames. Cloudflare
 Web Analytics browser beacons remain a separate measurement source and are not retroactively
 excluded by Worker middleware.
+
+Visits are a 30-minute browser-session approximation. The dashboard stores only daily visit
+totals and per-path visit totals; it does not store the session cookie value or a persistent
+person identifier.

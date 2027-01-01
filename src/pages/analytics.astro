@@ -40,6 +40,7 @@ if (!Astro.locals.adminBypass) {
         <select id="analytics-metric">
           <option value="combined" selected>Combined</option>
           <option value="pageviews">Pageviews</option>
+          <option value="visits">Visits</option>
           <option value="outbound">Outbound clicks</option>
         </select>
       </div>
@@ -51,22 +52,27 @@ if (!Astro.locals.adminBypass) {
     </p>
 
     <section class="kpi-strip" aria-label="Analytics summary">
-      <article class="kpi-card">
+      <article class="kpi-card kpi-primary">
         <p>Pageviews</p>
         <strong id="kpi-pageviews">—</strong>
         <span id="delta-pageviews" class="kpi-delta">Prior window unavailable</span>
       </article>
-      <article class="kpi-card">
+      <article class="kpi-card kpi-primary">
+        <p>Visits</p>
+        <strong id="kpi-visits">—</strong>
+        <span id="delta-visits" class="kpi-delta">Prior window unavailable</span>
+      </article>
+      <article class="kpi-card kpi-primary">
         <p>Outbound clicks</p>
         <strong id="kpi-outbound">—</strong>
         <span id="delta-outbound" class="kpi-delta">Prior window unavailable</span>
       </article>
-      <article class="kpi-card">
-        <p>Active tracked links</p>
+      <article class="kpi-card kpi-secondary">
+        <p>Tracked destinations</p>
         <strong id="kpi-links">—</strong>
-        <span class="kpi-delta">Destinations in window</span>
+        <span class="kpi-delta">Destinations with outbound activity</span>
       </article>
-      <article class="kpi-card">
+      <article class="kpi-card kpi-secondary">
         <p>Reporting window</p>
         <strong id="kpi-window">30d</strong>
         <span class="kpi-delta">Daily D1 rollups</span>
@@ -95,17 +101,15 @@ if (!Astro.locals.adminBypass) {
             <h2 id="pages-heading">Top pages</h2>
           </div>
         </div>
+        <button type="button" class="view-toggle" data-chart="pages-chart" data-table="pages-table-wrap">View table</button>
         <svg id="pages-chart" class="bar-chart" role="img" aria-labelledby="pages-heading"></svg>
-        <details>
-          <summary>View top pages table</summary>
-          <div class="table-wrap">
-            <table>
-              <caption>Top pages table</caption>
-              <thead><tr><th scope="col">Page</th><th scope="col">Views</th></tr></thead>
-              <tbody id="pages-table"></tbody>
-            </table>
-          </div>
-        </details>
+        <div id="pages-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top pages table</caption>
+            <thead><tr><th scope="col">Page</th><th scope="col">Pageviews</th><th scope="col">Visits</th></tr></thead>
+            <tbody id="pages-table"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="analytics-panel" aria-labelledby="outbound-heading">
@@ -115,17 +119,15 @@ if (!Astro.locals.adminBypass) {
             <h2 id="outbound-heading">Top outbound links</h2>
           </div>
         </div>
+        <button type="button" class="view-toggle" data-chart="outbound-chart" data-table="outbound-table-wrap">View table</button>
         <svg id="outbound-chart" class="bar-chart" role="img" aria-labelledby="outbound-heading"></svg>
-        <details>
-          <summary>View outbound links table</summary>
-          <div class="table-wrap">
-            <table>
-              <caption>Top outbound links table</caption>
-              <thead><tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr></thead>
-              <tbody id="outbound-table"></tbody>
-            </table>
-          </div>
-        </details>
+        <div id="outbound-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top outbound links table</caption>
+            <thead><tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr></thead>
+            <tbody id="outbound-table"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="analytics-panel" aria-labelledby="referrers-heading">
@@ -135,17 +137,15 @@ if (!Astro.locals.adminBypass) {
             <h2 id="referrers-heading">Top referrers</h2>
           </div>
         </div>
+        <button type="button" class="view-toggle" data-chart="referrers-chart" data-table="referrers-table-wrap">View table</button>
         <svg id="referrers-chart" class="bar-chart" role="img" aria-labelledby="referrers-heading"></svg>
-        <details>
-          <summary>View referrers table</summary>
-          <div class="table-wrap">
-            <table>
-              <caption>Top referrers table</caption>
-              <thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead>
-              <tbody id="referrers-table"></tbody>
-            </table>
-          </div>
-        </details>
+        <div id="referrers-table-wrap" class="table-wrap fixed-table" hidden>
+          <table>
+            <caption>Top referrers table</caption>
+            <thead><tr><th scope="col">Referrer</th><th scope="col">Views</th></tr></thead>
+            <tbody id="referrers-table"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
@@ -163,7 +163,7 @@ if (!Astro.locals.adminBypass) {
 <script>
   import * as d3 from 'd3';
 
-  type DailyRow = { day: string; pageviews: number; outbound_clicks: number };
+  type DailyRow = { day: string; pageviews: number; visits: number; outbound_clicks: number };
   type Summary = {
     range: '7d' | '30d' | '90d' | 'all';
     cutoffDay: string;
@@ -171,12 +171,15 @@ if (!Astro.locals.adminBypass) {
     kpis: {
       pageviews: number;
       outboundClicks: number;
+      visits: number;
       activeTrackedLinks: number;
       priorPageviews: number;
       priorOutboundClicks: number;
+      priorVisits: number;
     };
     daily: DailyRow[];
-    topPages: Array<{ path: string; views: number }>;
+    coverageStart: string | null;
+    topPages: Array<{ path: string; views: number; visits: number }>;
     topReferrers: Array<{ referrer: string; views: number }>;
     topOutbound: Array<{ target_url: string; clicks: number }>;
   };
@@ -208,6 +211,21 @@ if (!Astro.locals.adminBypass) {
     }));
   }
 
+  function setPagesTable(rows: Array<{ path: string; views: number; visits: number }>): void {
+    const body = document.querySelector('#pages-table');
+    if (!body) return;
+    body.replaceChildren(...rows.map((row) => {
+      const tr = document.createElement('tr');
+      for (const value of [row.path, row.views.toLocaleString(), row.visits.toLocaleString()]) {
+        const cell = value === row.path ? document.createElement('th') : document.createElement('td');
+        if (value === row.path) cell.setAttribute('scope', 'row');
+        cell.textContent = value;
+        tr.append(cell);
+      }
+      return tr;
+    }));
+  }
+
   function percentDelta(current: number, prior: number): string {
     if (!prior) return current ? 'New in this window' : 'No change';
     const percent = ((current - prior) / prior) * 100;
@@ -230,6 +248,7 @@ if (!Astro.locals.adminBypass) {
     const parsed = data.map((row) => ({
       date: new Date(`${row.day}T00:00:00Z`),
       pageviews: Number(row.pageviews),
+      visits: Number(row.visits),
       outbound: Number(row.outbound_clicks),
     }));
     const x = d3.scaleTime()
@@ -238,9 +257,11 @@ if (!Astro.locals.adminBypass) {
     const maxValue = d3.max(parsed, (row) =>
       metric === 'pageviews'
         ? row.pageviews
+        : metric === 'visits'
+          ? row.visits
         : metric === 'outbound'
           ? row.outbound
-          : Math.max(row.pageviews, row.outbound)) ?? 1;
+        : Math.max(row.pageviews, row.visits, row.outbound)) ?? 1;
     const y = d3.scaleLinear()
       .domain([0, maxValue])
       .nice()
@@ -253,11 +274,15 @@ if (!Astro.locals.adminBypass) {
       .attr('transform', `translate(${margin.left},0)`)
       .call(d3.axisLeft(y).ticks(5));
 
-    function addSeries(key: 'pageviews' | 'outbound', color: string): void {
+    function addSeries(key: 'pageviews' | 'visits' | 'outbound', color: string): void {
       if (metric !== 'combined' && metric !== key) return;
       const line = d3.line<typeof parsed[number]>()
         .x((row) => x(row.date))
-        .y((row) => y(key === 'pageviews' ? row.pageviews : row.outbound));
+        .y((row) => y(key === 'pageviews'
+          ? row.pageviews
+          : key === 'visits'
+            ? row.visits
+            : row.outbound));
       svg.append('path')
         .datum(parsed)
         .attr('fill', 'none')
@@ -276,12 +301,24 @@ if (!Astro.locals.adminBypass) {
         .attr('tabindex', 0)
         .attr('role', 'img')
         .attr('aria-label', (row) =>
-          `${row.date.toISOString().slice(0, 10)}: ${key === 'pageviews' ? row.pageviews : row.outbound} ${key}`)
+          `${row.date.toISOString().slice(0, 10)}: ${
+            key === 'pageviews'
+              ? row.pageviews
+              : key === 'visits'
+                ? row.visits
+                : row.outbound
+          } ${key}`)
         .on('pointerenter focus', (_event, row) => {
           if (!tooltip) return;
           tooltip.hidden = false;
           tooltip.textContent =
-            `${row.date.toISOString().slice(0, 10)} · ${key === 'pageviews' ? row.pageviews : row.outbound} ${key}`;
+            `${row.date.toISOString().slice(0, 10)} · ${
+              key === 'pageviews'
+                ? row.pageviews
+                : key === 'visits'
+                  ? row.visits
+                  : row.outbound
+            } ${key}`;
         })
         .on('pointerleave blur', () => {
           if (tooltip) tooltip.hidden = true;
@@ -289,7 +326,81 @@ if (!Astro.locals.adminBypass) {
     }
 
     addSeries('pageviews', 'var(--color-primary)');
+    addSeries('visits', 'var(--color-focus)');
     addSeries('outbound', 'var(--color-secondary)');
+  }
+
+  function drawGroupedPageBars(
+    rows: Array<{ label: string; pageviews: number; visits: number }>,
+  ): void {
+    const svg = d3.select('#pages-chart');
+    const node = svg.node() as SVGSVGElement | null;
+    if (!node) return;
+
+    const width = Math.max(320, node.getBoundingClientRect().width || 540);
+    const height = Math.max(260, rows.length * 42 + 70);
+    const margin = { top: 18, right: 48, bottom: 18, left: 170 };
+    svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
+    svg.selectAll('*').remove();
+    if (!rows.length) {
+      svg.append('text').attr('x', 12).attr('y', 32).text('No page rollups in this window.');
+      return;
+    }
+
+    const x = d3.scaleLinear()
+      .domain([0, d3.max(rows, (row) => Math.max(row.pageviews, row.visits)) || 1])
+      .nice()
+      .range([margin.left, width - margin.right]);
+    const y = d3.scaleBand()
+      .domain(rows.map((row) => row.label))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.32);
+    const sub = d3.scaleBand()
+      .domain(['Pageviews', 'Visits'])
+      .range([0, y.bandwidth()])
+      .padding(0.12);
+
+    const groups = svg.selectAll('g.bar-row')
+      .data(rows)
+      .join('g')
+      .attr('class', 'bar-row')
+      .attr('transform', (row) => `translate(0,${y(row.label) ?? 0})`);
+
+    groups.append('rect')
+      .attr('x', margin.left)
+      .attr('y', sub('Pageviews') ?? 0)
+      .attr('width', (row) => x(row.pageviews) - margin.left)
+      .attr('height', sub.bandwidth())
+      .attr('fill', 'var(--color-primary)')
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.pageviews} pageviews`);
+
+    groups.append('rect')
+      .attr('x', margin.left)
+      .attr('y', sub('Visits') ?? 0)
+      .attr('width', (row) => x(row.visits) - margin.left)
+      .attr('height', sub.bandwidth())
+      .attr('fill', 'var(--color-focus)')
+      .attr('tabindex', 0)
+      .attr('role', 'img')
+      .attr('aria-label', (row) => `${row.label}: ${row.visits} visits`);
+
+    svg.selectAll('text.bar-label')
+      .data(rows)
+      .join('text')
+      .attr('class', 'bar-label')
+      .attr('x', margin.left - 8)
+      .attr('y', (row) => (y(row.label) ?? 0) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end')
+      .attr('dominant-baseline', 'middle')
+      .text((row) => row.label.slice(0, 25));
+
+    const legend = svg.append('g').attr('transform', `translate(${margin.left},8)`);
+    legend.append('rect').attr('width', 10).attr('height', 10).attr('fill', 'var(--color-primary)');
+    legend.append('text').attr('x', 14).attr('y', 9).text('Pageviews');
+    legend.append('rect').attr('x', 88).attr('width', 10).attr('height', 10).attr('fill', 'var(--color-focus)');
+    legend.append('text').attr('x', 102).attr('y', 9).text('Visits');
   }
 
   function drawBars(
@@ -357,9 +468,10 @@ if (!Astro.locals.adminBypass) {
   function redraw(): void {
     if (!summary) return;
     drawTimeSeries(summary.daily);
-    drawBars('#pages-chart', summary.topPages.map((row) => ({
+    drawGroupedPageBars(summary.topPages.map((row) => ({
       label: row.path,
-      value: row.views,
+      pageviews: row.views,
+      visits: row.visits,
     })));
     drawBars('#outbound-chart', summary.topOutbound.map((row) => ({
       label: row.target_url,
@@ -385,14 +497,19 @@ if (!Astro.locals.adminBypass) {
 
       setText('#kpi-pageviews', summary.kpis.pageviews.toLocaleString());
       setText('#kpi-outbound', summary.kpis.outboundClicks.toLocaleString());
+      setText('#kpi-visits', summary.kpis.visits.toLocaleString());
       setText('#kpi-links', summary.kpis.activeTrackedLinks.toLocaleString());
       setText('#kpi-window', range === 'all' ? 'All time' : range);
       setText('#delta-pageviews', percentDelta(summary.kpis.pageviews, summary.kpis.priorPageviews));
       setText('#delta-outbound', percentDelta(summary.kpis.outboundClicks, summary.kpis.priorOutboundClicks));
-      setText('#analytics-updated', `Loaded ${new Date(summary.updatedAt).toLocaleString()} · through ${summary.cutoffDay}`);
+      setText('#delta-visits', percentDelta(summary.kpis.visits, summary.kpis.priorVisits));
+      const coverageLabel = range === 'all'
+        ? `since ${summary.coverageStart ?? 'no available data'}`
+        : `through ${summary.cutoffDay}`;
+      setText('#analytics-updated', `Loaded ${new Date(summary.updatedAt).toLocaleString()} · ${coverageLabel}`);
       setText('#timeseries-summary', `${summary.daily.length} compact daily rollup${summary.daily.length === 1 ? '' : 's'}.`);
 
-      setTable('#pages-table', summary.topPages.map((row) => [row.path, row.views.toLocaleString()]));
+      setPagesTable(summary.topPages);
       setTable('#outbound-table', summary.topOutbound.map((row) => [row.target_url, row.clicks.toLocaleString()]));
       setTable('#referrers-table', summary.topReferrers.map((row) => [row.referrer, row.views.toLocaleString()]));
       redraw();
@@ -405,6 +522,19 @@ if (!Astro.locals.adminBypass) {
 
   rangeSelect?.addEventListener('change', load);
   metricSelect?.addEventListener('change', redraw);
+
+  document.querySelectorAll<HTMLButtonElement>('.view-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const chart = document.getElementById(button.dataset.chart ?? '');
+      const table = document.getElementById(button.dataset.table ?? '');
+      if (!chart || !table) return;
+      const showingTable = table.hidden === false;
+      table.hidden = showingTable;
+      chart.hidden = !showingTable;
+      button.textContent = showingTable ? 'View table' : 'View chart';
+      button.setAttribute('aria-pressed', String(!showingTable));
+    });
+  });
 
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(resizeFrame);
@@ -430,22 +560,26 @@ if (!Astro.locals.adminBypass) {
   .analytics-control select { min-height: 44px; padding: 0.5rem 2.25rem 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
   .analytics-updated { justify-self: end; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.78rem; }
   .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
-  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 1rem 0 1.5rem; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .kpi-primary { grid-column: span 2; }
+  .kpi-secondary { grid-column: span 3; }
   .kpi-card { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
   .kpi-card p { color: var(--color-text-muted); font-size: 0.82rem; }
   .kpi-card strong { display: block; margin: 0.25rem 0; font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.25rem); }
   .kpi-delta { color: var(--color-text-muted); font-size: 0.75rem; }
-  .analytics-panel { margin-top: 1.25rem; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .analytics-panel { margin-top: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .analytics-panel + .analytics-panel { margin-top: 0; }
+  .analytics-page > .analytics-panel { margin-top: 1.5rem; }
   .panel-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
   .panel-heading h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
   .panel-summary { color: var(--color-text-muted); font-size: 0.82rem; }
   .chart-wrap { position: relative; }
   .analytics-panel svg { width: 100%; min-height: 220px; }
   .chart-tooltip { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2; max-width: 16rem; padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text); box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12); font-size: 0.78rem; }
-  .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
   .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
-  details { margin-top: 0.75rem; }
-  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+  .fixed-table { height: 260px; overflow: auto; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid var(--color-border); padding: 0.55rem; text-align: left; }
@@ -458,6 +592,7 @@ if (!Astro.locals.adminBypass) {
     .analytics-toolbar { grid-template-columns: 1fr 1fr; }
     .analytics-updated { grid-column: 1 / -1; justify-self: start; }
     .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .kpi-primary, .kpi-secondary { grid-column: span 1; }
     .breakdown-grid { grid-template-columns: 1fr; }
     .breakdown-grid .analytics-panel:last-child { grid-column: auto; }
   }

@@ -68,8 +68,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
     && env.ANALYTICS_DB) {
     const day = new Date().toISOString().slice(0, 10);
     const referrer = normalizeReferrer(request.headers.get('referer'), url.origin);
+    const hasSessionCookie = cookies.get('cf_analytics_session')?.value === '1';
+    if (!hasSessionCookie) {
+      cookies.set('cf_analytics_session', '1', {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 30,
+      });
+    }
     try {
-      await env.ANALYTICS_DB.batch([
+      const statements = [
         env.ANALYTICS_DB.prepare(
           `INSERT INTO pageview_daily (day, path, views)
            VALUES (?, ?, 1)
@@ -80,7 +90,22 @@ export const onRequest = defineMiddleware(async (context, next) => {
            VALUES (?, ?, 1)
            ON CONFLICT(day, referrer) DO UPDATE SET views = views + 1`,
         ).bind(day, referrer),
-      ]);
+      ];
+      if (!hasSessionCookie) {
+        statements.push(
+          env.ANALYTICS_DB.prepare(
+            `INSERT INTO visit_daily (day, visits)
+             VALUES (?, 1)
+             ON CONFLICT(day) DO UPDATE SET visits = visits + 1`,
+          ).bind(day),
+          env.ANALYTICS_DB.prepare(
+            `INSERT INTO visit_path_daily (day, path, visits)
+             VALUES (?, ?, 1)
+             ON CONFLICT(day, path) DO UPDATE SET visits = visits + 1`,
+          ).bind(day, url.pathname),
+        );
+      }
+      await env.ANALYTICS_DB.batch(statements);
     } catch (error) {
       console.error('Failed to record pageview in D1:', error);
     }

@@ -51,6 +51,15 @@ export const prerender = true;
           <code>theme</code> key. This preference stays on your device.
         </li>
         <li>
+          A short-lived <code>cf_analytics_session</code> cookie is used to approximate visits
+          and page-level session activity in aggregate analytics. It expires after 30 minutes.
+        </li>
+        <li>
+          The owner bypass uses an <code>cf_admin_bypass</code> cookie after a valid
+          <code>admin_token</code> handoff. It excludes the owner's requests from aggregate
+          analytics and expires after 30 days.
+        </li>
+        <li>
           Aggregate outbound-link activity is counted in Cloudflare D1. The application records
           anonymous counts by link and date, without a user identifier or an individual browsing
           profile. Admin and owner traffic can be excluded with explicit bypass signals.

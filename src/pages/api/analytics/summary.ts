@@ -45,10 +45,14 @@ export const GET: APIRoute = async ({ url, locals }) => {
       outbound,
       priorPageviews,
       priorOutbound,
+      visits,
+      priorVisits,
       activeLinks,
       dailyPageviews,
       dailyOutbound,
+      dailyVisits,
       topPages,
+      topPageVisits,
       topReferrers,
       topOutbound,
       coverage,
@@ -61,7 +65,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
       env.ANALYTICS_DB.prepare(
         `SELECT COALESCE(SUM(clicks), 0) AS count
          FROM outbound_click_daily
-         WHERE day >= ?`,
+         WHERE day >= ?
+           AND target_url != 'https://example.com'`,
       ).bind(cutoffDay).first<CountRow>(),
       windowDays
         ? env.ANALYTICS_DB.prepare(
@@ -74,13 +79,27 @@ export const GET: APIRoute = async ({ url, locals }) => {
         ? env.ANALYTICS_DB.prepare(
           `SELECT COALESCE(SUM(clicks), 0) AS count
            FROM outbound_click_daily
+           WHERE day >= ? AND day < ?
+             AND target_url != 'https://example.com'`,
+        ).bind(priorStart, cutoffDay).first<CountRow>()
+        : Promise.resolve({ count: 0 }),
+      env.ANALYTICS_DB.prepare(
+        `SELECT COALESCE(SUM(visits), 0) AS count
+         FROM visit_daily
+         WHERE day >= ?`,
+      ).bind(cutoffDay).first<CountRow>(),
+      windowDays
+        ? env.ANALYTICS_DB.prepare(
+          `SELECT COALESCE(SUM(visits), 0) AS count
+           FROM visit_daily
            WHERE day >= ? AND day < ?`,
         ).bind(priorStart, cutoffDay).first<CountRow>()
         : Promise.resolve({ count: 0 }),
       env.ANALYTICS_DB.prepare(
         `SELECT COUNT(DISTINCT target_url) AS count
          FROM outbound_click_daily
-         WHERE day >= ?`,
+         WHERE day >= ?
+           AND target_url != 'https://example.com'`,
       ).bind(cutoffDay).first<CountRow>(),
       env.ANALYTICS_DB.prepare(
         `SELECT day, SUM(views) AS count
@@ -94,6 +113,15 @@ export const GET: APIRoute = async ({ url, locals }) => {
         `SELECT day, SUM(clicks) AS count
          FROM outbound_click_daily
          WHERE day >= ?
+           AND target_url != 'https://example.com'
+         GROUP BY day
+         ORDER BY day ASC
+         LIMIT ?`,
+      ).bind(cutoffDay, windowDays ?? 3660).all<DailyRow>(),
+      env.ANALYTICS_DB.prepare(
+        `SELECT day, SUM(visits) AS count
+         FROM visit_daily
+         WHERE day >= ?
          GROUP BY day
          ORDER BY day ASC
          LIMIT ?`,
@@ -101,6 +129,14 @@ export const GET: APIRoute = async ({ url, locals }) => {
       env.ANALYTICS_DB.prepare(
         `SELECT path, SUM(views) AS views
          FROM pageview_daily
+         WHERE day >= ?
+         GROUP BY path
+         ORDER BY views DESC
+         LIMIT 15`,
+      ).bind(cutoffDay).all<PathRow>(),
+      env.ANALYTICS_DB.prepare(
+        `SELECT path, SUM(visits) AS views
+         FROM visit_path_daily
          WHERE day >= ?
          GROUP BY path
          ORDER BY views DESC
@@ -118,6 +154,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         `SELECT target_url, SUM(clicks) AS clicks
          FROM outbound_click_daily
          WHERE day >= ?
+           AND target_url != 'https://example.com'
          GROUP BY target_url
          ORDER BY clicks DESC
          LIMIT 15`,
@@ -126,15 +163,23 @@ export const GET: APIRoute = async ({ url, locals }) => {
         `SELECT
            (SELECT MIN(day) FROM pageview_daily) AS pageviewStart,
            (SELECT MAX(day) FROM pageview_daily) AS pageviewEnd,
+           (SELECT MIN(day) FROM outbound_click_daily
+            WHERE target_url != 'https://example.com') AS outboundStart,
            (SELECT MAX(clicked_at) FROM outbound_clicks) AS outboundEnd`,
       ).first(),
     ]);
 
-    const dailyByDay = new Map<string, { day: string; pageviews: number; outbound_clicks: number }>();
+    const dailyByDay = new Map<string, {
+      day: string;
+      pageviews: number;
+      visits: number;
+      outbound_clicks: number;
+    }>();
     for (const row of dailyPageviews.results) {
       dailyByDay.set(row.day, {
         day: row.day,
         pageviews: Number(row.count ?? 0),
+        visits: 0,
         outbound_clicks: 0,
       });
     }
@@ -142,30 +187,79 @@ export const GET: APIRoute = async ({ url, locals }) => {
       const existing = dailyByDay.get(row.day) ?? {
         day: row.day,
         pageviews: 0,
+        visits: 0,
         outbound_clicks: 0,
       };
       existing.outbound_clicks = Number(row.count ?? 0);
       dailyByDay.set(row.day, existing);
     }
+    for (const row of dailyVisits.results) {
+      const existing = dailyByDay.get(row.day) ?? {
+        day: row.day,
+        pageviews: 0,
+        visits: 0,
+        outbound_clicks: 0,
+      };
+      existing.visits = Number(row.count ?? 0);
+      dailyByDay.set(row.day, existing);
+    }
+
+    const visitByPath = new Map(
+      topPageVisits.results.map((row) => [row.path, Number(row.views ?? 0)]),
+    );
+    const topPageMap = new Map<string, { path: string; views: number; visits: number }>();
+    for (const row of topPages.results) {
+      topPageMap.set(row.path, {
+        path: row.path,
+        views: Number(row.views ?? 0),
+        visits: visitByPath.get(row.path) ?? 0,
+      });
+      visitByPath.delete(row.path);
+    }
+    for (const [path, visitsForPath] of visitByPath) {
+      topPageMap.set(path, { path, views: 0, visits: visitsForPath });
+    }
+    const topPageRows = [...topPageMap.values()]
+      .sort((left, right) => {
+        if (right.views !== left.views) return right.views - left.views;
+        return right.visits - left.visits;
+      })
+      .slice(0, 15);
 
     const pageviewCount = Number(pageviews?.count ?? 0);
     const outboundCount = Number(outbound?.count ?? 0);
+    const visitCount = Number(visits?.count ?? 0);
     const priorPageviewCount = Number(priorPageviews?.count ?? 0);
     const priorOutboundCount = Number(priorOutbound?.count ?? 0);
+    const priorVisitCount = Number(priorVisits?.count ?? 0);
+    const coverageRecord = coverage as {
+      pageviewStart?: string | null;
+      pageviewEnd?: string | null;
+      outboundStart?: string | null;
+      outboundEnd?: string | null;
+    } | null;
+    const availableDates = [
+      coverageRecord?.pageviewStart,
+      coverageRecord?.outboundStart,
+    ].filter((value): value is string => Boolean(value));
+    const coverageStart = availableDates.sort()[0] ?? null;
 
     return noStore(new Response(JSON.stringify({
       range: requested,
       cutoffDay,
+      coverageStart,
       updatedAt: new Date().toISOString(),
       kpis: {
         pageviews: pageviewCount,
         outboundClicks: outboundCount,
+        visits: visitCount,
         activeTrackedLinks: Number(activeLinks?.count ?? 0),
         priorPageviews: priorPageviewCount,
         priorOutboundClicks: priorOutboundCount,
+        priorVisits: priorVisitCount,
       },
       daily: [...dailyByDay.values()].sort((left, right) => left.day.localeCompare(right.day)),
-      topPages: topPages.results,
+      topPages: topPageRows,
       topReferrers: topReferrers.results,
       topOutbound: topOutbound.results,
       coverage,
