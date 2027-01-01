@@ -12,12 +12,11 @@ export const prerender = false;
 >
   <article class="section shell analytics-page">
     <header class="analytics-header">
-      <div>
-        <p class="summary-meta">Public site analytics</p>
-        <h1>Analytics</h1>
-      </div>
-      <p class="analytics-intro">
-        A public view of aggregate visits, pageviews, outbound clicks, and top destinations.
+      <h1 class="section-heading">Site analytics</h1>
+      <p class="section-intro">
+        How people find and use this site, including recent visits, popular pages, and outbound
+        destinations.
+        {' '}<a class="analytics-about-link" href="#about-analytics">About this dashboard ↓</a>
       </p>
     </header>
 
@@ -139,7 +138,7 @@ export const prerender = false;
       </section>
     </div>
 
-    <aside class="analytics-guide" aria-labelledby="about-heading">
+    <aside id="about-analytics" class="analytics-guide" aria-labelledby="about-heading">
       <h2 id="about-heading">About This Analytics Dashboard</h2>
       <p>
         This page gives a high-level look at how people find and use <strong>carterhughes.dev</strong>.
@@ -150,28 +149,23 @@ export const prerender = false;
       <div class="analytics-guide-grid">
         <section>
           <h3>What to Take Away</h3>
-          <ul>
-            <li><strong>Momentum over spikes:</strong> Use the chart to spot steady growth and launches.</li>
-            <li><strong>What holds attention:</strong> Compare pageviews with outbound clicks.</li>
-            <li><strong>Where discovery happens:</strong> Review top pages and referrers.</li>
-          </ul>
+          <p><strong>Momentum over spikes:</strong> Use the chart to spot steady growth and launches.</p>
+          <p><strong>What holds attention:</strong> Compare pageviews with outbound clicks.</p>
+          <p><strong>Where discovery happens:</strong> Review top pages and referrers.</p>
         </section>
         <section>
           <h3>How to Use It</h3>
-          <ol>
-            <li>Start with the default 30-day view.</li>
-            <li>Switch the range for a recent launch or the full history.</li>
-            <li>Hover or focus on chart points for exact daily totals.</li>
-            <li>Use <strong>View table</strong> to replace a chart with ranked data.</li>
-          </ol>
+          <p><strong>Start with 30 days.</strong> It balances recent activity with enough history to show a pattern.</p>
+          <p><strong>Switch the range.</strong> Zoom into a recent launch or expand to the full history.</p>
+          <p><strong>Inspect the details.</strong> Hover or focus on a mark, or use <strong>View table</strong>.</p>
         </section>
       </div>
 
       <div class="analytics-good-to-know">
         <h3>Good to Know</h3>
         <p>
-          Local testing and verified owner/admin sessions are excluded so personal use does not inflate
-          the public counts. Results are approximate daily trends rather than exact accounting.
+          Local traffic and verified owner/admin sessions are excluded, so personal testing does not
+          inflate the public counts. Results are approximate daily trends rather than exact accounting.
         </p>
         <p>
           Pageviews and visits come from daily edge analytics. Outbound links come from first-party link
@@ -264,7 +258,7 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 640);
     const height = 300;
-    const margin = { top: 18, right: 18, bottom: 42, left: 48 };
+    const margin = { top: 18, right: 58, bottom: 42, left: 48 };
     const metric = metricSelect?.value ?? 'combined';
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
@@ -278,16 +272,19 @@ export const prerender = false;
     const x = d3.scaleTime()
       .domain(d3.extent(parsed, (row) => row.date) as [Date, Date])
       .range([margin.left, width - margin.right]);
-    const maxValue = d3.max(parsed, (row) =>
+    const maxPrimary = d3.max(parsed, (row) =>
       metric === 'pageviews'
         ? row.pageviews
         : metric === 'visits'
           ? row.visits
-        : metric === 'outbound'
-          ? row.outbound
-        : Math.max(row.pageviews, row.visits, row.outbound)) ?? 1;
-    const y = d3.scaleLinear()
-      .domain([0, maxValue])
+        : Math.max(row.pageviews, row.visits)) ?? 1;
+    const primaryDomain = metric === 'outbound' ? 1 : maxPrimary;
+    const yPrimary = d3.scaleLinear()
+      .domain([0, metric === 'outbound' ? 1 : primaryDomain])
+      .nice()
+      .range([height - margin.bottom, margin.top]);
+    const yOutbound = d3.scaleLinear()
+      .domain([0, d3.max(parsed, (row) => row.outbound) || 1])
       .nice()
       .range([height - margin.bottom, margin.top]);
 
@@ -300,17 +297,41 @@ export const prerender = false;
       });
     svg.append('g')
       .attr('transform', `translate(${margin.left},0)`)
-      .call(d3.axisLeft(y).ticks(5))
+      .call(d3.axisLeft(metric === 'outbound' ? yOutbound : yPrimary).ticks(5))
       .call((axis) => {
         axis.selectAll('text').attr('fill', 'var(--color-text)');
         axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
       });
 
+    if (metric === 'combined') {
+      svg.append('g')
+        .attr('transform', `translate(${width - margin.right},0)`)
+        .call(d3.axisRight(yOutbound).ticks(5))
+        .call((axis) => {
+          axis.selectAll('text').attr('fill', 'var(--color-text)');
+          axis.selectAll('line,.domain').attr('stroke', 'var(--color-border)');
+        });
+      svg.append('text')
+        .attr('transform', `translate(${width - 10},${height / 2}) rotate(90)`)
+        .attr('text-anchor', 'middle')
+        .attr('fill', 'var(--color-text)')
+        .attr('font-size', 11)
+        .text('Outbound clicks');
+    }
+
+    svg.append('text')
+      .attr('transform', `translate(14,${height / 2}) rotate(-90)`)
+      .attr('text-anchor', 'middle')
+      .attr('fill', 'var(--color-text)')
+      .attr('font-size', 11)
+      .text(metric === 'outbound' ? 'Outbound clicks' : 'Pageviews and visits');
+
     function addSeries(key: 'pageviews' | 'visits' | 'outbound', color: string): void {
       if (metric !== 'combined' && metric !== key) return;
+      if (key === 'outbound') return;
       const line = d3.line<typeof parsed[number]>()
         .x((row) => x(row.date))
-        .y((row) => y(key === 'pageviews'
+        .y((row) => yPrimary(key === 'pageviews'
           ? row.pageviews
           : key === 'visits'
             ? row.visits
@@ -327,7 +348,11 @@ export const prerender = false;
         .join('circle')
         .attr('class', key)
         .attr('cx', (row) => x(row.date))
-        .attr('cy', (row) => y(key === 'pageviews' ? row.pageviews : row.outbound))
+        .attr('cy', (row) => key === 'pageviews'
+          ? yPrimary(row.pageviews)
+          : key === 'visits'
+            ? yPrimary(row.visits)
+            : yOutbound(row.outbound))
         .attr('r', 4)
         .attr('fill', color)
         .attr('tabindex', 0)
@@ -357,9 +382,24 @@ export const prerender = false;
         });
     }
 
+    if (metric === 'combined' || metric === 'outbound') {
+      const barWidth = Math.min(14, Math.max(6, (width - margin.left - margin.right) / parsed.length / 3));
+      svg.selectAll('rect.outbound-bar')
+        .data(parsed)
+        .join('rect')
+        .attr('class', 'outbound-bar')
+        .attr('x', (row) => x(row.date) - barWidth / 2)
+        .attr('y', (row) => (metric === 'combined' ? yOutbound(row.outbound) : yOutbound(row.outbound)))
+        .attr('width', barWidth)
+        .attr('height', (row) => height - margin.bottom - (metric === 'combined' ? yOutbound(row.outbound) : yOutbound(row.outbound)))
+        .attr('fill', 'var(--color-outbound)')
+        .attr('opacity', 0.55)
+        .attr('tabindex', 0)
+        .attr('role', 'img')
+        .attr('aria-label', (row) => `${row.date.toISOString().slice(0, 10)}: ${row.outbound} outbound clicks`);
+    }
     addSeries('pageviews', 'var(--color-primary)');
     addSeries('visits', 'var(--color-secondary)');
-    addSeries('outbound', 'var(--color-outbound)');
   }
 
   function drawGroupedPageBars(
@@ -371,7 +411,7 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(260, rows.length * 42 + 70);
-    const margin = { top: 18, right: 48, bottom: 18, left: 170 };
+    const margin = { top: 18, right: 52, bottom: 18, left: 230 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -427,7 +467,7 @@ export const prerender = false;
       .attr('text-anchor', 'end')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
-      .text((row) => row.label.slice(0, 25));
+      .text((row) => row.label.length > 32 ? `${row.label.slice(0, 29)}…` : row.label);
 
   }
 
@@ -442,7 +482,7 @@ export const prerender = false;
 
     const width = Math.max(320, node.getBoundingClientRect().width || 540);
     const height = Math.max(220, rows.length * 34 + 48);
-    const margin = { top: 12, right: 48, bottom: 12, left: 170 };
+    const margin = { top: 12, right: 52, bottom: 12, left: 230 };
     svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
     svg.selectAll('*').remove();
     if (!rows.length) {
@@ -483,7 +523,10 @@ export const prerender = false;
       .attr('text-anchor', 'end')
       .attr('dominant-baseline', 'middle')
       .attr('fill', 'var(--color-text)')
-      .text((row) => row.label.replace(/^https?:\/\//, '').slice(0, 25));
+      .text((row) => {
+        const label = row.label.replace(/^https?:\/\//, '');
+        return label.length > 32 ? `${label.slice(0, 29)}…` : label;
+      });
 
     svg.selectAll('text.bar-value')
       .data(rows)
@@ -580,8 +623,8 @@ export const prerender = false;
 
 <style>
   .analytics-page { max-width: 70rem; }
-  .analytics-header { display: grid; grid-template-columns: auto minmax(18rem, 36rem); align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.25rem; }
-  .analytics-intro { max-width: 36rem; color: var(--color-text-muted); text-align: right; line-height: 1.5; }
+  .analytics-header { display: block; margin-bottom: 1.25rem; }
+  .analytics-header .section-intro { max-width: 65ch; margin-top: 0.75rem; text-align: left; }
   .analytics-toolbar { display: grid; grid-template-columns: repeat(2, minmax(10rem, 14rem)) 1fr; align-items: end; gap: 1rem; margin-bottom: 1rem; }
   .analytics-control { display: grid; gap: 0.35rem; }
   .analytics-control label { font-size: 0.82rem; font-weight: 700; }
@@ -589,7 +632,7 @@ export const prerender = false;
   .analytics-updated { justify-self: end; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.78rem; }
   .analytics-status { min-height: 1.5rem; color: var(--color-text-muted); }
   .analytics-privacy-note { margin: 1rem 0 0.75rem; max-width: 65ch; color: var(--color-text-muted); font-size: 0.82rem; }
-  .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 1.25rem 0 1.25rem; }
   .kpi-primary { grid-column: span 1; }
   .kpi-card { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
   .kpi-card p { color: var(--color-text-muted); font-size: 0.82rem; }
@@ -597,7 +640,7 @@ export const prerender = false;
   .kpi-delta { color: var(--color-text-muted); font-size: 0.75rem; }
   .analytics-panel { margin-top: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
   .analytics-panel + .analytics-panel { margin-top: 0; }
-  .analytics-page > .analytics-panel { margin-top: 1.5rem; }
+  .analytics-page > .analytics-panel { margin-top: 1.25rem; }
   .panel-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
   .panel-heading h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
   .panel-summary { color: var(--color-text-muted); font-size: 0.82rem; }
@@ -605,7 +648,7 @@ export const prerender = false;
   .analytics-panel svg { width: 100%; min-height: 220px; }
   .analytics-panel svg text { fill: var(--color-text); }
   .chart-tooltip { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2; max-width: 16rem; padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text); box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12); font-size: 0.78rem; }
-  .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
   .breakdown-grid .analytics-panel:last-child { grid-column: 1 / -1; }
   .view-toggle { min-height: 44px; margin: 0.75rem 0 0.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
   .fixed-table { min-height: 260px; overflow: auto; }
@@ -618,7 +661,7 @@ export const prerender = false;
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid var(--color-border); padding: 0.55rem; text-align: left; }
   th { font-family: var(--font-mono); font-size: 0.78rem; }
-  .analytics-guide { margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--color-border); background: var(--color-surface); }
+  .analytics-guide { margin-top: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--color-border); background: var(--color-surface); }
   .analytics-guide h2 { margin-bottom: 0.75rem; }
   .analytics-guide h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
   .analytics-guide p, .analytics-guide li { color: var(--color-text-muted); }
@@ -628,8 +671,6 @@ export const prerender = false;
   .analytics-guide a { color: var(--color-secondary); }
 
   @media (max-width: 760px) {
-    .analytics-header { display: flex; align-items: start; flex-direction: column; }
-    .analytics-intro { text-align: left; }
     .panel-heading { align-items: start; flex-direction: column; }
     .analytics-guide-grid { grid-template-columns: 1fr; }
     .analytics-toolbar { grid-template-columns: 1fr 1fr; }
