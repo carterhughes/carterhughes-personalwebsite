@@ -30,8 +30,8 @@ const lastReviewedDate = formatReviewDate(auditReviewDate);
     <header class="legal-heading">
       <h1>Accessibility</h1>
       <p class="effective-date">
-        Effective {effectiveDate} · Last updated {lastUpdatedDate}
-        {' '}·{' '}Last reviewed {lastReviewedDate}
+        Effective {effectiveDate} · Updated {lastUpdatedDate}
+        {' '}·{' '}Reviewed {lastReviewedDate}
       </p>
     </header>
 
@@ -44,17 +44,16 @@ const lastReviewedDate = formatReviewDate(auditReviewDate);
         conformance for every situation.
       </p>
 
-      <h2>Measures used</h2>
+      <h2>How this site supports access</h2>
       <ul>
-        <li>Semantic landmarks and a logical heading hierarchy</li>
-        <li>A skip link for bypassing repeated navigation</li>
-        <li>Keyboard-operable navigation, forms, filters, and menus</li>
-        <li>Visible keyboard focus and contrast-checked theme tokens</li>
-        <li>Programmatic labels and announced status messages for forms and dynamic controls</li>
-        <li>Meaningful alternative text for informative images and empty alternative text for
-          decorative images</li>
-        <li>Responsive layouts for mobile, tablet, and desktop viewports</li>
-        <li>Reduced-motion support and controlled motion for decorative interactions</li>
+        <li>The site uses semantic structure and native controls where practical.</li>
+        <li>Navigation supports keyboard use, and focused elements remain visibly marked.</li>
+        <li>Theme colors are checked for text, control, and focus contrast.</li>
+        <li>Informative images have descriptive text; decorative images use empty alternative text.</li>
+        <li>Responsive layouts cover mobile, tablet, and desktop widths.</li>
+        <li>Forms and dynamic controls provide programmatic labels and announced status messages.</li>
+        <li>Reduced-motion preferences are respected, and decorative movement is kept limited.</li>
+        <li>A skip link bypasses repeated navigation.</li>
       </ul>
 
       <h2>Known limitations</h2>
@@ -65,12 +64,12 @@ const lastReviewedDate = formatReviewDate(auditReviewDate);
         carterhughes.dev; it does not extend to those external destinations.
       </p>
 
-      <h2>Report an issue</h2>
+      <h2>How to report a barrier</h2>
       <p>
-        If you encounter a barrier, email
+        If a page, control, or document blocks you, email
         {' '}<a href={`mailto:${site.email}?subject=${encodeURIComponent('Accessibility issue')}`}>{site.email}</a>.
-        Please include the page URL, a description of the problem, and the device, browser,
-        assistive technology, or viewport involved if you can.
+        Include the page address and a short description of what happened. Browser or assistive
+        technology details are helpful if you know them.
       </p>
       <p>
         If an interactive feature or piece of first-party content is not usable with your
@@ -91,7 +90,11 @@ const lastReviewedDate = formatReviewDate(auditReviewDate);
 
 <style>
   .legal-page {
-    max-width: 52rem;
+    max-width: 70rem;
+  }
+
+  .legal-page .prose {
+    max-width: 100%;
   }
 
   .legal-heading {
