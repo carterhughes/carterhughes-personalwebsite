@@ -148,6 +148,11 @@ const {
     const featuredControl = filters?.elements.namedItem('featured');
     if (featuredControl instanceof HTMLInputElement) featuredControl.checked = false;
     updateTagOptions();
+    const url = new URL(window.location.href);
+    for (const key of [...url.searchParams.keys()]) {
+      url.searchParams.delete(key);
+    }
+    window.history.replaceState({}, '', url);
     notify();
   });
   updateTagOptions();

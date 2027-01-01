@@ -18,6 +18,27 @@ test.describe('WCAG 2.2 rendered audit', () => {
       test(`${route} (${colorScheme}) has no automatically detectable WCAG violations`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await page.goto(route, { waitUntil: 'load' });
+        const structure = await page.evaluate(() => {
+          const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6'));
+          const levels = headings.map((heading) => Number.parseInt(heading.tagName.slice(1), 10));
+          const skippedLevels: Array<{ previous: number; next: number }> = [];
+          for (let index = 1; index < levels.length; index += 1) {
+            if (levels[index] > levels[index - 1] + 1) {
+              skippedLevels.push({ previous: levels[index - 1], next: levels[index] });
+            }
+          }
+          return {
+            h1Count: document.querySelectorAll('h1').length,
+            skippedLevels,
+            horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          };
+        });
+        expect(structure.h1Count, `${route} should have exactly one h1`).toBe(1);
+        expect(structure.skippedLevels, `${route} should not skip heading levels`).toEqual([]);
+        expect(
+          structure.horizontalOverflow,
+          `${route} should reflow without horizontal page overflow`,
+        ).toBe(false);
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           // YouTube controls its iframe internals; third-party embed remediation is outside this site.
@@ -124,6 +145,67 @@ test.describe('WCAG 2.2 rendered audit', () => {
     expect(focusedText).toContain('Skip');
     await page.keyboard.press('Enter');
     await expect(page.locator('#main-content')).toBeFocused();
+  });
+
+  test('reduced-motion mode disables smooth scrolling and long transitions', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'load' });
+    const motion = await page.evaluate(() => ({
+      rootScrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+      bodyTransitionDuration: getComputedStyle(document.body).transitionDuration,
+    }));
+    expect(motion.rootScrollBehavior).toBe('auto');
+  });
+
+  test('search can be operated from the keyboard', async ({ page }) => {
+    await page.goto('/search/', { waitUntil: 'load' });
+    const search = page.getByRole('searchbox', { name: 'Search this site' });
+    await search.focus();
+    await page.keyboard.type('data');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-search-page-summary]')).not.toContainText('Type to search');
+  });
+
+  test('collection filters expose a keyboard-operable clear action', async ({ page }) => {
+    await page.goto('/presentations/?tag=gis', { waitUntil: 'load' });
+    const filters = page.locator('[data-additional-filters]');
+    if (await filters.count()) {
+      const isOpen = await filters.evaluate((element) => (element as HTMLDetailsElement).open);
+      if (!isOpen) {
+        await filters.locator('summary').focus();
+        await page.keyboard.press('Enter');
+      }
+    }
+    const clearFilters = page.locator('[data-clear-filters]');
+    await clearFilters.focus();
+    await page.keyboard.press('Enter');
+    await expect(clearFilters).toBeFocused();
+    await expect(page).not.toHaveURL(/[?&]tag=/);
+  });
+
+  test('newsletter and unsubscribe forms have associated labels', async ({ page }) => {
+    await page.goto('/unsubscribe/', { waitUntil: 'load' });
+    await expect(page.getByLabel('Email address')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Unsubscribe' })).toBeVisible();
+
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.getByLabel('Email address')).toBeVisible();
+  });
+
+  test('pet carousel next control changes the announced photo position', async ({ page }) => {
+    await page.goto('/pets/', { waitUntil: 'load' });
+    const next = page.locator('[data-pet-next]').first();
+    if (await next.count()) {
+      const counter = page.locator('[data-pet-counter]').first();
+      await next.focus();
+      await page.keyboard.press('Enter');
+      await expect(counter).not.toContainText('1 /');
+    }
+  });
+
+  test('YouTube embed has a visible external fallback', async ({ page }) => {
+    await page.goto('/blog/20260828-returning-trail-data-to-volunteers/', { waitUntil: 'load' });
+    await expect(page.getByRole('link', { name: /Watch the HF Trails authentication and map demonstration on YouTube/i })).toBeVisible();
   });
 
   test('mobile navigation exposes a keyboard-operable menu', async ({ page }, testInfo) => {

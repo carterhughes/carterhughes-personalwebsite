@@ -22,6 +22,14 @@ export default defineConfig({
       name: 'tablet',
       use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
     },
+    {
+      name: 'narrow',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 900 } },
+    },
+    {
+      name: 'desktop-400-percent',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 225 } },
+    },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4321',
