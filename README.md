@@ -193,22 +193,29 @@ using the last synchronized data.
 
 ## Owner analytics bypass
 
-The private `/analytics` dashboard reads aggregate pageviews and outbound-link rollups from the
-`ANALYTICS_DB` D1 database. It requires the owner bypass and is not indexed or exposed through the
-public sitemap.
+The `/analytics` dashboard is public and reads aggregate pageviews and outbound-link rollups from
+the `ANALYTICS_DB` D1 database.
 
-Configure `ADMIN_ANALYTICS_TOKEN` as a Cloudflare Worker secret. To open `/analytics` while
-excluding subsequent visits from metrics:
+Configure `ADMIN_ANALYTICS_TOKEN` as a Cloudflare Worker secret. To visit the site without
+creating first-party D1 pageview or outbound-click records:
 
-1. Use `https://carterhughes.dev/analytics/?admin_token=<the-secret-value>`.
+1. Start from `https://carterhughes.dev/?admin_token=<the-secret-value>`.
 2. The middleware validates the token, sets an `HttpOnly; Secure; SameSite=Lax` cookie named
-   `cf_admin_bypass`, and immediately redirects to `/analytics/` without the token in the URL.
-3. Keep the cookie in the browser to suppress owner pageviews and outbound clicks across the site.
+   `cf_admin_bypass`, and immediately redirects to the clean `/` URL.
+3. Keep the cookie for up to 30 days. It applies to the whole site and suppresses owner pageviews
+   and outbound clicks, not only visits to `/analytics`.
+
+You can start the bypass on any public route, but `/` is the simplest entry point. The query
+parameter is removed during the redirect and should not be saved or shared.
 
 The bypass is also available for API or automation calls by sending
 `X-Admin-Bypass: <the-secret-value>`. Wrong tokens fail with `403`. Never paste the token into
 committed source, screenshots, issue text, or logs. Rotate the Cloudflare secret and clear
 `cf_admin_bypass` to revoke an existing browser bypass.
+
+The bypass applies to origin/D1 tracking. Cloudflare Web Analytics is a separate edge/beacon
+measurement system, so browser-beacon data may not retroactively honor this Worker cookie. The
+token must never be committed to source or placed in an example URL, screenshot, issue, or log.
 
 ## Deploy to Cloudflare
 
@@ -228,7 +235,8 @@ runtime, not during the build:
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` for `/listens`.
 - `KIT_API_KEY`, plus optional `KIT_SUBSCRIBERS_URL`, `KIT_TAG_ID`, and `KIT_FORM_ID`, for the
   newsletter subscription endpoint.
-- `ADMIN_ANALYTICS_TOKEN` for the owner-only `/analytics` dashboard and bypass cookie.
+- `ADMIN_ANALYTICS_TOKEN` for owner-only site-wide analytics bypass. Generate a separate
+  high-entropy value and store it only as a Worker secret.
 
 The `LINK_CLICKS` KV binding in `wrangler.jsonc` stores total and daily counts for tracked
 No KV binding is used for tracked links; `/go/<slug>` counts are stored in the
