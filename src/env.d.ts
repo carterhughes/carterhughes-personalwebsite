@@ -1,10 +1,5 @@
 /// <reference types="astro/client" />
 
-interface LinkClicksNamespace {
-  get(key: string): Promise<string | null>;
-  put(key: string, value: string): Promise<void>;
-}
-
 interface D1Database {
   prepare(query: string): D1PreparedStatement;
   batch(statements: D1PreparedStatement[]): Promise<unknown[]>;
@@ -23,7 +18,6 @@ interface ImportMetaEnv {
   readonly KIT_SUBSCRIBERS_URL?: string;
   readonly KIT_TAG_ID?: string;
   readonly KIT_FORM_ID?: string;
-  readonly LINK_CLICKS?: LinkClicksNamespace;
   readonly ANALYTICS_DB?: D1Database;
   readonly ADMIN_ANALYTICS_TOKEN?: string;
   readonly SPOTIFY_CLIENT_ID?: string;

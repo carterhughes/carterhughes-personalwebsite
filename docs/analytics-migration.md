@@ -52,3 +52,6 @@ npx wrangler d1 execute carterhughes-analytics --remote --file=artifacts/link-cl
 The script writes rows into `outbound_click_daily` with source `kv_migration`, so rerunning it cannot
 overwrite live `d1` rows or double-count the migrated baseline. Verify row counts and per-URL sums
 against the export before and after cutover.
+
+The initial production backfill completed with 139 daily rows and 297 migrated clicks. D1 parity
+verification matched the exported KV totals.
