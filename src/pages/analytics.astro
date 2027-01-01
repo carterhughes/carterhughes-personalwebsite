@@ -72,6 +72,11 @@ export const prerender = false;
         </div>
         <p id="timeseries-summary" class="panel-summary"></p>
       </div>
+      <div class="chart-legend daily-legend" aria-label="Daily activity chart legend">
+        <span><i class="legend-pageviews"></i> Pageviews</span>
+        <span><i class="legend-visits"></i> Visits</span>
+        <span><i class="legend-outbound"></i> Outbound clicks</span>
+      </div>
       <div class="chart-wrap">
         <svg id="timeseries-chart" role="img" aria-labelledby="timeseries-heading timeseries-summary"></svg>
         <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
@@ -657,6 +662,8 @@ export const prerender = false;
   .chart-legend i { width: 0.75rem; height: 0.75rem; display: inline-block; }
   .legend-pageviews { background: var(--color-primary); }
   .legend-visits { background: var(--color-secondary); }
+  .legend-outbound { background: var(--color-outbound); }
+  .daily-legend { justify-content: flex-end; margin: 0.75rem 0 0.25rem; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid var(--color-border); padding: 0.55rem; text-align: left; }
