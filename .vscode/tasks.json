@@ -184,6 +184,13 @@
       "problemMatcher": []
     },
     {
+      "type": "npm",
+      "script": "test:analytics",
+      "label": "npm: test:analytics",
+      "detail": "Test analytics KV backfill math",
+      "problemMatcher": []
+    },
+    {
       "type": "shell",
       "label": "tools: Spotify refresh token",
       "detail": "Run the repository Spotify refresh-token helper",
