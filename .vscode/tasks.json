@@ -57,6 +57,12 @@
       "type": "promptString",
       "description": "Maximum feed items to process",
       "default": "1"
+    },
+    {
+      "id": "a11yRouteFilter",
+      "type": "promptString",
+      "description": "Route or title fragment to audit, for example /privacy/",
+      "default": "/privacy/"
     }
   ],
   "tasks": [
@@ -141,6 +147,19 @@
       "script": "audit:a11y:web",
       "label": "npm: audit:a11y:web",
       "detail": "Build and run rendered Playwright plus axe accessibility audits",
+      "problemMatcher": []
+    },
+    {
+      "type": "shell",
+      "label": "npm: audit:a11y:web:narrow",
+      "detail": "Build and audit only routes matching a prompted route fragment",
+      "command": "npm",
+      "args": [
+        "run",
+        "audit:a11y:web:narrow",
+        "--",
+        "--grep=${input:a11yRouteFilter}"
+      ],
       "problemMatcher": []
     },
     {

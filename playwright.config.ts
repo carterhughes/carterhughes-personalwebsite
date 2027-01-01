@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/a11y',
   outputDir: './artifacts/a11y/playwright',
+  fullyParallel: true,
   reporter: [['json', { outputFile: './artifacts/a11y/playwright-results.json' }], ['list']],
   use: {
     baseURL: 'http://127.0.0.1:4321',
