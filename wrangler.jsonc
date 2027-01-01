@@ -7,5 +7,12 @@
       "binding": "LINK_CLICKS",
       "id": "4cb0d21d375449648ec5d943548fd421"
     }
+  ],
+  "d1_databases": [
+    {
+      "binding": "ANALYTICS_DB",
+      "database_name": "carterhughes-analytics",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
   ]
 }

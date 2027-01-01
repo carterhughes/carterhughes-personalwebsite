@@ -5,23 +5,51 @@ import { isTrackedLinkSlug, trackedLinks } from '@/lib/trackedLinks';
 
 export const prerender = false;
 
-async function incrementClickCount(key: string): Promise<void> {
-  if (!env.LINK_CLICKS) {
-    console.error('LINK_CLICKS is not configured; tracked link count was not recorded.');
+async function hashText(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function recordClick(targetUrl: string, referrer: string | null): Promise<void> {
+  if (!env.ANALYTICS_DB) {
+    console.error('ANALYTICS_DB is not configured; tracked link count was not recorded.');
     return;
   }
 
-  const storedCount = await env.LINK_CLICKS.get(key);
-  const count = Number.parseInt(storedCount ?? '0', 10);
-  await env.LINK_CLICKS.put(key, String(Number.isFinite(count) ? count + 1 : 1));
+  const clickedAt = new Date();
+  const day = clickedAt.toISOString().slice(0, 10);
+  const urlHash = await hashText(targetUrl);
+  const id = crypto.randomUUID();
+
+  await env.ANALYTICS_DB.batch([
+    env.ANALYTICS_DB.prepare(
+      `INSERT INTO outbound_clicks (id, url_hash, target_url, referrer, clicked_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).bind(id, urlHash, targetUrl, referrer, clickedAt.toISOString()),
+    env.ANALYTICS_DB.prepare(
+      `INSERT INTO outbound_click_daily (day, target_url, clicks, source)
+       VALUES (?, ?, 1, 'd1')
+       ON CONFLICT(day, target_url, source) DO UPDATE SET clicks = clicks + 1`,
+    ).bind(day, targetUrl),
+  ]);
 }
 
-export const GET: APIRoute = async ({ params }) => {
-  return withCrawlHeaders(handleTrackedLink(params.slug));
+export const GET: APIRoute = async (context) => {
+  return withCrawlHeaders(handleTrackedLink(
+    context.params.slug,
+    true,
+    context.request,
+    context.locals.adminBypass,
+  ));
 };
 
-export const POST: APIRoute = async ({ params }) => {
-  const response = await handleTrackedLink(params.slug, false);
+export const POST: APIRoute = async (context) => {
+  const response = await handleTrackedLink(
+    context.params.slug,
+    false,
+    context.request,
+    context.locals.adminBypass,
+  );
   if (response.status === 404) return withCrawlHeaders(response);
   return withCrawlHeaders(new Response(null, { status: 204 }));
 };
@@ -38,19 +66,22 @@ async function withCrawlHeaders(responseOrPromise: Response | Promise<Response>)
   });
 }
 
-async function handleTrackedLink(slug: string | undefined, redirect = true): Promise<Response> {
+async function handleTrackedLink(
+  slug: string | undefined,
+  redirect: boolean,
+  request: Request,
+  adminBypass: boolean,
+): Promise<Response> {
   if (!slug || !isTrackedLinkSlug(slug)) {
     return new Response('Not found.', { status: 404 });
   }
 
-  const date = new Date().toISOString().slice(0, 10);
-  try {
-    await Promise.all([
-      incrementClickCount(`total:${slug}`),
-      incrementClickCount(`daily:${slug}:${date}`),
-    ]);
-  } catch (error) {
-    console.error(`Failed to record tracked link click for "${slug}":`, error);
+  if (!adminBypass) {
+    try {
+      await recordClick(trackedLinks[slug], request.headers.get('referer'));
+    } catch (error) {
+      console.error(`Failed to record tracked link click for "${slug}":`, error);
+    }
   }
 
   return redirect
