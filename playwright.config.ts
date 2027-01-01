@@ -17,6 +17,10 @@ export default defineConfig({
       name: 'mobile',
       use: { ...devices['Pixel 5'] },
     },
+    {
+      name: 'tablet',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
+    },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4321',

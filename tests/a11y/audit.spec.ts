@@ -2,31 +2,26 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const routes = [
-  '/',
-  '/blog/',
-  '/blog/20260916-centralizing-volunteer-meeting-reminders/',
-  '/projects/',
-  '/projects/20260401-hftrails-platform/',
-  '/presentations/',
-  '/resume/',
-  '/reads/',
-  '/pets/',
-  '/listens/',
-  '/search/',
-];
-
 test.describe('WCAG 2.2 rendered audit', () => {
-  for (const route of routes) {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`${route} (${colorScheme}) has no automatically detectable WCAG violations`, async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+      test(`sitemap routes (${colorScheme}) have no automatically detectable WCAG violations`, async ({ page }) => {
+        test.setTimeout(180_000);
         await page.emulateMedia({ colorScheme });
-        await page.goto(route, { waitUntil: 'networkidle' });
+        const sitemapResponse = await page.request.get('/sitemap.xml');
+        expect(sitemapResponse.ok(), 'Sitemap request should succeed').toBe(true);
+        const sitemap = await sitemapResponse.text();
+        const locations = [...(sitemap ?? '').matchAll(/<loc>([^<]+)<\/loc>/g)]
+          .map((match) => new URL(match[1]).pathname);
+        const routes = [...new Set([...locations, '/search/'])];
 
-        const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        const customContrast = await page.evaluate(() => {
+        for (const route of routes) {
+          await page.goto(route, { waitUntil: 'networkidle' });
+          const results = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            // YouTube controls its iframe internals; third-party embed remediation is outside this site.
+            .exclude('iframe[src*="youtube-nocookie.com"]')
+            .analyze();
+          const customContrast = await page.evaluate(() => {
           const parseRgb = (value: string) => {
             if (/^#[0-9a-f]{6}$/i.test(value)) {
               return [
@@ -96,28 +91,28 @@ test.describe('WCAG 2.2 rendered audit', () => {
             }
           }
           return failures;
-        });
+          });
 
-        await mkdir('artifacts/a11y', { recursive: true });
-        const reportName = `axe-${test.info().project.name}-${colorScheme}-${route.replaceAll('/', '_') || 'root'}.json`;
-        await writeFile(`artifacts/a11y/${reportName}`, JSON.stringify({
-          route,
-          project: test.info().project.name,
-          colorScheme,
-          violations: results.violations,
-          incomplete: results.incomplete,
-          customContrast,
-          passes: results.passes.length,
-          timestamp: new Date().toISOString(),
-        }, null, 2));
+          await mkdir('artifacts/a11y', { recursive: true });
+          const reportName = `axe-${test.info().project.name}-${colorScheme}-${route.replaceAll('/', '_') || 'root'}.json`;
+          await writeFile(`artifacts/a11y/${reportName}`, JSON.stringify({
+            route,
+            project: test.info().project.name,
+            colorScheme,
+            violations: results.violations,
+            incomplete: results.incomplete,
+            customContrast,
+            passes: results.passes.length,
+            timestamp: new Date().toISOString(),
+          }, null, 2));
 
-        expect(results.violations, `${route} had ${results.violations.length} axe violations`).toEqual([]);
-        expect(
-          customContrast,
-          `${route} has text/background contrast below WCAG 2.2 AA thresholds`,
-        ).toEqual([]);
+          expect(results.violations, `${route} had ${results.violations.length} axe violations`).toEqual([]);
+          expect(
+            customContrast,
+            `${route} has text/background contrast below WCAG 2.2 AA thresholds`,
+          ).toEqual([]);
+        }
       });
-    }
   }
 
   test('skip link moves focus to main content', async ({ page }) => {
