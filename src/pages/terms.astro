@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Terms of Use | Carter Hughes"
+  description="Terms for using the writing, code, photographs, links, and technical material on carterhughes.dev."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Terms of use</h1>
+      <p class="effective-date">
+        Effective January 1, 2027 · Updated January 1, 2027
+      </p>
+    </header>
+
+    <div class="prose">
+      <p>
+        By using this site, you agree to use it lawfully and respectfully. These terms are concise,
+        and the separate{' '}<a href="/licenses/">Licensing</a>{' '}page provides the reuse terms
+        for source code, authored content, photographs, and third-party material.
+      </p>
+
+      <h2>Writing, code, and photographs</h2>
+      <p>
+        Original source code, authored content, and photographs are licensed as described on the
+        {' '}<a href="/licenses/">Licensing</a>{' '}page. Employer logos, partner materials, conference
+        assets, presentation slides, maps, embedded media, and other third-party content remain
+        subject to their owners' terms.
+      </p>
+
+      <h2>Technical information</h2>
+      <p>
+        Technical articles, examples, and project summaries describe the author's experience and
+        are provided for general information. They are not a guarantee of a particular outcome,
+        and they should be tested and adapted before use in production systems.
+      </p>
+
+      <h2>Contact does not create an engagement</h2>
+      <p>
+        A message or conversation provides no professional commitment. Nothing on this site
+        appoints Carter Hughes as an adviser or creates a business relationship. An agreement
+        would need to describe the work, parties, fees, responsibilities, and deliverables
+        separately. The project-interest email is not an offer or a published service proposal.
+      </p>
+
+      <h2>Project examples have limits</h2>
+      <p>
+        Project summaries explain work Carter performed in defined environments. They do not imply
+        that another system, organization, or team will obtain the same result. Savings,
+        implementation timelines, performance improvements, and technical outcomes are not
+        guaranteed by content on this site.
+      </p>
+
+      <h2>Using this website responsibly</h2>
+      <ul>
+        <li>Do not attempt unauthorized access to the site or supporting infrastructure.</li>
+        <li>Do not interfere with site operation, introduce malicious code, or impersonate others.</li>
+        <li>Do not scrape or reuse the site in a way that materially burdens it or infringes
+          the licensing terms.</li>
+        <li>Do not use the site for unlawful activity or to violate privacy or intellectual-property
+          rights.</li>
+      </ul>
+
+      <h2>Information sent before an agreement</h2>
+      <p>
+        Unsolicited messages are not automatically confidential. Leave out passwords, health or
+        financial records, production exports, private datasets, and proprietary technical
+        material when using ordinary email or a public form. This site does not invite nor provide a secure
+        intake channel for sensitive information.
+      </p>
+
+      <h2>Outside destinations and providers</h2>
+      <p>
+        This site links to external providers and professional services. I am not responsible for
+        their content, availability, privacy practices, or terms. Following an external link
+        means you leave carterhughes.dev.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms can be sent to
+        {' '}<a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 70rem;
+  }
+
+  .legal-page .prose {
+    max-width: 100%;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

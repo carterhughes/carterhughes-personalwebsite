@@ -67,6 +67,22 @@ export const sitePages = {
       'Licensing and attribution terms for source code, authored content, photographs, and third-party materials.',
     searchCategory: 'Page',
   },
+  terms: {
+    href: '/terms/',
+    label: 'Terms',
+    title: 'Terms of Use | Carter Hughes',
+    description:
+      'Terms for using the writing, code, photographs, links, and technical material on carterhughes.dev.',
+    searchCategory: 'Page',
+  },
+  accessibility: {
+    href: '/accessibility/',
+    label: 'Accessibility',
+    title: 'Accessibility | Carter Hughes',
+    description:
+      'Accessibility commitment, known limitations, and a direct way to report issues on carterhughes.dev.',
+    searchCategory: 'Page',
+  },
   presentations: {
     href: '/presentations/',
     label: 'Presentations',
@@ -211,7 +227,7 @@ export const connectPageCopy = {
   resume: 'View my resume',
   socialsHeading: 'Find me online',
   socialsIntroduction:
-    'LinkedIn is the best place for regular professional updates. The other channels cover code, community work, trails, and my dogs.',
+    'LinkedIn is a good place for regular professional updates. The other channels cover code, community work, trails, and my dogs.',
   visitProfile: 'Visit profile',
   subscribe: 'Subscribe',
 } as const;

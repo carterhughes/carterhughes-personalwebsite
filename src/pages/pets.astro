@@ -260,11 +260,11 @@ function proxiedPhotoUrl(photoUrl: string): string {
                   target="_blank"
                   rel="noopener noreferrer"
                   class="photo-card"
-                  aria-label={`Open pet album photo ${index + 1}`}
+                  aria-label={`Open shared pet family album photo ${index + 1}`}
                 >
                   <img
                     src={proxiedPhotoUrl(photo.src)}
-                    alt={`Pet album photo ${index + 1}`}
+                    alt={`Shared pet family album photo ${index + 1}`}
                     width="800"
                     height="800"
                     loading={index < 3 ? 'eager' : 'lazy'}

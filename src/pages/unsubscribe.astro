@@ -131,7 +131,7 @@ if (Astro.request.method === 'POST') {
   description="Unsubscribe from Carter Hughes's newsletter."
   robots="noindex,nofollow"
 >
-  <main class="shell unsubscribe-page" id="main-content">
+  <div class="shell unsubscribe-page">
     <section aria-labelledby="unsubscribe-heading">
       <h1 id="unsubscribe-heading">Unsubscribe from the newsletter</h1>
       <p>Enter the email address you want removed from future newsletter emails.</p>
@@ -171,7 +171,7 @@ if (Astro.request.method === 'POST') {
         {state.message}
       </p>
     </section>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>

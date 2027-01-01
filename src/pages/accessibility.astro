@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+
+export const prerender = true;
+
+const effectiveDate = 'January 1, 2027';
+const lastUpdatedDate = 'January 1, 2027';
+const lastReviewedFallback = 'January 1, 2027';
+const auditReviewDate = process.env.A11Y_LAST_REVIEWED?.trim() ?? '';
+
+function formatReviewDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return lastReviewedFallback;
+  return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+const lastReviewedDate = formatReviewDate(auditReviewDate);
+---
+
+<BaseLayout
+  title="Accessibility | Carter Hughes"
+  description="Accessibility commitment, known limitations, and a direct way to report issues on carterhughes.dev."
+>
+  <article class="section shell legal-page">
+    <header class="legal-heading">
+      <h1>Accessibility</h1>
+      <p class="effective-date">
+        Effective {effectiveDate} · Updated {lastUpdatedDate}
+        {' '}·{' '}Reviewed {lastReviewedDate}
+      </p>
+    </header>
+
+    <div class="prose">
+      <p>
+        I aim to make carterhughes.dev usable across keyboards, screen readers, mobile devices,
+        and modern browsers. The site is designed and maintained with the WCAG 2.2 AA criteria as
+        a target, along with semantic HTML, visible keyboard focus, and readable text contrast.
+        Automated checks and manual review supplement one another; they do not guarantee
+        conformance for every situation.
+      </p>
+
+      <h2>How this site supports access</h2>
+      <ul>
+        <li>The site uses semantic structure and native controls where practical.</li>
+        <li>Navigation supports keyboard use, and focused elements remain visibly marked.</li>
+        <li>Theme colors are checked for text, control, and focus contrast.</li>
+        <li>Informative images have descriptive text; decorative images use empty alternative text.</li>
+        <li>Responsive layouts cover mobile, tablet, and desktop widths.</li>
+        <li>Forms and dynamic controls provide programmatic labels and announced status messages.</li>
+        <li>Reduced-motion preferences are respected, and decorative movement is kept limited.</li>
+        <li>A skip link bypasses repeated navigation.</li>
+        <li>Heading structure and 320px or 400%-zoom reflow are checked for page-level regressions.</li>
+      </ul>
+
+      <h2>Known limitations</h2>
+      <p>
+        Some content depends on third-party services. Spotify, Goodreads, Google Photos, RSS
+        readers, social platforms, and links to external presentations have their own interfaces
+        and accessibility limitations. This statement covers first-party pages and components on
+        carterhughes.dev; it does not extend to those external destinations.
+      </p>
+
+      <h2>How to report a barrier</h2>
+      <p>
+        If a page, control, or document blocks you, email
+        {' '}<a href={`mailto:${site.email}?subject=${encodeURIComponent('Accessibility issue')}`}>{site.email}</a>.
+        Include the page address and a short description of what happened. Browser or assistive
+        technology details are helpful if you know them.
+      </p>
+      <p>
+        If an interactive feature or piece of first-party content is not usable with your
+        assistive technology, I can provide a text, email, or other reasonable alternative format
+        when practical.
+      </p>
+
+      <h2>Ongoing checks</h2>
+      <p>
+        Repository audits include static source checks and rendered axe-core scans across the
+        routes published in the sitemap. Checks cover light and dark themes and mobile, tablet,
+        and desktop viewport sizes. The audit process also includes keyboard checks for the skip
+        link and mobile navigation.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 70rem;
+  }
+
+  .legal-page .prose {
+    max-width: 100%;
+  }
+
+  .legal-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .legal-heading h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .effective-date {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

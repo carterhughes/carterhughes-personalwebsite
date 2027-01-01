@@ -44,6 +44,8 @@ Authenticated access lets volunteers see their historical contributions, edit th
   ></iframe>
 </div>
 
+<p><a href="https://www.youtube.com/watch?v=HG1KnlkiLO4" target="_blank" rel="noopener noreferrer">Watch the HF Trails authentication and map demonstration on YouTube</a></p>
+
 ## Building tools that get out of the way
 
 Community organizations do not need custom technology for its own sake. The useful test is whether the tool reduces work and gives the people doing the work a reliable way to act.
