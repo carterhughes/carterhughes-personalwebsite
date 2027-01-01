@@ -134,11 +134,28 @@ page patterns already established in the repository.
   collection schemas.
 - Use Playwright MCP only for interactive state verification; the `playwright` MCP server is
   configured locally alongside the existing Astro and Cloudflare MCP servers.
-- Run `npm run audit:a11y` to execute static and rendered checks. Keep generated reports in
-  `artifacts/a11y/`, which is ignored by Git.
+- The Playwright config uses 12 workers by default. Set `A11Y_WORKERS` to tune concurrency for the
+  machine; do not report faster benchmark settings as a conformance or coverage change.
+- Use narrow rendered checks during route or component iteration:
+  - For one route, run `npm run audit:a11y:web:narrow -- --grep="/privacy/"`, replacing the route
+    fragment as needed.
+  - Narrow checks must cover the affected route, the relevant light/dark themes, and the
+    desktop, tablet, mobile, 320px, and 400%-equivalent viewports where that viewport applies.
+  - The narrow script rebuilds the site before Playwright, so use it for fast route feedback rather
+    than as a substitute for the complete sitemap audit.
+- Run `npm run audit:a11y` for the complete static and rendered audit. This is mandatory before
+  merging a branch into `main` and should include every sitemap route plus `/search/`, with
+  0 source findings and 0 rendered violations as the required local gate.
+- Keep generated reports in `artifacts/a11y/`, which is ignored by Git.
 - Triage source findings from `source-findings.json` and rendered findings from the
   `axe-*.json` reports. Cite a source file and line or DOM selector plus axe rule ID in remediation
   work. Re-run verification after fixes.
+- Before the pre-merge full audit, rerun `npm run build` separately only when the audit runner's
+  successful build-and-review-date flow is not being used. Do not report a full pass if only a
+  narrow route subset ran.
+- Shared layout, header, footer, navigation, theme, filter, form, image, or media changes can affect
+  many routes. Start with the directly affected page for iteration, but complete the full
+  sitemap/site-wide audit before merge even when the narrow checks pass.
 - Do not route a contrast result to a human unless it is genuinely nondeterminable after the
   Playwright computed-style contrast check. If a manual item remains, report exact route,
   viewport/theme, target, rule, and step-by-step manual procedure; never add an unexplained
@@ -341,6 +358,17 @@ items do not break. Filter drafts consistently with `getCollection(..., ({ data 
 
 ### Verification and audit scope
 
+- Use a narrow route audit for active implementation iteration. Examples:
+  - `npm run audit:a11y:web:narrow -- --grep="/privacy/"`
+  - `npm run audit:a11y:web:narrow -- --grep="/pets/"`
+  - Use a component name or route fragment only as a Playwright grep filter; do not modify the
+    sitemap or disable route coverage to make a narrow run faster.
+- Complete `npm run audit:a11y` before any merge or pull request to `main`. A merge gate requires
+  the production build, static audit, full sitemap/rendered audit, 0 source findings, 0 rendered
+  violations, and a review of manual items. A narrow pass alone is not merge verification.
+- Use 320px and 360px/400%-equivalent viewports for reflow findings, plus desktop/tablet/mobile
+  coverage. Emulate `prefers-reduced-motion` and exercise keyboard flows for search, filters,
+  pet carousels, forms, theme controls, navigation, and YouTube alternatives where present.
 - Test mobile and desktop behavior for navigation, filtering, pagination, tag expansion, detail
   ordering, searching, subscribing, and printing. Automated checks supplement, but do not
   replace, keyboard and semantic review.
