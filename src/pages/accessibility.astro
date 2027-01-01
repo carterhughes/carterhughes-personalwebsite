@@ -3,6 +3,23 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { site } from '@/config/site';
 
 export const prerender = true;
+
+const effectiveDate = 'January 1, 2027';
+const lastUpdatedDate = 'January 1, 2027';
+const lastReviewedFallback = 'January 1, 2027';
+const auditReviewDate = process.env.A11Y_LAST_REVIEWED?.trim() ?? '';
+
+function formatReviewDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return lastReviewedFallback;
+  return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+const lastReviewedDate = formatReviewDate(auditReviewDate);
 ---
 
 <BaseLayout
@@ -12,7 +29,10 @@ export const prerender = true;
   <article class="section shell legal-page">
     <header class="legal-heading">
       <h1>Accessibility</h1>
-      <p class="effective-date">Last reviewed January 1, 2027</p>
+      <p class="effective-date">
+        Effective {effectiveDate} · Last updated {lastUpdatedDate}
+        {' '}·{' '}Last reviewed {lastReviewedDate}
+      </p>
     </header>
 
     <div class="prose">
@@ -23,6 +43,19 @@ export const prerender = true;
         Automated checks and manual review supplement one another; they do not guarantee
         conformance for every situation.
       </p>
+
+      <h2>Measures used</h2>
+      <ul>
+        <li>Semantic landmarks and a logical heading hierarchy</li>
+        <li>A skip link for bypassing repeated navigation</li>
+        <li>Keyboard-operable navigation, forms, filters, and menus</li>
+        <li>Visible keyboard focus and contrast-checked theme tokens</li>
+        <li>Programmatic labels and announced status messages for forms and dynamic controls</li>
+        <li>Meaningful alternative text for informative images and empty alternative text for
+          decorative images</li>
+        <li>Responsive layouts for mobile, tablet, and desktop viewports</li>
+        <li>Reduced-motion support and controlled motion for decorative interactions</li>
+      </ul>
 
       <h2>Known limitations</h2>
       <p>
@@ -39,12 +72,18 @@ export const prerender = true;
         Please include the page URL, a description of the problem, and the device, browser,
         assistive technology, or viewport involved if you can.
       </p>
+      <p>
+        If an interactive feature or piece of first-party content is not usable with your
+        assistive technology, I can provide a text, email, or other reasonable alternative format
+        when practical.
+      </p>
 
       <h2>Ongoing checks</h2>
       <p>
-        Repository audits include static source checks and rendered axe-core scans for key routes
-        in light and dark themes. The audit process also includes keyboard checks for the skip link
-        and mobile navigation.
+        Repository audits include static source checks and rendered axe-core scans across the
+        routes published in the sitemap. Checks cover light and dark themes and mobile, tablet,
+        and desktop viewport sizes. The audit process also includes keyboard checks for the skip
+        link and mobile navigation.
       </p>
     </div>
   </article>

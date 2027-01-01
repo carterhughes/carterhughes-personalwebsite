@@ -12,7 +12,9 @@ export const prerender = true;
   <article class="section shell legal-page">
     <header class="legal-heading">
       <h1>Privacy policy</h1>
-      <p class="effective-date">Effective January 1, 2027</p>
+      <p class="effective-date">
+        Effective January 1, 2027 · Last updated January 1, 2027
+      </p>
     </header>
 
     <div class="prose">
@@ -22,12 +24,24 @@ export const prerender = true;
         when it is needed to operate a site feature or to provide a service you request.
       </p>
 
-      <h2>Information you provide</h2>
+      <h2>Information provided directly</h2>
       <p>
         When you subscribe to the newsletter, the subscription form sends your email address to
         Kit. I use that address to send newsletters and related updates you requested. Use the
         {' '}<a href="/unsubscribe/">unsubscribe page</a>{' '} or a Kit unsubscribe link in a received email
         to stop future messages.
+      </p>
+      <p>
+        Email inquiries may include the content you choose to send, such as your name, email
+        address, and project or presentation details.
+      </p>
+
+      <h2>Do not submit sensitive information</h2>
+      <p>
+        Please do not send passwords, payment-card details, protected health information,
+        confidential datasets, production exports, or other sensitive material through ordinary
+        email or the newsletter form. This site does not provide a secure channel for receiving
+        sensitive information.
       </p>
 
       <h2>Information stored by the website</h2>
@@ -51,13 +65,36 @@ export const prerender = true;
       </p>
 
       <h2>Third-party services</h2>
-      <p>
-        Google Fonts may receive the standard information associated with a font request.
-        Spotify powers the podcast listening page, Goodreads metadata is used for the reading
-        page, and Google Photos supplies pet photos through a server-side image proxy. Links to
-        YouTube and other external services open outside this site. Those providers may process
-        information under their own privacy policies when you use or interact with their services.
-      </p>
+      <ul>
+        <li>
+          <strong>Cloudflare:</strong> hosts the site and may process request data for delivery,
+          caching, security, and operational logs.
+        </li>
+        <li>
+          <strong>Kit:</strong> processes newsletter addresses and subscription or
+          unsubscribe requests.
+        </li>
+        <li>
+          <strong>Google Fonts:</strong> receives standard font-request information such as IP
+          address and browser details.
+        </li>
+        <li>
+          <strong>Spotify:</strong> supplies the public podcast listening content shown on
+          {' '}<a href="/listens/">/listens</a>.
+        </li>
+        <li>
+          <strong>Goodreads:</strong> supplies the reading metadata shown on
+          {' '}<a href="/reads/">/reads</a>.
+        </li>
+        <li>
+          <strong>Google Photos:</strong> supplies pet photos through a server-side proxy. Google
+          Photos may process provider-side information when album photos are fetched.
+        </li>
+        <li>
+          <strong>YouTube and social platforms:</strong> process information under their own
+          privacy policies when you follow an outbound link or interact with an external service.
+        </li>
+      </ul>
       <p>
         This site does not intentionally use advertising cookies or a separate website analytics
         platform. Provider scripts, embeds, and outbound services have their own behavior and
