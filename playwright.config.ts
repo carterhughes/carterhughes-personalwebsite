@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './tests/a11y',
   outputDir: './artifacts/a11y/playwright',
   fullyParallel: true,
+  workers: Number.parseInt(process.env.A11Y_WORKERS ?? '12', 10),
   reporter: [['json', { outputFile: './artifacts/a11y/playwright-results.json' }], ['list']],
   use: {
     baseURL: 'http://127.0.0.1:4321',
